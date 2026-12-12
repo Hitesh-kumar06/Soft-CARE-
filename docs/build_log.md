@@ -214,3 +214,38 @@ Observed output:
    CARE is an unsupervised root-cause analysis method: in production, ground-truth `dataset_label` does not exist. Using `dataset_label` inside the RCA pipeline would cause data leakage and artificially inflate accuracy instead of evaluating CARE's real anomaly-detector-driven pipeline.
 3. **Why did `inspect_dataset.py` stay at `107.39 MB` peak working set across 200 files?**
    Because `iter_fault_cases()` yields one `LoadedFaultCase` at a time, deletes the reference after summarizing, and triggers `gc.collect()` before opening the next `.pkl`, so peak RAM depends on the largest single 5-minute window rather than the sum of all 200 windows.
+
+---
+
+## Task 7: Git Initialization, Pre-Push Audit & GitHub Push Attempt
+
+### 1. What you built and which files changed
+- Updated [.gitignore](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.gitignore) to also exclude `.env`, `.env.*`, and `*.pdf` alongside `data/`, `.venv/`, `reference_care/`, `*.zip`, `*.pkl`, `__pycache__/`, `*.egg-info/`, and `.pytest_cache/`.
+- Initialized Git (`git init`), set branch to `main`, verified Git identity (`Hitesh-kumar06 <hiteshkumarchalla19@gmail.com>`), staged the 9 project files, ran `pytest`, committed `"Parts 1-2: setup and data loader"` (`4779dcb`), and added remote `origin` (`https://github.com/Hitesh-kumar06/Soft-CARE-.git`).
+- Attempted `git push -u origin main`; stopped immediately when GitHub rejected the push (`fetch first`). Updated [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md) after the rejected push.
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Auditing every staged file for size (`<= 10 MB`), ignored folders, and secrets before committing ensures datasets (`data/raw/A.zip`, `790 MB` extracted `.pkl`s), `.venv/`, and `reference_care/` never enter Git history. Stopping on `[rejected] main -> main (fetch first)` protects any existing remote files from being overwritten.
+- **Rejected alternative**: Using `git push --force`, which would permanently erase commit `8a7697f9d2cf926d056d2fe37f6232d090f6fc29` on `origin/main`.
+
+### 3. How the data flows, in simple English
+`.gitignore` filters out `data/`, `.venv/`, `reference_care/`, `.env`, `*.pkl`, `*.zip`, and `*.pdf` before `git add .` stages the 9 source, test, config, and documentation files (`46 B` to `25,135 B`). After `pytest` passes (`4 passed`), `git commit` records snapshot `4779dcb` locally on `main`, and `git push` checks `origin/main`, halting safely because `origin/main` already holds commit `8a7697f9d2cf926d056d2fe37f6232d090f6fc29`.
+
+### 4. The command to test it and the expected output
+Run staged-file audit and tests locally:
+```powershell
+git diff --cached --name-only; .\.venv\Scripts\python.exe -m pytest -v
+```
+Observed test output before commit: `4 passed in 5.19s`. Observed push output: `! [rejected] main -> main (fetch first)`.
+
+### 5. What could break
+- Because `origin/main` already has commit `8a7697f9d2cf926d056d2fe37f6232d090f6fc29`, pulling/rebasing with `--allow-unrelated-histories` may create a merge conflict if the remote also created a `.gitignore` or `README.md`.
+- After appending this Task 7 entry, `docs/build_log.md` has one unstaged local modification relative to commit `4779dcb`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why is `--force` pushing dangerous when Git rejects a push with `(fetch first)`?**
+   `fetch first` means the remote branch contains commits absent locally. Force pushing overwrites the remote branch pointer and can permanently discard collaborators' work or initial repository setup files.
+2. **Why must ignored files like `.pkl`, `.zip`, `.pdf`, and `.env` be checked *after* `git add` before committing?**
+   If a file was tracked earlier or missed by a pattern typo, `.gitignore` does not stop it from entering the commit object; once committed, large binaries or secrets stay in `.git` history even after deletion.
+3. **Why did `git push` need `-c http.sslBackend=openssl` on this Windows machine?**
+   Git's default `schannel` backend failed certificate chain validation (`SEC_E_UNTRUSTED_ROOT`), whereas Git's OpenSSL backend validates against its bundled CA certificates without disabling TLS verification.
