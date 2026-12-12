@@ -60,9 +60,9 @@ This document records every place where the CARE paper (`IEEE Transactions on So
   - `run_selecting_features.py` (lines 45–53, 153–191) **does** use historical data (`D:\uninjection` / `D:\historical_data.csv`) for feature selection.
   - However, in `AnomalyDetection_alphacomputation.py` line 84, `cache = ""` (empty string). Therefore in `anomaly_detection_3sigma` (lines 58–63), `if token in cache:` is always `False`, so `mean` and `std = max(std, 0.1)` fall back to the **current fault window (`empirical`)** itself.
   - In `anomaly_severity_assignment` (lines 111–115), there is no cache or history argument at all: `mean = np.mean(empirical, axis=0)` and `std = np.maximum(np.std(empirical, axis=0), 1e-10)` come exclusively from the **current fault window (`empirical`)**. (Line 117 `alpha[empirical == mean] = 0` is also overwritten immediately by line 119 `alpha[alpha <= 1] = 1`.)
-- **Proposed flags (PENDING USER DECISION)**:
-  - `severity_baseline: "historical" | "empirical"`
-  - `detection_baseline: "empirical" | "historical"`
+- **Settled Part 4 flags**:
+  - `baseline_mode: "historical" | "empirical"` (default: `"historical"` per Paper Section II & Algorithm 1; `"empirical"` reproduces `AnomalyDetection_alphacomputation.py`'s empty `cache = ""` fallback).
+  - **Zero-variance `std` floor**: `reference_care` uses three different floors across stages (`max(std, mean * 0.01 + 0.01)` in `CARE/run_selecting_features.py` line 48, `max(std, 0.1)` in `AnomalyDetection_alphacomputation.py` line 63, and `max(std, 1e-10)` in line 112). To prevent `0.1` from masking small-scale metrics (`cpu_use`, `mem_use_percent`) and prevent `1e-10` from exploding zero-variance `http_status` (`200.0 -> 500.0`) to `3e12`, our implementation applies `max(std, 0.01 * abs(mean) + 0.01)` consistently across feature selection, detection, and severity.
 
 ---
 
@@ -122,3 +122,13 @@ This document records every place where the CARE paper (`IEEE Transactions on So
   - `reference_care/CARE/weightedSpectrumAnalysis.py` lines 665–670 (`traces_score_based_alpha`): Computes the **average** (`total_alpha_product / group_length`), matching the paper.
   - `reference_care/Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` line 667 (`traces_score_based_alpha`): Computes the **sum** (`sum(item['alpha_product'] for item in group)`) instead of the average.
 - **Proposed flag (PENDING USER DECISION)**: `trace_severity_agg: "mean" | "sum"` (paper default: `"mean"`).
+
+---
+
+## 9. Normal Service Call Graph Edge Weights (Eq. (3) vs. `generate_graph`)
+
+- **Paper** (Section III-B3, Equation (3), pp. 5–6):
+  $$\text{Weight}_{a \to b} = \sum_{\text{for each } I = a \to b} \alpha_I$$
+  And on **pp. 5–6**: *"It is important to note that, as $\alpha_I$ equals one for normal service invocations, the weights assigned to the normal edges in our SCGs are based on the frequency of each edge in the collected data."*
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` lines 61 & 158–179): Calls `nt_graph = generate_graph(normal_traces)` (line 61), which sums `entry['alpha_product']` (line 175) for normal traces just like `at_graph`. If `alpha_product` is computed with a tighter `std` floor than detection or differs on any metric inside a normal trace, `sum(alpha_product)` can exceed edge frequency.
+- **Settled Part 4 flag**: `normal_edge_weight_mode: "frequency" | "sum_alpha"` (default: `"frequency"` per the paper; `"sum_alpha"` reproduces `generate_graph(normal_traces)`).

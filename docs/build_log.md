@@ -333,3 +333,45 @@ Observed outputs:
    In `user_delay_0430.pkl`, `abnormal_traces = 0` and `user` never appears as `source` or `target` in any of the 62 traces. Spectrum-based fault localization can only rank services that appear in observed traces (just like SBFL cannot localize unexecuted code).
 3. **Why does this baseline separate `compute_trace_spectrum(..., abnormal_trace_ids)` from `dataset_label`?**
    So `sbfl.py` has zero knowledge of ground truth. Today `run_sbfl_baseline.py` supplies `dataset_label == 1` (`assumes_perfect_anomaly_detection=True`), and in the next parts we can pass `http_status` errors or CARE's unsupervised `detector_label` into the exact same function.
+
+---
+
+## Task 10 (Part 4): CARE Stage 1 — Feature Selection, Detection, Severity & Weighted SCGs
+
+### 1. What you built and which files changed
+- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) with settled Part 4 flags (`baseline_mode`, `normal_edge_weight_mode`), unified `std` floor (`max(std, 0.01 * abs(mean) + 0.01)`), and Section 9 (Paper Eq. (3) normal-graph frequency weights vs. `generate_graph`).
+- Created [src/care_rca/history_cache.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/history_cache.py) to stream `data/raw/A/uninjection/{1..4}.pkl` one file at a time (2-pass Welford + MAD) into layout-matched JSON caches (`data/processed/history_stats_2metric.json` and `history_stats_9metric.json`).
+- Created [src/care_rca/feature_selection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/feature_selection.py) implementing Eq. (2) (`th1 = 0.1`) and tracking edges absent from history.
+- Created [src/care_rca/anomaly_detection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/anomaly_detection.py) implementing `th2 = 1.0` detection, Algorithm 1 severity `alpha_I`, trace-level `trace_detector_label` (`1` if any invocation in the trace is flagged), `baseline_mode` (`"historical"` default vs. `"empirical"`), and finite-alpha verification.
+- Created [src/care_rca/call_graph.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/call_graph.py) building directed `abnormal_scg` and `normal_scg` partitioned strictly by `trace_detector_label` (`normal_edge_weight_mode="frequency"` default per Paper Eq. (3) / pp. 5–6, vs. `"sum_alpha"`).
+- Created [scripts/run_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage1.py), [tests/test_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage1.py), and [results/care_stage1_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_summary.json) (`264,693 B`).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Two-pass streaming per layout keeps `peak_wset` at `1,459.68 MB` (well under 8 GB RAM) while producing exact population `mean`, `std`, and `alpha_reference`. Using `max(std, 0.01 * abs(mean) + 0.01)` consistently across selection, detection, and severity prevents zero-variance metrics (`http_status = 200.0`) from exploding to `3e12` or `inf` while still detecting small-scale CPU/memory shifts.
+- **Rejected alternative**: Using the authors' `1e-10` severity floor with `0.1` detection floor, or concatenating `uninjection/3.pkl` + `4.pkl` in RAM.
+
+### 3. How the data flows, in simple English
+`load_or_build_all_history_caches()` streams `uninjection/{1,2}.pkl` into the `2metric` cache and `uninjection/{3,4}.pkl` into the `9metric` cache. For each fault case yielded by `iter_fault_cases()`, `select_affected_metrics()` picks shifted metrics per edge (`Eq. 2`), `detect_and_score_invocations()` scores each invocation under `"historical"` (with empirical fallback on missing edges) or `"empirical"` mode, marks a trace abnormal if any of its invocations exceeds `th2 = 1.0`, and `build_service_call_graphs()` constructs `abnormal_scg` and `normal_scg`. Afterward, `trace_detector_label` is evaluated against `dataset_label`.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/run_care_stage1.py
+```
+Observed outputs:
+- `pytest -v`: `16 passed in 3.37s`
+- `run_care_stage1.py` (`historical` overall, `200` cases / `1,334,893` invocations): `P=0.1209, R=0.9681, F1=0.2150`, `flagged=0.7947`, `true_abn=0.0993`, `fallback=0.0907%`, `missing_edges=10`, `max_alpha=6243255500.0175`, `median_alpha=2.0147`.
+- `run_care_stage1.py` (`empirical` overall): `P=0.1470, R=0.6301, F1=0.2384`, `flagged=0.4254`, `true_abn=0.0993`, `fallback=0.0000%`, `max_alpha=632.6519`, `median_alpha=1.0000`.
+- `Peak process memory (peak_wset): 1459.68 MB`; max per-set fallback `1.2548%` (`container`), well below `10%`.
+
+### 5. What could break
+- Because `uninjection/{3,4}.pkl` were collected under different background network/CPU load than several fault windows (e.g., `basic_abort_1011`), `"historical"` mode flags `80.73%` of microservice traces (`196/196` in `basic_abort_1011`, leaving an empty `normal_scg` on that case) and reaches `max_alpha = 6.24e9` across multi-metric products. Downstream Stage 2–4 modules must handle empty `normal_scg` or large weight ratios cleanly, and we will be able to compare Stage 4 RCA accuracy under both `"historical"` and `"empirical"` modes.
+- 10 edges in `API/test` & `container/test` lack historical observations in `uninjection/{1,2}.pkl` and relied on the empirical fallback (`0.1525%` in `api`, `1.2548%` in `container`).
+
+### 6. Three viva questions about this part, with answers
+1. **Why did `"historical"` mode flag `80.73%` of microservice traces while `"empirical"` mode flagged `43.31%`?**
+   Background metrics such as `net_send_rate` and `net_receive_rate` shifted globally between the `uninjection/{3,4}.pkl` baseline period and fault-injection runs (`basic_abort_1011`: `71.3k` historical vs `5.7k` empirical). Comparing fault invocations to historical `(mean, std)` flags that global workload shift, whereas Paper p. 3 notes using sliding-window `(mean, std)` for the `> th2` detection check.
+2. **Why did we replace the authors' `1e-10` severity `std` floor with `max(std, 0.01 * abs(mean) + 0.01)`?**
+   When `http_status` is always `200.0` in history (`std = 0`), a `500.0` error divided by `1e-10` yields `3e12` for a single metric and risks `inf` when multiplied across metrics in Algorithm 1. The scale-aware `1%` floor keeps `http_status` bounded (`~149.25`) while staying sensitive on small-scale metrics like `mem_use_percent`.
+3. **How do invocation-level flags become a trace-level `trace_detector_label`, and how does that affect `normal_scg`?**
+   A trace is marked `trace_detector_label = 1` if at least one of its invocations exceeds `th2 = 1.0` on any selected metric. Every invocation in an abnormal trace—even normal hops inside it—goes into `abnormal_scg` with its `anomaly_severity` weight, while normal traces populate `normal_scg` weighted by invocation frequency (`1.0` per invocation) per Paper pp. 5–6.
