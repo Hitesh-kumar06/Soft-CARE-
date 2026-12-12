@@ -634,3 +634,42 @@ Observed outputs (`200` cases, `peak_wset = 151.92 MB`):
 
 - **Decision**: Part 4 is closed. Stages 2–4 largely reproduce the authors' results when trace labels are close to ground truth (`diagnostic_authors_dataset_label`: `175/188` exact ranks and `MAE = 0.0087` vs. `Noise/0/Ochiai.xlsx`; `diagnostic_paper_dataset_label`: `89.4% / 96.8% / 98.4%` Single-Worst R@1/3/5). Their main labelled inputs (`NewLabeld_alpha_final`) are not published, so Stage 1 cannot be reproduced end-to-end (`authors` `4.3%`, `authors + 1.0` `19.7%`, `paper` `15.4%`, `paper + 1.0` `20.7%`).
 - **Diagnostics preserved**: The `+ 1.0` feature selection rule (`feature_threshold_offset=1.0`), `dataset_label` CARE runs (`trace_label_source="dataset_label"`), and `diagnostic_lat_http` remain strictly labelled as diagnostics, with `authors` and `paper` main profiles unchanged.
+- **Methodological disclosure**: All earlier Parts 3–4 runs and diagnostics looked at all `200` fault cases in `data/raw/A/`, including the `140` cases now held out in `configs/dataset_split.json`. No Part 5 tuning has been performed on any split.
+
+---
+
+## Task 17 (Part 5): Soft-CARE Module, Fixed-Seed Split & Equivalence Tests
+
+### 1. What you built and which files changed
+- Committed the fixed-seed stratified 30/70 split [configs/dataset_split.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/dataset_split.json) (`seed = 42`, `60` tuning / `140` held-out evaluation: `microservice 50/115`, `api 4/10`, `container 3/7` with `user_delay_0430` in `evaluation`, `double_roots 3/8`) and added [src/care_rca/split.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/split.py) (`load_dataset_split`).
+- Created [src/care_rca/soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/soft_care.py) (`SoftCareParams`, `SoftCareCaseResult`, `FractionalGraphEdgeStats`, `compute_logistic_evidence`, `compute_trace_soft_weights`, `build_soft_call_graphs`, `prioritize_soft_traces`, `run_soft_care_case`), keeping CARE's baseline pipeline untouched and supporting independent `evidence_severity_source` (`"authors"` | `"paper"`) and `severity_mode` (`"full_double_count"` | `"severity_once"`).
+- Created [tests/test_soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_soft_care.py) (`4` tests covering split disjointness/counts, logistic evidence & zero-weight exclusion, fractional-weight `weight > 1.0` threshold behavior + `severity_once` ablation, and `blend = 0` exact score `<= 1e-12` + rank match against CARE on all `200` cases).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Keeping `soft_care.py` separate while reusing Stages 2–4 primitives preserves CARE's verified code untouched. Decoupling `evidence_severity_source` from `ranking_profile` allows combining `paper`'s strongly separated historical severity (`median log = 5.97` vs. `0.78` on the `60` tuning cases) with `authors`'s `0`-empty-normal-graph ranking (`outgoing_only`, `invocation_else`). Including a direct `severity_once` mode isolates whether double-counting severity helps or hurts.
+- **Rejected alternative**: Modifying `weighted_spectrum.py` with invasive soft-weight branches, or locking `evidence_severity_source` to always equal `ranking_profile`.
+
+### 3. How the data flows, in simple English
+For each trace $T$, `compute_trace_soft_weights()` blends `detector_label` (default `dataset_label`, with `custom_trace_labels` for controlled flips or `"detector"` for real Stage 1 outputs) with `logistic(steepness * (log(mean_severity) - midpoint))` using weight `blend`. Traces with `p > 0` enter `abnormal_scg` weighted by `p * alpha_I` (or `p` under `severity_once`) and Stage 3–4 abnormal spectrum scaled by `p`; traces with `1 - p > 0` enter `normal_scg` weighted by `(1 - p) * (alpha_I or 1)` and Stage 3–4 normal spectrum scaled by `1 - p`. Zero-weight traces are excluded from that side cleanly, making `blend = 0` identical to CARE.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+Observed outputs:
+- `tests/test_soft_care.py`: `4 passed in 173.56s` (`0` failed, `0` skipped), including exact `blend = 0` score (`<= 1e-12`) and rank (`worst_case_rank`, `dense_rank`, `tied_service_count`) match across all `200` cases (`400` `(case, profile)` checks total).
+- Fractional `weight > 1.0` threshold measurement on the `60` tuning cases (`midpoint=2.0, steepness=1.0, evidence=paper`):
+  - `authors blend=0.0 -> 0.5`: abnormal edges `<= 1.0` rise `139/2,186 (6.4%) -> 652/5,050 (12.9%)`, normal edges `<= 1.0` rise `282/4,084 (6.9%) -> 672/5,050 (13.3%)`, mean communities shift `3.63 -> 5.10` (abn) and `3.92 -> 4.55` (norm).
+  - `paper blend=0.0 -> 0.5`: abnormal edges `<= 1.0` rise `32/2,186 (1.5%) -> 360/5,050 (7.1%)`, normal edges `<= 1.0` rise `371/4,084 (9.1%) -> 781/5,050 (15.5%)`, mean communities shift `1.17 -> 2.07` (abn) and `2.77 -> 3.40` (norm).
+
+### 5. What could break
+- Scaling low-frequency edges by `p < 1` pushes `7.1%–15.5%` of edges in tuning cases at or below `community_weight_threshold = 1.0`, fragmenting communities slightly (`3.63 -> 5.10`) when traces are split softly; community detection never crashes, though rare root-cause edges with low fractional weight become singleton communities.
+- Because `full_double_count` includes severity both in `p` and inside `alpha_I`/`average_alpha`, high-variance traces receive stronger multiplicative leverage than `severity_once`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why must `blend = 0` match CARE's scores within `1e-12` and ranks on every case?**
+   `blend = 0` sets `p = detector_label` (`0` or `1`), excluding zero-weight traces from each side, so edge weights (`1 * alpha`), Stage 3 trace scores (`1 * score_trace`), Stage 4 weighted counts, and Ochiai scores reduce algebraically to CARE without changing ranking behavior.
+2. **Why is severity counted twice in `Soft-CARE` when `blend > 0`, and how do we test if that helps or hurts?**
+   `mean_severity` shapes `p(T)` via logistic evidence and also multiplies `p(T)` on abnormal SCG edges (`p * alpha_I`) and Stage 4 trace sums (`p * (order_value + average_alpha)`). Setting `severity_mode="severity_once"` fixes edge increments to `p * 1.0` and Stage 3 severity to `1.0`, isolating soft membership routing from multiplicative amplification.
+3. **Why does `evidence_severity_source` need to be selectable independently of `ranking_profile`?**
+   On the `60` tuning cases, `paper` historical severity separates classes (`median log = 5.97` abnormal vs. `0.78` normal) much better than `authors` empirical severity (`0.10` vs. `0.02`), whereas `authors` avoids the `33/200` empty normal graphs caused by `paper`'s historical detection threshold. Decoupling lets Part 6 test `authors` ranking with `paper` evidence cleanly.

@@ -1,0 +1,1032 @@
+{
+  "seed": 42,
+  "target_tuning_fraction": 0.3,
+  "counts": {
+    "api": {
+      "total": 14,
+      "tuning": 4,
+      "evaluation": 10
+    },
+    "container": {
+      "total": 10,
+      "tuning": 3,
+      "evaluation": 7
+    },
+    "double_roots": {
+      "total": 11,
+      "tuning": 3,
+      "evaluation": 8
+    },
+    "microservice": {
+      "total": 165,
+      "tuning": 50,
+      "evaluation": 115
+    }
+  },
+  "total_tuning": 60,
+  "total_evaluation": 140,
+  "tuning": [
+    {
+      "category": "api",
+      "case_id": "security_delay_0421",
+      "relative_path": "data/raw/A/API/test/security_delay_0421.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "station_delay_0402",
+      "relative_path": "data/raw/A/API/test/station_delay_0402.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "station_delay_0414",
+      "relative_path": "data/raw/A/API/test/station_delay_0414.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "train_delay_0414",
+      "relative_path": "data/raw/A/API/test/train_delay_0414.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "ticketinfo_delay_0402",
+      "relative_path": "data/raw/A/container/test/ticketinfo_delay_0402.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "ticketinfo_delay_0430",
+      "relative_path": "data/raw/A/container/test/ticketinfo_delay_0430.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "train_delay_0429",
+      "relative_path": "data/raw/A/container/test/train_delay_0429.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "basic+train_cpu_1017",
+      "relative_path": "data/raw/A/microservice/double_roots/basic+train_cpu_1017.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "order+train_cpu_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/order+train_cpu_1021.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "train+order_delay_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/train+order_delay_1021.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "admin-order_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/admin-order_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "admin-order_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/admin-order_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "admin-order_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/admin-order_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "assurance_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/assurance_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "auth_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/auth_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "auth_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/auth_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "auth_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/auth_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "auth_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/auth_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/cancel_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "config_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/config_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "config_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/config_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "config_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/config_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "contacts_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/contacts_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "contacts_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/contacts_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/food-map_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/food-map_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/food-map_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/food_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/food_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "inside-payment_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/inside-payment_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "inside-payment_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/inside-payment_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "inside-payment_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/inside-payment_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "inside-payment_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/inside-payment_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "notification_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/notification_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "notification_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/notification_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "notification_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/notification_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order-other_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/order-other_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order-other_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/order-other_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order-other_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/order-other_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "price_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/price_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "route_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/route_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "route_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/route_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_abort_1024",
+      "relative_path": "data/raw/A/microservice/test/seat_abort_1024.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/seat_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/seat_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/seat_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "security_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/security_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "station_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/station_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "station_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/station_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "station_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/station_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "ticketinfo_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/ticketinfo_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "ticketinfo_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/ticketinfo_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "train_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/train_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/travel_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/user_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/user_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/verification-code_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/verification-code_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/verification-code_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/verification-code_delay_1010.pkl"
+    }
+  ],
+  "evaluation": [
+    {
+      "category": "api",
+      "case_id": "basic_delay_0414",
+      "relative_path": "data/raw/A/API/test/basic_delay_0414.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "basic_delay_0420",
+      "relative_path": "data/raw/A/API/test/basic_delay_0420.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "order-other_delay_0414",
+      "relative_path": "data/raw/A/API/test/order-other_delay_0414.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "order-other_delay_0420",
+      "relative_path": "data/raw/A/API/test/order-other_delay_0420.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "route_delay_0414",
+      "relative_path": "data/raw/A/API/test/route_delay_0414.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "route_delay_0421",
+      "relative_path": "data/raw/A/API/test/route_delay_0421.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "station_delay_0421",
+      "relative_path": "data/raw/A/API/test/station_delay_0421.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "ticketinfo_delay_0414",
+      "relative_path": "data/raw/A/API/test/ticketinfo_delay_0414.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "ticketinfo_delay_0421",
+      "relative_path": "data/raw/A/API/test/ticketinfo_delay_0421.pkl"
+    },
+    {
+      "category": "api",
+      "case_id": "user_delay_0421",
+      "relative_path": "data/raw/A/API/test/user_delay_0421.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "basic_delay_0415",
+      "relative_path": "data/raw/A/container/test/basic_delay_0415.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "route_delay_0415",
+      "relative_path": "data/raw/A/container/test/route_delay_0415.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "train_delay_0415",
+      "relative_path": "data/raw/A/container/test/train_delay_0415.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "train_delay_0430",
+      "relative_path": "data/raw/A/container/test/train_delay_0430.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "travel-plan_delay_0430",
+      "relative_path": "data/raw/A/container/test/travel-plan_delay_0430.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "travel_delay_0415",
+      "relative_path": "data/raw/A/container/test/travel_delay_0415.pkl"
+    },
+    {
+      "category": "container",
+      "case_id": "user_delay_0430",
+      "relative_path": "data/raw/A/container/test/user_delay_0430.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "assurance+seat_cpu_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/assurance+seat_cpu_1021.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "basic+train_cpu_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/basic+train_cpu_1021.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "basic+train_delay_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/basic+train_delay_1021.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "food+seat_cpu_1017",
+      "relative_path": "data/raw/A/microservice/double_roots/food+seat_cpu_1017.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "order-other+assurance_cpu_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/order-other+assurance_cpu_1021.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "price+admin-order_cpu_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/price+admin-order_cpu_1021.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "station+basic_delay_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/station+basic_delay_1021.pkl"
+    },
+    {
+      "category": "double_roots",
+      "case_id": "user+verification-code_cpu_1021",
+      "relative_path": "data/raw/A/microservice/double_roots/user+verification-code_cpu_1021.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "admin-order_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/admin-order_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "assurance_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/assurance_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "assurance_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/assurance_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "assurance_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/assurance_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "assurance_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/assurance_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "assurance_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/assurance_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "auth_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/auth_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "auth_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/auth_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "basic_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/basic_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "basic_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/basic_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "basic_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/basic_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "basic_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/basic_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "basic_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/basic_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "basic_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/basic_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/cancel_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/cancel_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/cancel_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/cancel_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/cancel_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/cancel_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "cancel_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/cancel_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "config_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/config_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "config_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/config_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "config_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/config_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "config_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/config_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "contacts_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/contacts_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "contacts_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/contacts_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "contacts_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/contacts_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "contacts_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/contacts_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/food-map_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/food-map_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/food-map_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/food-map_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food-map_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/food-map_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/food_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/food_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/food_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "food_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/food_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "inside-payment_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/inside-payment_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "inside-payment_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/inside-payment_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "inside-payment_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/inside-payment_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "notification_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/notification_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "notification_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/notification_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "notification_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/notification_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order-other_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/order-other_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order-other_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/order-other_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order-other_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/order-other_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order-other_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/order-other_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/order_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/order_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/order_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/order_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/order_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/order_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/order_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "order_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/order_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "payment_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/payment_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "payment_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/payment_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "payment_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/payment_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "payment_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/payment_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "payment_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/payment_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "payment_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/payment_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "preserve_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/preserve_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "preserve_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/preserve_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "preserve_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/preserve_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "preserve_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/preserve_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "preserve_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/preserve_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "price_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/price_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "price_abort_1024",
+      "relative_path": "data/raw/A/microservice/test/price_abort_1024.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "price_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/price_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "price_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/price_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "price_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/price_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "route-plan_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/route-plan_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "route-plan_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/route-plan_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "route_abort_1024",
+      "relative_path": "data/raw/A/microservice/test/route_abort_1024.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "route_cpu_1014",
+      "relative_path": "data/raw/A/microservice/test/route_cpu_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/seat_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/seat_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/seat_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "seat_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/seat_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "security_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/security_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "security_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/security_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "security_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/security_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "security_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/security_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "security_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/security_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "station_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/station_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "station_abort_1023",
+      "relative_path": "data/raw/A/microservice/test/station_abort_1023.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "station_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/station_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "ticketinfo_abort_1024",
+      "relative_path": "data/raw/A/microservice/test/ticketinfo_abort_1024.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "ticketinfo_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/ticketinfo_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "ticketinfo_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/ticketinfo_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "ticketinfo_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/ticketinfo_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "train_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/train_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "train_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/train_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "train_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/train_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "train_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/train_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "train_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/train_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel-plan_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/travel-plan_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel-plan_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/travel-plan_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/travel_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/travel_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/travel_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/travel_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/travel_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "travel_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/travel_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/user_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_abort_1015",
+      "relative_path": "data/raw/A/microservice/test/user_abort_1015.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_cpu_1012",
+      "relative_path": "data/raw/A/microservice/test/user_cpu_1012.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_delay_1010",
+      "relative_path": "data/raw/A/microservice/test/user_delay_1010.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/user_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "user_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/user_delay_1025.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_abort_1011",
+      "relative_path": "data/raw/A/microservice/test/verification-code_abort_1011.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_cpu_1016",
+      "relative_path": "data/raw/A/microservice/test/verification-code_cpu_1016.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_delay_1014",
+      "relative_path": "data/raw/A/microservice/test/verification-code_delay_1014.pkl"
+    },
+    {
+      "category": "microservice",
+      "case_id": "verification-code_delay_1025",
+      "relative_path": "data/raw/A/microservice/test/verification-code_delay_1025.pkl"
+    }
+  ]
+}
