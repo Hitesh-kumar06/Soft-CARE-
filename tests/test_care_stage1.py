@@ -282,3 +282,41 @@ def test_detection_never_depends_on_dataset_label() -> None:
         res_a.annotated_invocations["anomaly_severity"].tolist()
         == res_b.annotated_invocations["anomaly_severity"].tolist()
     )
+
+
+def test_authors_code_std_floor_mode_uses_0_1_detection_and_1e_10_severity() -> None:
+    """Verify authors_code mode applies 0.1 floor for detection and 1e-10 for severity."""
+    # Deviation of 0.05 on std=0 is <= 0.1 (not detected) yet 0.05 / 1e-10 = 5e8 in severity.
+    invocations = pd.DataFrame(
+        [
+            {"trace_id": "T1", "source": "A", "target": "B", "cpu_use": 0.10},
+            {"trace_id": "T2", "source": "A", "target": "B", "cpu_use": 0.10},
+        ]
+    )
+    history_stats = {
+        ("A", "B"): {
+            "cpu_use": EdgeMetricStats(
+                count=5, mean=0.05, std=0.0, floored_std=0.0105, alpha_reference=0.0
+            )
+        }
+    }
+    affected = {("A", "B"): ("cpu_use",)}
+
+    unified_res = detect_and_score_invocations(
+        invocations,
+        affected,
+        history_stats=history_stats,
+        baseline_mode="historical",
+        std_floor_mode="project_unified",
+    )
+    authors_res = detect_and_score_invocations(
+        invocations,
+        affected,
+        history_stats=history_stats,
+        baseline_mode="historical",
+        std_floor_mode="authors_code",
+    )
+
+    assert unified_res.annotated_invocations["trace_detector_label"].tolist() == [1, 1]
+    assert authors_res.annotated_invocations["trace_detector_label"].tolist() == [0, 0]
+    assert authors_res.max_alpha == pytest.approx(0.05 / 1e-10)

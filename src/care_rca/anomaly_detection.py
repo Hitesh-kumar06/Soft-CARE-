@@ -11,7 +11,10 @@ import pandas as pd
 from care_rca.history_cache import EdgeMetricStats, compute_std_floor
 
 BaselineMode = Literal["historical", "empirical"]
+StdFloorMode = Literal["project_unified", "authors_code"]
 DEFAULT_DETECTION_THRESHOLD = 1.0
+AUTHORS_DETECTION_STD_FLOOR = 0.1
+AUTHORS_SEVERITY_STD_FLOOR = 1e-10
 
 
 @dataclass(frozen=True)
@@ -27,25 +30,42 @@ class DetectionAndSeverityResult:
     median_alpha: float
 
 
+def _apply_std_floors(
+    mean_value: float,
+    raw_std: float,
+    std_floor_mode: StdFloorMode,
+) -> tuple[float, float]:
+    """Return (detection_std, severity_std) under the chosen std-floor policy."""
+    if std_floor_mode == "project_unified":
+        unified_std = compute_std_floor(mean_value, raw_std)
+        return unified_std, unified_std
+    if std_floor_mode == "authors_code":
+        return max(raw_std, AUTHORS_DETECTION_STD_FLOOR), max(raw_std, AUTHORS_SEVERITY_STD_FLOOR)
+    raise ValueError(f"Unsupported std_floor_mode: {std_floor_mode}")
+
+
 def _resolve_metric_baseline(
     values: np.ndarray,
     edge_history: dict[str, EdgeMetricStats] | None,
     metric_name: str,
     baseline_mode: BaselineMode,
-) -> tuple[float, float, bool]:
-    """Return (mean, floored_std, used_fallback) for one edge and metric."""
+    std_floor_mode: StdFloorMode,
+) -> tuple[float, float, float, bool]:
+    """Return (mean, detection_std, severity_std, used_fallback) for one edge and metric."""
     if baseline_mode == "historical" and edge_history is not None and metric_name in edge_history:
         stats = edge_history[metric_name]
-        return stats.mean, stats.floored_std, False
+        det_std, sev_std = _apply_std_floors(stats.mean, stats.std, std_floor_mode)
+        return stats.mean, det_std, sev_std, False
 
     finite_values = values[np.isfinite(values)]
     if finite_values.size == 0:
-        return 0.0, compute_std_floor(0.0, 0.0), baseline_mode == "historical"
+        det_std, sev_std = _apply_std_floors(0.0, 0.0, std_floor_mode)
+        return 0.0, det_std, sev_std, baseline_mode == "historical"
 
     empirical_mean = float(np.mean(finite_values))
     empirical_std = float(np.std(finite_values))
-    floored_std = compute_std_floor(empirical_mean, empirical_std)
-    return empirical_mean, floored_std, baseline_mode == "historical"
+    det_std, sev_std = _apply_std_floors(empirical_mean, empirical_std, std_floor_mode)
+    return empirical_mean, det_std, sev_std, baseline_mode == "historical"
 
 
 def detect_and_score_invocations(
@@ -54,6 +74,7 @@ def detect_and_score_invocations(
     history_stats: dict[tuple[str, str], dict[str, EdgeMetricStats]] | None = None,
     baseline_mode: BaselineMode = "historical",
     th2: float = DEFAULT_DETECTION_THRESHOLD,
+    std_floor_mode: StdFloorMode = "project_unified",
 ) -> DetectionAndSeverityResult:
     """Flag abnormal invocations/traces and compute Algorithm 1 severity alpha_I.
 
@@ -62,6 +83,8 @@ def detect_and_score_invocations(
     """
     if baseline_mode not in ("historical", "empirical"):
         raise ValueError(f"Unsupported baseline_mode: {baseline_mode}")
+    if std_floor_mode not in ("project_unified", "authors_code"):
+        raise ValueError(f"Unsupported std_floor_mode: {std_floor_mode}")
 
     if invocations.empty:
         annotated = invocations.copy()
@@ -108,17 +131,17 @@ def detect_and_score_invocations(
 
         for metric_name in affected_metrics:
             values = annotated[metric_name].to_numpy(dtype=float)[row_positions]
-            mean_val, floored_std, used_fallback = _resolve_metric_baseline(
-                values, edge_history, metric_name, baseline_mode
+            mean_val, detection_std, severity_std, used_fallback = _resolve_metric_baseline(
+                values, edge_history, metric_name, baseline_mode, std_floor_mode
             )
             if used_fallback:
                 edge_used_fallback = True
 
             # Treat missing metric entries as normal (alpha_m=1.0) rather than propagating NaN.
             safe_values = np.where(np.isfinite(values), values, mean_val)
-            deviation = np.abs(safe_values - mean_val) / floored_std
-            edge_is_abnormal |= deviation > th2
-            edge_alpha_product *= np.maximum(1.0, deviation)
+            abs_diff = np.abs(safe_values - mean_val)
+            edge_is_abnormal |= (abs_diff / detection_std) > th2
+            edge_alpha_product *= np.maximum(1.0, abs_diff / severity_std)
 
         invocation_flags[row_positions] = edge_is_abnormal.astype(int)
         severity_scores[row_positions] = edge_alpha_product

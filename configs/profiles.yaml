@@ -1,0 +1,34 @@
+# Named CARE configuration presets.
+# "authors" is the main reproduction profile; "paper" follows the paper's text
+# (with project_unified std floor because the paper specifies no floor).
+default_profile: authors
+
+profiles:
+  authors:
+    description: "Main reproduction profile matching reference_care Stage 1 behavior."
+    baseline_mode: empirical
+    std_floor_mode: authors_code
+    normal_edge_weight_mode: sum_alpha
+    allowed_metrics: null
+    th1: 0.1
+    th2: 1.0
+
+  paper:
+    description: "Paper-text profile (historical baseline, frequency normal weights, project_unified floor since paper specifies no floor)."
+    baseline_mode: historical
+    std_floor_mode: project_unified
+    normal_edge_weight_mode: frequency
+    allowed_metrics: null
+    th1: 0.1
+    th2: 1.0
+
+  diagnostic_lat_http:
+    description: "Labelled diagnostic only (not a main profile): historical baseline restricted to latency and http_status."
+    baseline_mode: historical
+    std_floor_mode: project_unified
+    normal_edge_weight_mode: frequency
+    allowed_metrics:
+      - latency
+      - http_status
+    th1: 0.1
+    th2: 1.0

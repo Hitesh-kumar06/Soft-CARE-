@@ -62,7 +62,10 @@ This document records every place where the CARE paper (`IEEE Transactions on So
   - In `anomaly_severity_assignment` (lines 111–115), there is no cache or history argument at all: `mean = np.mean(empirical, axis=0)` and `std = np.maximum(np.std(empirical, axis=0), 1e-10)` come exclusively from the **current fault window (`empirical`)**. (Line 117 `alpha[empirical == mean] = 0` is also overwritten immediately by line 119 `alpha[alpha <= 1] = 1`.)
 - **Settled Part 4 flags**:
   - `baseline_mode: "historical" | "empirical"` (default: `"historical"` per Paper Section II & Algorithm 1; `"empirical"` reproduces `AnomalyDetection_alphacomputation.py`'s empty `cache = ""` fallback).
-  - **Zero-variance `std` floor**: `reference_care` uses three different floors across stages (`max(std, mean * 0.01 + 0.01)` in `CARE/run_selecting_features.py` line 48, `max(std, 0.1)` in `AnomalyDetection_alphacomputation.py` line 63, and `max(std, 1e-10)` in line 112). To prevent `0.1` from masking small-scale metrics (`cpu_use`, `mem_use_percent`) and prevent `1e-10` from exploding zero-variance `http_status` (`200.0 -> 500.0`) to `3e12`, our implementation applies `max(std, 0.01 * abs(mean) + 0.01)` consistently across feature selection, detection, and severity.
+  - `std_floor_mode: "project_unified" | "authors_code"` (default: `"project_unified"`, **our own project choice — neither the paper nor the authors' code**):
+    - **Paper**: Does not specify a numerical floor on $\sigma_{\text{metric}}$ when $\sigma_{\text{metric}} = 0$.
+    - **Authors' code (`std_floor_mode="authors_code"`)**: Uses three different floors across stages: `max(std, mean * 0.01 + 0.01)` in `CARE/run_selecting_features.py` line 48, `max(std, 0.1)` in `AnomalyDetection_alphacomputation.py` line 63 for detection, and `max(std, 1e-10)` in `AnomalyDetection_alphacomputation.py` line 112 for severity. (Running `"authors_code"` mode pairs `baseline_mode="empirical"` with `std_floor_mode="authors_code"`.)
+    - **Project choice (`std_floor_mode="project_unified"`)**: Applies `max(std, 0.01 * abs(mean) + 0.01)` consistently across feature selection, detection, and severity so `0.1` does not mask small-scale metrics (`cpu_use`, `mem_use_percent`) and `1e-10` does not explode zero-variance `http_status` (`200.0 -> 500.0`) to `3e12`.
 
 ---
 
@@ -132,3 +135,17 @@ This document records every place where the CARE paper (`IEEE Transactions on So
   And on **pp. 5–6**: *"It is important to note that, as $\alpha_I$ equals one for normal service invocations, the weights assigned to the normal edges in our SCGs are based on the frequency of each edge in the collected data."*
 - **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` lines 61 & 158–179): Calls `nt_graph = generate_graph(normal_traces)` (line 61), which sums `entry['alpha_product']` (line 175) for normal traces just like `at_graph`. If `alpha_product` is computed with a tighter `std` floor than detection or differs on any metric inside a normal trace, `sum(alpha_product)` can exceed edge frequency.
 - **Settled Part 4 flag**: `normal_edge_weight_mode: "frequency" | "sum_alpha"` (default: `"frequency"` per the paper; `"sum_alpha"` reproduces `generate_graph(normal_traces)`).
+
+---
+
+## 10. Named Configuration Presets & Main Reproduction Profile Decision
+
+Defined in [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml) and [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py):
+
+| Profile | Role | `baseline_mode` | `std_floor_mode` | `normal_edge_weight_mode` | `allowed_metrics` |
+| --- | --- | --- | --- | --- | --- |
+| `authors` | **Main reproduction profile** | `empirical` | `authors_code` (`0.1` det / `1e-10` sev) | `sum_alpha` | All case metrics (`null`) |
+| `paper` | Paper-text comparison profile | `historical` | `project_unified` (paper gives no `std` floor) | `frequency` | All case metrics (`null`) |
+| `diagnostic_lat_http` | Labelled diagnostic only | `historical` | `project_unified` | `frequency` | `["latency", "http_status"]` |
+
+**Why `authors` is the main reproduction profile**: Stage 1 diagnostics ([care_stage1_diagnostics.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_diagnostics.json)) showed that the `paper` 9-metric historical baseline flags `79.47%` of all traces (`80.73%` in microservice cases) and yields `33/200` empty normal graphs (`32` microservice, `1` double_roots) due to cross-run baseline drift in `mem_use_amount` (`52.73%` normal-trace false-positive rate on its own), `mem_use_percent` (`39.90%`), `net_receive_rate` (`36.70%`), `cpu_use` (`35.38%`), and `net_send_rate` (`35.01%`). Meanwhile, `authors` reproduces `reference_care`'s actual Stage 1 implementation (`0/200` empty normal graphs). `diagnostic_lat_http` is kept strictly as a labelled diagnostic rather than a main profile.

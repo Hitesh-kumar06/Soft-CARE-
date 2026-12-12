@@ -375,3 +375,85 @@ Observed outputs:
    When `http_status` is always `200.0` in history (`std = 0`), a `500.0` error divided by `1e-10` yields `3e12` for a single metric and risks `inf` when multiplied across metrics in Algorithm 1. The scale-aware `1%` floor keeps `http_status` bounded (`~149.25`) while staying sensitive on small-scale metrics like `mem_use_percent`.
 3. **How do invocation-level flags become a trace-level `trace_detector_label`, and how does that affect `normal_scg`?**
    A trace is marked `trace_detector_label = 1` if at least one of its invocations exceeds `th2 = 1.0` on any selected metric. Every invocation in an abnormal trace—even normal hops inside it—goes into `abnormal_scg` with its `anomaly_severity` weight, while normal traces populate `normal_scg` weighted by invocation frequency (`1.0` per invocation) per Paper pp. 5–6.
+
+---
+
+## Task 11: CARE Stage 1 Diagnostics (Per-Metric False Positives, Drift, `latency+http_status`, and `authors_code`)
+
+### 1. What you built and which files changed
+- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 3) to explicitly label `std_floor_mode="project_unified"` (`max(std, 0.01 * abs(mean) + 0.01)`) as our own project choice (neither the paper nor the authors' code) and document `std_floor_mode="authors_code"`.
+- Updated [src/care_rca/anomaly_detection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/anomaly_detection.py) to add `std_floor_mode: Literal["project_unified", "authors_code"] = "project_unified"` (keeping all existing defaults unchanged).
+- Added `test_authors_code_std_floor_mode_uses_0_1_detection_and_1e_10_severity` to [tests/test_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage1.py).
+- Created [scripts/diagnose_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/diagnose_stage1.py) and generated [results/care_stage1_diagnostics.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_diagnostics.json).
+- Appended this report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Isolating each of the 9 metrics on microservice cases and measuring global metric means in `3.pkl`, `4.pkl`, and fault normal traces tests the drift hypothesis directly without tuning any thresholds against `dataset_label`. Keeping all defaults unchanged preserves reproducibility of Part 4.
+- **Rejected alternative**: Tuning `th1` or `th2` against `dataset_label`, or jumping straight into Stage 2 while 33/200 cases had empty `normal_scg` under `hist_9metric_default`.
+
+### 3. How the data flows, in simple English
+`diagnose_stage1.py` loads the cached `2metric` and `9metric` historical stats, then runs three diagnostics: (1) evaluates each of the 9 metrics individually on the 165 microservice cases to measure selection frequency and normal-trace false positives; (2) compares 5 full configurations (`hist_9metric_default`, `emp_9metric_unified`, `authors_code`, `hist_latency_http_only`, `emp_latency_http_only`) across all 200 cases, counting empty normal graphs; and (3) streams `uninjection/3.pkl`, `uninjection/4.pkl`, and fault `dataset_label == 0` invocations to compare global metric means.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/diagnose_stage1.py
+```
+Observed outputs:
+- `pytest -v`: `17 passed in 2.67s`
+- `diagnose_stage1.py`:
+  - `hist_9metric_default`: `P=0.1209, R=0.9681, F1=0.2150, flagged=0.7947, empty_norm=33/200 (32 microservice, 1 double_roots)`
+  - `emp_9metric_unified`: `P=0.1470, R=0.6301, F1=0.2384, flagged=0.4254, empty_norm=0/200`
+  - `authors_code` (`empirical` + `0.1` / `1e-10`): `P=0.1363, R=0.7143, F1=0.2289, flagged=0.5202, empty_norm=0/200, max_alpha=2.243e+04`
+  - `hist_latency_http_only`: `P=0.5185, R=0.8990, F1=0.6577, flagged=0.1721, empty_norm=0/200`
+  - `emp_latency_http_only`: `P=0.3863, R=0.4048, F1=0.3954, flagged=0.1040, empty_norm=0/200`
+  - `Peak process memory (peak_wset): 1464.71 MB`
+
+### 5. What could break
+- Because `mem_use_amount` (`52.73%` normal-trace flag share), `mem_use_percent` (`39.90%`), `net_receive_rate` (`36.70%`), `cpu_use` (`35.38%`), and `net_send_rate` (`35.01%`) drift across collection periods (`mem_use_amount`: `9.47e8` in `3.pkl` → `9.261e8` in `4.pkl` → `9.183e8` in fault normal traces; `latency`: `3.737e4` in `3.pkl` vs `1.186e6` in `4.pkl`), `hist_9metric_default` produces `33/200` empty normal graphs (`normal_scg` has `0` edges), which would make Stage 2 normal-SCG PageRank/SBFL degenerate on those 33 cases.
+
+### 6. Three viva questions about this part, with answers
+1. **Which metrics caused the high false-positive rate in `hist_9metric_default`, and how did the diagnostic prove it?**
+   `mem_use_amount` (flagging `52.73%` of normal traces on its own), `mem_use_percent` (`39.90%`), `net_receive_rate` (`36.70%`), `cpu_use` (`35.38%`), and `net_send_rate` (`35.01%`). Restricting historical detection to `latency + http_status` dropped flagged traces from `79.47%` to `17.21%`, raised F1 from `0.2150` to `0.6577`, and reduced empty normal graphs from `33/200` to `0/200`.
+2. **Why do `mem_use_amount` and `mem_use_percent` drop from `52.73%`/`39.90%` false positives in historical mode to `0.04%`/`0.11%` in empirical mode?**
+   Container memory footprint shifts gradually across runs (`947 MB` in `3.pkl` → `926 MB` in `4.pkl` → `918 MB` in fault windows) while staying very stable within a single 5-minute window. Thus memory looks tightly constant inside one window (empirical) yet shifted relative to older `uninjection` runs (historical).
+3. **Why did `3.pkl` and `4.pkl` differ so sharply on `latency` (`3.74e4` vs. `1.19e6`) and `file_read_rate` (`16.29` vs. `1.064`)?**
+   The two large `uninjection` files themselves come from different normal-operation runs with different workload mixes/tail latencies, meaning even historical normal data is non-stationary across sessions.
+
+---
+
+## Task 12: Named Configuration Presets (`authors` & `paper`)
+
+### 1. What you built and which files changed
+- Created [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml) and [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py) defining `authors` (main reproduction profile: `empirical` + `authors_code` floors `0.1`/`1e-10` + `sum_alpha`), `paper` (`historical` + `project_unified` floor [paper specifies no floor] + `frequency`), and `diagnostic_lat_http` (labelled diagnostic only).
+- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 10) recording the profile definitions and why `authors` was chosen as the main reproduction profile.
+- Updated [scripts/run_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage1.py) to load `authors` and `paper` via `get_profile()`, refreshing [results/care_stage1_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_summary.json).
+- Created [tests/test_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_config.py) and appended this report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Stage 1 diagnostics showed `paper` (`historical` 9-metric) flags `79.47%` of traces and creates `33/200` empty normal graphs due to cross-run drift in memory/CPU/network metrics, whereas `authors` reproduces `reference_care` with `0/200` empty normal graphs. Keeping `diagnostic_lat_http` separate preserves transparency without altering either main profile.
+- **Rejected alternative**: Tuning thresholds or silently dropping 7 metrics inside `paper` or `authors`.
+
+### 3. How the data flows, in simple English
+`get_profile()` reads `configs/profiles.yaml` into an immutable `CareStage1Profile` dataclass. `run_care_stage1.py` runs Stage 1 once with `authors` (`empirical`, `authors_code`, `sum_alpha`) and once with `paper` (`historical`, `project_unified`, `frequency`), writing both summaries to `results/care_stage1_summary.json`.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/run_care_stage1.py
+```
+Observed outputs:
+- `pytest -v`: `21 passed in 1.67s`
+- `run_care_stage1.py`: `authors` (`overall: P=0.1363, R=0.7143, F1=0.2289, flagged=0.5202`), `paper` (`overall: P=0.1209, R=0.9681, F1=0.2150, flagged=0.7947`), `Peak process memory (peak_wset): 132.13 MB`.
+
+### 5. What could break
+- If `configs/profiles.yaml` and `BUILTIN_PROFILES` in `config.py` diverge, `test_yaml_profiles_match_builtin_presets` catches the mismatch immediately.
+- Running `authors` with `std_floor_mode="authors_code"` keeps `1e-10` severity floor (`max_alpha = 22429.31` on `A/`); on unseen datasets with multiple zero-std shifted metrics, `1e-10` could still produce very large edge weights.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did we select `authors` instead of `paper` as the main reproduction profile?**
+   Diagnostics proved that `paper`'s historical 9-metric baseline produces `33/200` empty normal graphs (`normal_scg` has 0 edges) due to cross-run drift in `mem_use_amount` and `mem_use_percent`, whereas `authors` matches `reference_care` with `0/200` empty normal graphs.
+2. **Why is `lat+http only` kept as a separate labelled diagnostic rather than replacing `paper` or `authors`?**
+   Changing the feature set alters the paper's multi-metric formulation (`9` metrics on TrainTicket). Keeping it as `diagnostic_lat_http` makes the drift analysis reproducible while keeping `authors` and `paper` faithful.
+3. **Why does `paper` use `project_unified` for its `std` floor?**
+   Because the paper's equations do not specify a numerical floor when $\sigma_{\text{metric}} = 0$ (such as constant `http_status = 200`), so `project_unified` (`max(std, 0.01 * abs(mean) + 0.01)`) is an explicit, documented engineering choice rather than an unstated paper rule.

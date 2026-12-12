@@ -11,8 +11,9 @@ from typing import Any
 import numpy as np
 import psutil
 
-from care_rca.anomaly_detection import BaselineMode, detect_and_score_invocations
+from care_rca.anomaly_detection import BaselineMode, StdFloorMode, detect_and_score_invocations
 from care_rca.call_graph import NormalEdgeWeightMode, build_service_call_graphs
+from care_rca.config import CareStage1Profile, get_profile
 from care_rca.data_loader import discover_fault_cases, iter_fault_cases
 from care_rca.feature_selection import select_affected_metrics
 from care_rca.history_cache import infer_layout_for_metrics, load_or_build_all_history_caches
@@ -36,10 +37,12 @@ def _compute_prf(tp: int, fp: int, fn: int) -> dict[str, float]:
 def _run_mode(
     dataset_root: Path,
     history_caches: dict[str, Any],
-    baseline_mode: BaselineMode,
-    normal_edge_weight_mode: NormalEdgeWeightMode,
+    profile: CareStage1Profile,
 ) -> dict[str, Any]:
-    """Execute CARE Stage 1 across all fault cases for one baseline_mode."""
+    """Execute CARE Stage 1 across all fault cases for one named profile."""
+    baseline_mode: BaselineMode = profile.baseline_mode
+    std_floor_mode: StdFloorMode = profile.std_floor_mode
+    normal_edge_weight_mode: NormalEdgeWeightMode = profile.normal_edge_weight_mode
     fault_cases = discover_fault_cases(dataset_root)
 
     set_stats: dict[str, dict[str, Any]] = defaultdict(
@@ -67,12 +70,16 @@ def _run_mode(
         layout_name = infer_layout_for_metrics(summary.metrics)
         layout_history = history_caches[layout_name]
 
-        feature_res = select_affected_metrics(invocations, summary.metrics, layout_history)
+        feature_res = select_affected_metrics(
+            invocations, summary.metrics, layout_history, th1=profile.th1
+        )
         det_res = detect_and_score_invocations(
             invocations=invocations,
             affected_metrics_by_edge=feature_res.affected_metrics_by_edge,
             history_stats=layout_history,
             baseline_mode=baseline_mode,
+            th2=profile.th2,
+            std_floor_mode=std_floor_mode,
         )
         graphs = build_service_call_graphs(
             det_res.annotated_invocations,
@@ -173,7 +180,9 @@ def _run_mode(
         }
 
     return {
+        "profile": profile.name,
         "baseline_mode": baseline_mode,
+        "std_floor_mode": std_floor_mode,
         "normal_edge_weight_mode": normal_edge_weight_mode,
         "fallback_over_10pct_sets": fallback_alerts,
         "by_set": formatted_sets,
@@ -183,7 +192,12 @@ def _run_mode(
 
 def _print_mode_summary(mode_result: dict[str, Any]) -> None:
     """Print per-set detector precision, recall, fractions, fallback, and alpha stats."""
-    print(f"\n=== CARE Stage 1 (baseline_mode={mode_result['baseline_mode']}) ===")
+    print(
+        f"\n=== CARE Stage 1 (profile={mode_result['profile']}, "
+        f"baseline={mode_result['baseline_mode']}, "
+        f"std_floor={mode_result['std_floor_mode']}, "
+        f"normal_weight={mode_result['normal_edge_weight_mode']}) ==="
+    )
     for set_name in ("microservice", "double_roots", "api", "container", "overall"):
         stats = mode_result["by_set"].get(set_name)
         if not stats:
@@ -219,30 +233,43 @@ def main() -> None:
         args.cache_dir,
     )
 
-    historical_res = _run_mode(args.dataset_root, history_caches, "historical", "frequency")
-    empirical_res = _run_mode(args.dataset_root, history_caches, "empirical", "frequency")
+    authors_profile = get_profile("authors")
+    paper_profile = get_profile("paper")
+
+    authors_res = _run_mode(args.dataset_root, history_caches, authors_profile)
+    paper_res = _run_mode(args.dataset_root, history_caches, paper_profile)
     peak_memory_mb = _get_peak_memory_mb()
 
-    _print_mode_summary(historical_res)
-    _print_mode_summary(empirical_res)
+    _print_mode_summary(authors_res)
+    _print_mode_summary(paper_res)
     print(f"\nPeak process memory (peak_wset): {peak_memory_mb:.2f} MB")
 
     payload = {
         "metadata": {
             "stage": "CARE Stage 1 (feature selection, detection, Algorithm 1 severity, weighted SCGs)",
-            "default_baseline_mode": "historical",
-            "default_normal_edge_weight_mode": "frequency",
-            "std_floor": "max(std, 0.01 * abs(mean) + 0.01)",
+            "main_reproduction_profile": "authors",
+            "profiles": {
+                "authors": {
+                    "baseline_mode": authors_profile.baseline_mode,
+                    "std_floor_mode": authors_profile.std_floor_mode,
+                    "normal_edge_weight_mode": authors_profile.normal_edge_weight_mode,
+                },
+                "paper": {
+                    "baseline_mode": paper_profile.baseline_mode,
+                    "std_floor_mode": paper_profile.std_floor_mode,
+                    "normal_edge_weight_mode": paper_profile.normal_edge_weight_mode,
+                },
+            },
             "th1": 0.1,
             "th2": 1.0,
             "trace_detector_label_rule": (
                 "trace_detector_label = 1 if any invocation in the trace has "
-                "abs(value - mean) / floored_std > th2 on at least one affected metric"
+                "abs(value - mean) / detection_std > th2 on at least one affected metric"
             ),
             "peak_memory_mb": round(peak_memory_mb, 2),
         },
-        "historical": historical_res,
-        "empirical": empirical_res,
+        "authors": authors_res,
+        "paper": paper_res,
     }
 
     args.output_path.parent.mkdir(parents=True, exist_ok=True)
