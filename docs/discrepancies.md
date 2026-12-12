@@ -151,3 +151,16 @@ Defined in [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_
 | `diagnostic_lat_http` | Labelled diagnostic only | `historical` | `project_unified` | `frequency` | `["latency", "http_status"]` |
 
 **Why `authors` is the main reproduction profile**: Stage 1 diagnostics ([care_stage1_diagnostics.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_diagnostics.json)) showed that the `paper` 9-metric historical baseline flags `79.47%` of all traces (`80.73%` in microservice cases) and yields `33/200` empty normal graphs (`32` microservice, `1` double_roots) due to cross-run baseline drift in `mem_use_amount` (`52.73%` normal-trace false-positive rate on its own), `mem_use_percent` (`39.90%`), `net_receive_rate` (`36.70%`), `cpu_use` (`35.38%`), and `net_send_rate` (`35.01%`). Meanwhile, `authors` reproduces `reference_care`'s actual Stage 1 implementation (`0/200` empty normal graphs). `diagnostic_lat_http` is kept strictly as a labelled diagnostic rather than a main profile.
+
+---
+
+## 11. Stage 3 Trace Prioritization (Section III-C3, Eq. (9) & Diversity Search)
+
+- **Paper** (Section III-C3, p. 8):
+  - Clusters traces by request type (covered services and invocation order).
+  - Equation (9) prints $\text{Rank}(cl_i) = \frac{L(\max(\text{Score}_{\text{node}}(s \in cl_i)) - 1)}{|SCG|} + \frac{\text{Mean}(\text{Score}_{\text{node}}(s \in cl_i))}{|SCG|\sum(\text{Score}_{\text{node}}(s \in SCG))}$, normalizes $\text{Rank}(cl_i)$, greedily selects the next cluster maximizing normalized rank minus Jaccard distance to the previously selected cluster, and sets $\text{score}_{\text{trace}} = \text{average\_alpha} + \text{ordered\_result}$.
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` lines 525–671):
+  - **Eq. (9) `- 1` parenthesis**: Line 566 computes `(highest_position - 1) / len(graph.nodes())` (subtracting `1` from the 1-based position `L(...)`, fixing the paper's misplaced `- 1` inside `L(...)`). Both `authors` and `paper` use `(L(max(...)) - 1) / |SCG|`.
+  - **Negative `order_value`**: Line 584 computes `normalized_cluster_scores[cls_id] - jaccard_distance`, which ranges over `[-1.0, 1.0]` (matching the negative score `-0.05065` printed in Paper Fig. 3-D, p. 10). Both profiles keep `order_value + average_alpha` unclamped and unrescaled.
+  - **Trace grouping (`itertools.groupby` vs `dict`)**: Line 661 uses `itertools.groupby(traces, key=lambda x: x['trace_id'])`, which silently splits non-contiguous `trace_id` rows; our implementation groups by `trace_id` via a dictionary while preserving original row order when building invocation sequences.
+  - **Empty-graph / zero-sum safety**: Line 567 crashes with `ZeroDivisionError` if `graph` is empty or `total_score_sum == 0`; our implementation returns `is_empty=True` cleanly on empty graphs/traces and sets the second Eq. (9) term to `0.0` when `total_score_sum == 0`.

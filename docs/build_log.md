@@ -499,3 +499,45 @@ Observed outputs:
    Python's `sorted(..., key=lambda x: -x[1])` is stable, so tied nodes stay in `graph.nodes()` insertion order. Whichever tied node is popped first claims shared neighbors (`weight > 1.0`) into its community before the second tied node runs.
 3. **Why did `bidirectional` traversal in `paper` produce fewer, larger communities (`mean = 1.20`) than `authors`' `outgoing_only` (`mean = 3.34`)?**
    Expanding across both `out_edges` and `in_edges` with `weight > 1.0` allows paths to climb upstream to shared callers and back down to other branches, merging separate downstream chains into a single connected component.
+
+---
+
+## Task 14 (Part 4 Stage 3): Trace Prioritization (Eq. 9, Jaccard Diversity, Average Alpha)
+
+### 1. What you built and which files changed
+- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 11) recording Eq. (9)'s misplaced `- 1` parenthesis in Paper p. 8 vs. `(highest_position - 1) / len(graph.nodes())` in `weightedSpectrumAnalysis.py` L566, negative `order_value` in `[-1.0, 1.0]` (`Paper` Fig. 3-D p. 10 prints `-0.05065`), `itertools.groupby` vs. `dict` grouping (L661), and empty-graph / zero-sum safety (L567).
+- Created [src/care_rca/trace_prioritization.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/trace_prioritization.py) with `TraceCluster`, `TracePrioritizationResult`, `cluster_traces_by_sequence`, `compute_cluster_rank_scores`, `normalize_cluster_scores`, `compute_jaccard_distance`, `order_clusters_by_diversity`, `compute_trace_average_alpha`, and `prioritize_traces`. Preserves original invocation row order per trace when forming request-type sequences, leaves `score_trace = order_value + average_alpha` unrescaled and unclamped, and returns `is_empty=True` cleanly on empty graphs or empty trace tables.
+- Created [tests/test_care_stage3.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage3.py) covering: a hand-worked 3-trace/4-node example with negative `order_value`, original invocation-row order preservation, empty-graph/empty-trace/zero-sum safety, AST-extracted upstream comparisons against `heuristic_trace_priorization` (and its helpers) on hand-worked + tied clusters (`2/2`), and 6 real TrainTicket cases / 12 SCGs (`12/12`).
+- Created [scripts/run_care_stage3.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage3.py) (supporting `--largest-only` and full 200-case execution) and generated [results/care_stage3_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage3_summary.json).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Using a `dict` keyed by `trace_id` while iterating invocations in original DataFrame row order preserves the exact sequence semantics of `reference_care` without suffering from `itertools.groupby`'s bug when a `trace_id`'s rows are non-contiguous. Leaving `order_value + average_alpha` unrescaled lets us faithfully reproduce CARE and measure scale imbalance directly before Stage 4.
+- **Rejected alternative**: Sorting invocations by `(trace_id, source, target)` (which would alter request-type clustering whenever a trace's invocations appear in non-sorted order) or clamping/rescaling `order_value` or `average_alpha` (which would diverge from both the paper and `reference_care`).
+
+### 3. How the data flows, in simple English
+For each SCG (`abnormal_scg` or `normal_scg`) and its trace invocations, `cluster_traces_by_sequence()` collects each trace's `(source, target)` tuples in original DataFrame row order and groups traces with identical sequences into clusters (`cl_i`). `compute_cluster_rank_scores()` ranks SCG nodes by Stage 2 `node_scores`, maps each cluster's highest-ranked node position and mean node score into Eq. (9), and min-max normalizes cluster scores to `[0, 1]`. `order_clusters_by_diversity()` picks the highest-normalized-score cluster first (`order_value = 1.0`), then repeatedly selects the remaining cluster maximizing `normalized_score - jaccard_distance(previous_cluster_services, candidate_services)`. Finally, `compute_trace_average_alpha()` averages `anomaly_severity` across each trace's invocations and adds `score_trace = order_value + average_alpha`.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/run_care_stage3.py --largest-only
+.\.venv\Scripts\python.exe scripts/run_care_stage3.py
+```
+Observed outputs:
+- `pytest -v`: `30 passed` (`0` skipped; `14/14` Stage 3 comparisons + `15/15` Stage 2 comparisons matched `reference_care` within `1e-12`).
+- `run_care_stage3.py --largest-only` (`security_delay_1025`, `authors`): `stage3_seconds=0.1331s`, `abn_clusters=541`, `norm_clusters=269`, `peak_wset=119.31 MB`.
+- `run_care_stage3.py` (all 200 cases, `242,259` traces total, `peak_wset=165.20 MB`):
+  - `authors` (`11.249s`, empty graphs `0/200` abnormal, `0/200` normal): `order_value` in `[-1.0000, 1.0000]` (median `0.5564`, negative `53,246/242,259 = 21.98%`); abnormal `average_alpha` (`n=126,026`) min `1.0000`, median `1.4587`, max `1,736.3474`; normal `average_alpha` (`n=116,233`) min `1.0000`, median `1.0000`, max `11.1029`, `> 1.0` in `6,317/116,233` (`5.43%`); `score_trace` min `0.0000`, median `1.8183`, max `1,737.3432` (`<= 0` in `247` traces); `|order_value| < 1% of score_trace` in `4,195/242,259` (`1.73%`), signed `order_value < 1% of score_trace` in `54,974/242,259` (`22.69%`).
+  - `paper` (`10.998s`, empty graphs `0/200` abnormal, `33/200` normal): `order_value` in `[-1.0000, 1.0000]` (median `0.5714`, negative `51,214/242,259 = 21.14%`); abnormal `average_alpha` (`n=192,515`) min `1.0000`, median `3.0815`, max `3,649,712,882.2626`; normal `average_alpha` (`n=49,744`) min `1.0000`, median `1.0000`, max `1.0000`, `> 1.0` in `0/49,744` (`0.00%`); `score_trace` min `0.0000`, median `2.8163`, max `3,649,712,883.1292` (`<= 0` in `108` traces); `|order_value| < 1% of score_trace` in `32,770/242,259` (`13.53%`: `16.48%` abnormal, `2.09%` normal), signed `order_value < 1% of score_trace` in `68,570/242,259` (`28.30%`).
+
+### 5. What could break
+- Extreme unclipped `average_alpha` values (`1,736.35` in `authors` from `1e-10` severity floor; `3.65e9` in `paper` from historical drift on `project_unified` floor) swamp `order_value` (`[-1, 1]`) in `13.53%` of all traces (`16.48%` of abnormal traces) under `paper` and `1.73%` under `authors` (`|order_value| < 1% of score_trace`).
+- `order_value + average_alpha` hits `0.0` (`247` normal traces in `authors`, `108` normal traces in `paper`) when `average_alpha == 1.0` and `order_value == -1.0` (`normalized_score == 0.0` and `jaccard_distance == 1.0`); Stage 4 weighted SBFL must accept zero trace weights cleanly.
+
+### 6. Three viva questions about this part, with answers
+1. **Why can a normal trace (`trace_detector_label == 0`) have `average_alpha > 1.0` under the `authors` profile (`5.43%` of normal traces, up to `11.10`)?**
+   Because `authors` follows `reference_care` in using two different `std` floors: `0.1` in `detect_and_score_invocations` for anomaly detection, and `1e-10` for `anomaly_severity`. A metric with tiny variance (`< 0.1`) and a modest deviation falls below `th2 = 1.0` during detection (so the invocation and trace stay normal) while producing `alpha > 1.0` during severity scoring, whereas `paper` uses `project_unified` for both and has `0/49,744` normal traces above `1.0`.
+2. **How can `order_value` be negative (`-1.0` to `< 0.0` in `21.98%` of traces under `authors`)?**
+   `order_value` equals `normalized_rank - jaccard_distance(prev_services, candidate_services)`. Since normalized rank lies in `[0, 1]` and Jaccard distance also lies in `[0, 1]`, any low-ranked cluster disjoint from the previously selected cluster gets a negative diversity score (down to `-1.0`), which Paper Fig. 3-D (p. 10) also displays (`-0.05065`).
+3. **Why does preserving original DataFrame row order matter for `cluster_traces_by_sequence`?**
+   Request-type signatures use the ordered tuple of `(source, target)` invocations as emitted by each trace. Re-sorting invocations alphabetically or by timestamp would merge distinct execution orders into one cluster (or split identical ones), diverging from `reference_care`'s `weighted_count_services`.

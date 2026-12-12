@@ -1,0 +1,3764 @@
+{
+  "metadata": {
+    "stage": "CARE Stage 3 (Eq. 9, Jaccard diversity, average alpha)",
+    "main_reproduction_profile": "authors",
+    "rescaled": false,
+    "peak_memory_mb": 165.2
+  },
+  "authors": {
+    "profile": "authors",
+    "cases": 200,
+    "total_stage3_seconds": 11.249,
+    "empty_abnormal_cases": 0,
+    "empty_normal_cases": 0,
+    "order_value_stats": {
+      "all": {
+        "count": 242259,
+        "min": -1.0,
+        "median": 0.5564465432035104,
+        "max": 1.0
+      },
+      "abnormal": {
+        "count": 126026,
+        "min": -1.0,
+        "median": 0.589505763666477,
+        "max": 1.0
+      },
+      "normal": {
+        "count": 116233,
+        "min": -1.0,
+        "median": 0.5007393900648873,
+        "max": 1.0
+      },
+      "negative_count": 53246,
+      "negative_fraction": 0.2197895640616035
+    },
+    "average_alpha_stats": {
+      "abnormal": {
+        "count": 126026,
+        "min": 1.0,
+        "median": 1.458723064716261,
+        "max": 1736.3473854990734
+      },
+      "normal": {
+        "count": 116233,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 11.10291496295639
+      },
+      "normal_gt_1_count": 6317,
+      "normal_gt_1_fraction": 0.05434773257164489
+    },
+    "score_trace_stats": {
+      "all": {
+        "count": 242259,
+        "min": 0.0,
+        "median": 1.8183415944083112,
+        "max": 1737.3432161185667
+      },
+      "abnormal": {
+        "count": 126026,
+        "min": 4.440892098500626e-16,
+        "median": 2.104043635878341,
+        "max": 1737.3432161185667
+      },
+      "normal": {
+        "count": 116233,
+        "min": 0.0,
+        "median": 1.5293108920487932,
+        "max": 10.658421835622367
+      },
+      "le_zero_count": 247
+    },
+    "swamping_stats": {
+      "abs_order_lt_1pct_all_count": 4195,
+      "abs_order_lt_1pct_all_fraction": 0.017316178139924625,
+      "abs_order_lt_1pct_abn_count": 2252,
+      "abs_order_lt_1pct_abn_fraction": 0.01786932855125133,
+      "abs_order_lt_1pct_norm_count": 1943,
+      "abs_order_lt_1pct_norm_fraction": 0.016716423046811146,
+      "signed_order_lt_1pct_all_count": 54974,
+      "signed_order_lt_1pct_all_fraction": 0.2269224259986213
+    },
+    "cases_detail": [
+      {
+        "case_id": "admin-order_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0647,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 181,
+        "normal_clusters": 34
+      },
+      {
+        "case_id": "admin-order_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.1473,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 334,
+        "normal_clusters": 147
+      },
+      {
+        "case_id": "admin-order_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.2709,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 601,
+        "normal_clusters": 179
+      },
+      {
+        "case_id": "admin-order_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0899,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 359,
+        "normal_clusters": 58
+      },
+      {
+        "case_id": "assurance_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0131,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 71,
+        "normal_clusters": 22
+      },
+      {
+        "case_id": "assurance_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.105,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 185,
+        "normal_clusters": 58
+      },
+      {
+        "case_id": "assurance_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.2802,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 623,
+        "normal_clusters": 144
+      },
+      {
+        "case_id": "assurance_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1269,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 337,
+        "normal_clusters": 325
+      },
+      {
+        "case_id": "assurance_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.1224,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 409,
+        "normal_clusters": 342
+      },
+      {
+        "case_id": "assurance_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1919,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 518,
+        "normal_clusters": 201
+      },
+      {
+        "case_id": "auth_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0094,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 24,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "auth_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0182,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 47,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "auth_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0279,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 133,
+        "normal_clusters": 45
+      },
+      {
+        "case_id": "auth_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0151,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 71,
+        "normal_clusters": 38
+      },
+      {
+        "case_id": "auth_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0271,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 85,
+        "normal_clusters": 18
+      },
+      {
+        "case_id": "auth_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0113,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 34,
+        "normal_clusters": 26
+      },
+      {
+        "case_id": "basic_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0045,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 50,
+        "normal_clusters": 11
+      },
+      {
+        "case_id": "basic_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0087,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 55,
+        "normal_clusters": 32
+      },
+      {
+        "case_id": "basic_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0127,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 130,
+        "normal_clusters": 32
+      },
+      {
+        "case_id": "basic_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0859,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 312,
+        "normal_clusters": 149
+      },
+      {
+        "case_id": "basic_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0628,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 284,
+        "normal_clusters": 108
+      },
+      {
+        "case_id": "basic_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0269,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 109,
+        "normal_clusters": 28
+      },
+      {
+        "case_id": "cancel_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0276,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 206,
+        "normal_clusters": 34
+      },
+      {
+        "case_id": "cancel_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.147,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 331,
+        "normal_clusters": 200
+      },
+      {
+        "case_id": "cancel_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0283,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 190,
+        "normal_clusters": 50
+      },
+      {
+        "case_id": "cancel_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1404,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 454,
+        "normal_clusters": 267
+      },
+      {
+        "case_id": "cancel_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.234,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 606,
+        "normal_clusters": 163
+      },
+      {
+        "case_id": "cancel_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.2213,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 578,
+        "normal_clusters": 165
+      },
+      {
+        "case_id": "cancel_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.146,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 297,
+        "normal_clusters": 275
+      },
+      {
+        "case_id": "cancel_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.3621,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 660,
+        "normal_clusters": 269
+      },
+      {
+        "case_id": "config_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.008,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 116,
+        "normal_clusters": 30
+      },
+      {
+        "case_id": "config_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0049,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 66,
+        "normal_clusters": 18
+      },
+      {
+        "case_id": "config_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1266,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 383,
+        "normal_clusters": 270
+      },
+      {
+        "case_id": "config_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0719,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 467,
+        "normal_clusters": 170
+      },
+      {
+        "case_id": "config_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0598,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 295,
+        "normal_clusters": 108
+      },
+      {
+        "case_id": "config_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0661,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 320,
+        "normal_clusters": 117
+      },
+      {
+        "case_id": "config_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0477,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 332,
+        "normal_clusters": 124
+      },
+      {
+        "case_id": "contacts_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0063,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 100,
+        "normal_clusters": 44
+      },
+      {
+        "case_id": "contacts_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0036,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 70,
+        "normal_clusters": 16
+      },
+      {
+        "case_id": "contacts_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1222,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 538,
+        "normal_clusters": 208
+      },
+      {
+        "case_id": "contacts_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1188,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 518,
+        "normal_clusters": 294
+      },
+      {
+        "case_id": "contacts_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.1059,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 546,
+        "normal_clusters": 164
+      },
+      {
+        "case_id": "contacts_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0251,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 247,
+        "normal_clusters": 31
+      },
+      {
+        "case_id": "food-map_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0196,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 224,
+        "normal_clusters": 26
+      },
+      {
+        "case_id": "food-map_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0281,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 245,
+        "normal_clusters": 78
+      },
+      {
+        "case_id": "food-map_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0747,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 341,
+        "normal_clusters": 128
+      },
+      {
+        "case_id": "food-map_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1622,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 418,
+        "normal_clusters": 299
+      },
+      {
+        "case_id": "food-map_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1334,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 400,
+        "normal_clusters": 229
+      },
+      {
+        "case_id": "food-map_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0952,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 521,
+        "normal_clusters": 205
+      },
+      {
+        "case_id": "food-map_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0533,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 292,
+        "normal_clusters": 61
+      },
+      {
+        "case_id": "food-map_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1323,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 435,
+        "normal_clusters": 200
+      },
+      {
+        "case_id": "food_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0177,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 183,
+        "normal_clusters": 31
+      },
+      {
+        "case_id": "food_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0211,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 194,
+        "normal_clusters": 43
+      },
+      {
+        "case_id": "food_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1416,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 505,
+        "normal_clusters": 323
+      },
+      {
+        "case_id": "food_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0697,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 327,
+        "normal_clusters": 242
+      },
+      {
+        "case_id": "food_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.1774,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 474,
+        "normal_clusters": 235
+      },
+      {
+        "case_id": "food_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0379,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 296,
+        "normal_clusters": 196
+      },
+      {
+        "case_id": "inside-payment_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0593,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 125,
+        "normal_clusters": 35
+      },
+      {
+        "case_id": "inside-payment_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0106,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 147,
+        "normal_clusters": 21
+      },
+      {
+        "case_id": "inside-payment_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1126,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 301,
+        "normal_clusters": 273
+      },
+      {
+        "case_id": "inside-payment_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1114,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 292,
+        "normal_clusters": 297
+      },
+      {
+        "case_id": "inside-payment_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.1371,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 327,
+        "normal_clusters": 158
+      },
+      {
+        "case_id": "inside-payment_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.035,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 339,
+        "normal_clusters": 133
+      },
+      {
+        "case_id": "inside-payment_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1428,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 418,
+        "normal_clusters": 318
+      },
+      {
+        "case_id": "notification_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.1162,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 364,
+        "normal_clusters": 174
+      },
+      {
+        "case_id": "notification_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.2248,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 681,
+        "normal_clusters": 114
+      },
+      {
+        "case_id": "notification_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1333,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 348,
+        "normal_clusters": 393
+      },
+      {
+        "case_id": "notification_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0944,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 358,
+        "normal_clusters": 74
+      },
+      {
+        "case_id": "notification_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0953,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 556,
+        "normal_clusters": 205
+      },
+      {
+        "case_id": "notification_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0543,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 309,
+        "normal_clusters": 272
+      },
+      {
+        "case_id": "order-other_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0058,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 107,
+        "normal_clusters": 30
+      },
+      {
+        "case_id": "order-other_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0214,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 152,
+        "normal_clusters": 62
+      },
+      {
+        "case_id": "order-other_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0137,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 120,
+        "normal_clusters": 35
+      },
+      {
+        "case_id": "order-other_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.209,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 655,
+        "normal_clusters": 134
+      },
+      {
+        "case_id": "order-other_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1365,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 507,
+        "normal_clusters": 185
+      },
+      {
+        "case_id": "order-other_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0151,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 156,
+        "normal_clusters": 29
+      },
+      {
+        "case_id": "order-other_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0297,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 288,
+        "normal_clusters": 105
+      },
+      {
+        "case_id": "order_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0064,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 51,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "order_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0114,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 66,
+        "normal_clusters": 40
+      },
+      {
+        "case_id": "order_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0117,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 92,
+        "normal_clusters": 33
+      },
+      {
+        "case_id": "order_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0349,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 216,
+        "normal_clusters": 100
+      },
+      {
+        "case_id": "order_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.026,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 288,
+        "normal_clusters": 127
+      },
+      {
+        "case_id": "order_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0067,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 68,
+        "normal_clusters": 20
+      },
+      {
+        "case_id": "order_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0056,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 93,
+        "normal_clusters": 29
+      },
+      {
+        "case_id": "order_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0418,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 249,
+        "normal_clusters": 90
+      },
+      {
+        "case_id": "payment_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0329,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 185,
+        "normal_clusters": 89
+      },
+      {
+        "case_id": "payment_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1065,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 577,
+        "normal_clusters": 202
+      },
+      {
+        "case_id": "payment_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0877,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 344,
+        "normal_clusters": 101
+      },
+      {
+        "case_id": "payment_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0496,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 304,
+        "normal_clusters": 35
+      },
+      {
+        "case_id": "payment_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.063,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 329,
+        "normal_clusters": 341
+      },
+      {
+        "case_id": "payment_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1188,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 500,
+        "normal_clusters": 98
+      },
+      {
+        "case_id": "preserve_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.019,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 273,
+        "normal_clusters": 35
+      },
+      {
+        "case_id": "preserve_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0519,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 287,
+        "normal_clusters": 173
+      },
+      {
+        "case_id": "preserve_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0973,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 448,
+        "normal_clusters": 215
+      },
+      {
+        "case_id": "preserve_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1056,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 627,
+        "normal_clusters": 140
+      },
+      {
+        "case_id": "preserve_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1383,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 753,
+        "normal_clusters": 162
+      },
+      {
+        "case_id": "price_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0032,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 60,
+        "normal_clusters": 34
+      },
+      {
+        "case_id": "price_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.0057,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 77,
+        "normal_clusters": 22
+      },
+      {
+        "case_id": "price_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.096,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 590,
+        "normal_clusters": 203
+      },
+      {
+        "case_id": "price_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0296,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 308,
+        "normal_clusters": 70
+      },
+      {
+        "case_id": "price_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.081,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 267,
+        "normal_clusters": 205
+      },
+      {
+        "case_id": "price_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0462,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 289,
+        "normal_clusters": 62
+      },
+      {
+        "case_id": "route-plan_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0262,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 194,
+        "normal_clusters": 83
+      },
+      {
+        "case_id": "route-plan_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0334,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 349,
+        "normal_clusters": 165
+      },
+      {
+        "case_id": "route_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.0067,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 71,
+        "normal_clusters": 19
+      },
+      {
+        "case_id": "route_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.067,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 324,
+        "normal_clusters": 150
+      },
+      {
+        "case_id": "route_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0396,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 301,
+        "normal_clusters": 56
+      },
+      {
+        "case_id": "route_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0084,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 56,
+        "normal_clusters": 22
+      },
+      {
+        "case_id": "seat_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0107,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 58,
+        "normal_clusters": 22
+      },
+      {
+        "case_id": "seat_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0064,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 79,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "seat_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.0088,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 71,
+        "normal_clusters": 12
+      },
+      {
+        "case_id": "seat_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0406,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 336,
+        "normal_clusters": 154
+      },
+      {
+        "case_id": "seat_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0521,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 350,
+        "normal_clusters": 93
+      },
+      {
+        "case_id": "seat_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0753,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 233,
+        "normal_clusters": 56
+      },
+      {
+        "case_id": "seat_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0201,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 242,
+        "normal_clusters": 126
+      },
+      {
+        "case_id": "seat_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0266,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 224,
+        "normal_clusters": 64
+      },
+      {
+        "case_id": "security_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0274,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 197,
+        "normal_clusters": 60
+      },
+      {
+        "case_id": "security_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1066,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 625,
+        "normal_clusters": 188
+      },
+      {
+        "case_id": "security_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1805,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 587,
+        "normal_clusters": 165
+      },
+      {
+        "case_id": "security_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.1301,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 381,
+        "normal_clusters": 267
+      },
+      {
+        "case_id": "security_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0511,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 410,
+        "normal_clusters": 297
+      },
+      {
+        "case_id": "security_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1058,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 541,
+        "normal_clusters": 269
+      },
+      {
+        "case_id": "station_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0023,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 55,
+        "normal_clusters": 23
+      },
+      {
+        "case_id": "station_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0035,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 66,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "station_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0084,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 136,
+        "normal_clusters": 24
+      },
+      {
+        "case_id": "station_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.008,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 75,
+        "normal_clusters": 52
+      },
+      {
+        "case_id": "station_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0099,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 180,
+        "normal_clusters": 53
+      },
+      {
+        "case_id": "station_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0052,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 82,
+        "normal_clusters": 34
+      },
+      {
+        "case_id": "ticketinfo_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0036,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 78,
+        "normal_clusters": 35
+      },
+      {
+        "case_id": "ticketinfo_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.004,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 101,
+        "normal_clusters": 25
+      },
+      {
+        "case_id": "ticketinfo_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0573,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 347,
+        "normal_clusters": 121
+      },
+      {
+        "case_id": "ticketinfo_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0239,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 263,
+        "normal_clusters": 167
+      },
+      {
+        "case_id": "ticketinfo_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0045,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 72,
+        "normal_clusters": 16
+      },
+      {
+        "case_id": "ticketinfo_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0065,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 64,
+        "normal_clusters": 46
+      },
+      {
+        "case_id": "train_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0099,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 88,
+        "normal_clusters": 25
+      },
+      {
+        "case_id": "train_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0088,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 60,
+        "normal_clusters": 30
+      },
+      {
+        "case_id": "train_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0565,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 381,
+        "normal_clusters": 221
+      },
+      {
+        "case_id": "train_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0878,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 319,
+        "normal_clusters": 248
+      },
+      {
+        "case_id": "train_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.028,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 188,
+        "normal_clusters": 104
+      },
+      {
+        "case_id": "train_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.019,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 200,
+        "normal_clusters": 164
+      },
+      {
+        "case_id": "travel-plan_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0443,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 335,
+        "normal_clusters": 175
+      },
+      {
+        "case_id": "travel-plan_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0934,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 509,
+        "normal_clusters": 130
+      },
+      {
+        "case_id": "travel_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0069,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 43,
+        "normal_clusters": 27
+      },
+      {
+        "case_id": "travel_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0046,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 46,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "travel_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0288,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 226,
+        "normal_clusters": 131
+      },
+      {
+        "case_id": "travel_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0304,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 240,
+        "normal_clusters": 65
+      },
+      {
+        "case_id": "travel_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0091,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 150,
+        "normal_clusters": 80
+      },
+      {
+        "case_id": "travel_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0188,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 148,
+        "normal_clusters": 73
+      },
+      {
+        "case_id": "travel_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0259,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 191,
+        "normal_clusters": 50
+      },
+      {
+        "case_id": "user_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0718,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 340,
+        "normal_clusters": 218
+      },
+      {
+        "case_id": "user_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0171,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 258,
+        "normal_clusters": 40
+      },
+      {
+        "case_id": "user_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.1266,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 454,
+        "normal_clusters": 168
+      },
+      {
+        "case_id": "user_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.2072,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 659,
+        "normal_clusters": 123
+      },
+      {
+        "case_id": "user_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0832,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 633,
+        "normal_clusters": 130
+      },
+      {
+        "case_id": "user_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0957,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 360,
+        "normal_clusters": 211
+      },
+      {
+        "case_id": "user_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0167,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 248,
+        "normal_clusters": 65
+      },
+      {
+        "case_id": "user_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.107,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 450,
+        "normal_clusters": 331
+      },
+      {
+        "case_id": "verification-code_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0126,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 54,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "verification-code_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0126,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 43,
+        "normal_clusters": 12
+      },
+      {
+        "case_id": "verification-code_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0356,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 144,
+        "normal_clusters": 25
+      },
+      {
+        "case_id": "verification-code_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0596,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 450,
+        "normal_clusters": 255
+      },
+      {
+        "case_id": "verification-code_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0849,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 511,
+        "normal_clusters": 271
+      },
+      {
+        "case_id": "verification-code_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0034,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 47,
+        "normal_clusters": 10
+      },
+      {
+        "case_id": "verification-code_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0025,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 29,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "verification-code_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0143,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 113,
+        "normal_clusters": 19
+      },
+      {
+        "case_id": "assurance+seat_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0598,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 436,
+        "normal_clusters": 192
+      },
+      {
+        "case_id": "basic+train_cpu_1017",
+        "category": "double_roots",
+        "stage3_seconds": 0.0088,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 124,
+        "normal_clusters": 93
+      },
+      {
+        "case_id": "basic+train_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0159,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 170,
+        "normal_clusters": 76
+      },
+      {
+        "case_id": "basic+train_delay_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0097,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 71,
+        "normal_clusters": 15
+      },
+      {
+        "case_id": "food+seat_cpu_1017",
+        "category": "double_roots",
+        "stage3_seconds": 0.0599,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 263,
+        "normal_clusters": 205
+      },
+      {
+        "case_id": "order+train_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0203,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 156,
+        "normal_clusters": 57
+      },
+      {
+        "case_id": "order-other+assurance_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0889,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 402,
+        "normal_clusters": 119
+      },
+      {
+        "case_id": "price+admin-order_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0614,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 264,
+        "normal_clusters": 181
+      },
+      {
+        "case_id": "station+basic_delay_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0088,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 82,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "train+order_delay_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0098,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 75,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "user+verification-code_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0702,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 266,
+        "normal_clusters": 235
+      },
+      {
+        "case_id": "basic_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.012,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 27,
+        "normal_clusters": 12
+      },
+      {
+        "case_id": "basic_delay_0420",
+        "category": "api",
+        "stage3_seconds": 0.0069,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 13,
+        "normal_clusters": 11
+      },
+      {
+        "case_id": "order-other_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0116,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 20,
+        "normal_clusters": 22
+      },
+      {
+        "case_id": "order-other_delay_0420",
+        "category": "api",
+        "stage3_seconds": 0.0091,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 11,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "route_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0168,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 20,
+        "normal_clusters": 23
+      },
+      {
+        "case_id": "route_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0056,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 7,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "security_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0063,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 7,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "station_delay_0402",
+        "category": "api",
+        "stage3_seconds": 0.0255,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 52,
+        "normal_clusters": 21
+      },
+      {
+        "case_id": "station_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0094,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 25,
+        "normal_clusters": 16
+      },
+      {
+        "case_id": "station_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0048,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 10,
+        "normal_clusters": 15
+      },
+      {
+        "case_id": "ticketinfo_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0081,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 26,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "ticketinfo_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0041,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 14,
+        "normal_clusters": 16
+      },
+      {
+        "case_id": "train_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0173,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 24,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "user_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0028,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 9,
+        "normal_clusters": 14
+      },
+      {
+        "case_id": "basic_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.0021,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 14,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "route_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.0019,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 13,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "ticketinfo_delay_0402",
+        "category": "container",
+        "stage3_seconds": 0.0579,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 49,
+        "normal_clusters": 20
+      },
+      {
+        "case_id": "ticketinfo_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.0081,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 9,
+        "normal_clusters": 18
+      },
+      {
+        "case_id": "train_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.0033,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 12,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "train_delay_0429",
+        "category": "container",
+        "stage3_seconds": 0.005,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 8,
+        "normal_clusters": 15
+      },
+      {
+        "case_id": "train_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.006,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 17,
+        "normal_clusters": 12
+      },
+      {
+        "case_id": "travel-plan_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.0213,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 14,
+        "normal_clusters": 18
+      },
+      {
+        "case_id": "travel_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.006,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 22,
+        "normal_clusters": 14
+      },
+      {
+        "case_id": "user_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.0038,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 10,
+        "normal_clusters": 10
+      }
+    ]
+  },
+  "paper": {
+    "profile": "paper",
+    "cases": 200,
+    "total_stage3_seconds": 10.998,
+    "empty_abnormal_cases": 0,
+    "empty_normal_cases": 33,
+    "order_value_stats": {
+      "all": {
+        "count": 242259,
+        "min": -1.0,
+        "median": 0.5714061777954905,
+        "max": 1.0
+      },
+      "abnormal": {
+        "count": 192515,
+        "min": -1.0,
+        "median": 0.5714061777954905,
+        "max": 1.0
+      },
+      "normal": {
+        "count": 49744,
+        "min": -1.0,
+        "median": 0.5461308596949966,
+        "max": 1.0
+      },
+      "negative_count": 51214,
+      "negative_fraction": 0.21140184678381402
+    },
+    "average_alpha_stats": {
+      "abnormal": {
+        "count": 192515,
+        "min": 1.0000009080627308,
+        "median": 3.081512953171731,
+        "max": 3649712882.2625656
+      },
+      "normal": {
+        "count": 49744,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "normal_gt_1_count": 0,
+      "normal_gt_1_fraction": 0.0
+    },
+    "score_trace_stats": {
+      "all": {
+        "count": 242259,
+        "min": 0.0,
+        "median": 2.8162655116379325,
+        "max": 3649712883.12922
+      },
+      "abnormal": {
+        "count": 192515,
+        "min": 0.008145347616282494,
+        "median": 3.6630976787716074,
+        "max": 3649712883.12922
+      },
+      "normal": {
+        "count": 49744,
+        "min": 0.0,
+        "median": 1.5461308596949968,
+        "max": 2.0
+      },
+      "le_zero_count": 108
+    },
+    "swamping_stats": {
+      "abs_order_lt_1pct_all_count": 32770,
+      "abs_order_lt_1pct_all_fraction": 0.13526845235883908,
+      "abs_order_lt_1pct_abn_count": 31731,
+      "abs_order_lt_1pct_abn_fraction": 0.16482352024517571,
+      "abs_order_lt_1pct_norm_count": 1039,
+      "abs_order_lt_1pct_norm_fraction": 0.020886941138629784,
+      "signed_order_lt_1pct_all_count": 68570,
+      "signed_order_lt_1pct_all_fraction": 0.28304417998918513
+    },
+    "cases_detail": [
+      {
+        "case_id": "admin-order_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.037,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 190,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "admin-order_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0396,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 388,
+        "normal_clusters": 33
+      },
+      {
+        "case_id": "admin-order_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1149,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 673,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "admin-order_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0429,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 376,
+        "normal_clusters": 24
+      },
+      {
+        "case_id": "assurance_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0065,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 74,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "assurance_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0355,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 224,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "assurance_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.2182,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 688,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "assurance_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1446,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 505,
+        "normal_clusters": 135
+      },
+      {
+        "case_id": "assurance_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0691,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 605,
+        "normal_clusters": 42
+      },
+      {
+        "case_id": "assurance_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1618,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 617,
+        "normal_clusters": 29
+      },
+      {
+        "case_id": "auth_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0038,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 30,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "auth_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0133,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 51,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "auth_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0675,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 154,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "auth_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0149,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 88,
+        "normal_clusters": 2
+      },
+      {
+        "case_id": "auth_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0551,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 87,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "auth_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0105,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 46,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "basic_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0028,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 55,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "basic_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0064,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 74,
+        "normal_clusters": 12
+      },
+      {
+        "case_id": "basic_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0143,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 148,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "basic_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0342,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 391,
+        "normal_clusters": 33
+      },
+      {
+        "case_id": "basic_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0429,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 331,
+        "normal_clusters": 28
+      },
+      {
+        "case_id": "basic_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.008,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 109,
+        "normal_clusters": 27
+      },
+      {
+        "case_id": "cancel_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.012,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 214,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "cancel_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0448,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 429,
+        "normal_clusters": 40
+      },
+      {
+        "case_id": "cancel_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.021,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 205,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "cancel_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1231,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 619,
+        "normal_clusters": 33
+      },
+      {
+        "case_id": "cancel_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1719,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 663,
+        "normal_clusters": 37
+      },
+      {
+        "case_id": "cancel_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.167,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 649,
+        "normal_clusters": 26
+      },
+      {
+        "case_id": "cancel_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0948,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 467,
+        "normal_clusters": 53
+      },
+      {
+        "case_id": "cancel_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.2768,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 776,
+        "normal_clusters": 104
+      },
+      {
+        "case_id": "config_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0156,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 125,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "config_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.009,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 60,
+        "normal_clusters": 22
+      },
+      {
+        "case_id": "config_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1381,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 561,
+        "normal_clusters": 32
+      },
+      {
+        "case_id": "config_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1195,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 521,
+        "normal_clusters": 63
+      },
+      {
+        "case_id": "config_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0612,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 345,
+        "normal_clusters": 23
+      },
+      {
+        "case_id": "config_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0332,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 381,
+        "normal_clusters": 11
+      },
+      {
+        "case_id": "config_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0453,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 378,
+        "normal_clusters": 47
+      },
+      {
+        "case_id": "contacts_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0071,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 118,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "contacts_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.003,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 77,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "contacts_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0903,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 620,
+        "normal_clusters": 59
+      },
+      {
+        "case_id": "contacts_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1098,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 677,
+        "normal_clusters": 82
+      },
+      {
+        "case_id": "contacts_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.109,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 620,
+        "normal_clusters": 32
+      },
+      {
+        "case_id": "contacts_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.033,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 259,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "food-map_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0207,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 226,
+        "normal_clusters": 4
+      },
+      {
+        "case_id": "food-map_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0419,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 280,
+        "normal_clusters": 4
+      },
+      {
+        "case_id": "food-map_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0784,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 403,
+        "normal_clusters": 19
+      },
+      {
+        "case_id": "food-map_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1007,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 574,
+        "normal_clusters": 66
+      },
+      {
+        "case_id": "food-map_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0841,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 489,
+        "normal_clusters": 86
+      },
+      {
+        "case_id": "food-map_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.1382,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 616,
+        "normal_clusters": 23
+      },
+      {
+        "case_id": "food-map_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0535,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 308,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "food-map_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1388,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 502,
+        "normal_clusters": 90
+      },
+      {
+        "case_id": "food_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.019,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 192,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "food_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0212,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 203,
+        "normal_clusters": 4
+      },
+      {
+        "case_id": "food_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1565,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 691,
+        "normal_clusters": 63
+      },
+      {
+        "case_id": "food_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0491,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 431,
+        "normal_clusters": 116
+      },
+      {
+        "case_id": "food_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.1827,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 582,
+        "normal_clusters": 61
+      },
+      {
+        "case_id": "food_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0762,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 397,
+        "normal_clusters": 18
+      },
+      {
+        "case_id": "inside-payment_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0078,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 135,
+        "normal_clusters": 6
+      },
+      {
+        "case_id": "inside-payment_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0125,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 151,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "inside-payment_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0885,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 467,
+        "normal_clusters": 60
+      },
+      {
+        "case_id": "inside-payment_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.107,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 427,
+        "normal_clusters": 137
+      },
+      {
+        "case_id": "inside-payment_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0766,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 394,
+        "normal_clusters": 53
+      },
+      {
+        "case_id": "inside-payment_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0316,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 393,
+        "normal_clusters": 12
+      },
+      {
+        "case_id": "inside-payment_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1042,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 566,
+        "normal_clusters": 155
+      },
+      {
+        "case_id": "notification_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0473,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 438,
+        "normal_clusters": 41
+      },
+      {
+        "case_id": "notification_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1404,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 718,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "notification_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1809,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 578,
+        "normal_clusters": 137
+      },
+      {
+        "case_id": "notification_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0617,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 389,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "notification_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1421,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 644,
+        "normal_clusters": 21
+      },
+      {
+        "case_id": "notification_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0865,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 430,
+        "normal_clusters": 126
+      },
+      {
+        "case_id": "order-other_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0138,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 119,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "order-other_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0285,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 173,
+        "normal_clusters": 24
+      },
+      {
+        "case_id": "order-other_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0116,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 132,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "order-other_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1459,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 710,
+        "normal_clusters": 14
+      },
+      {
+        "case_id": "order-other_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1301,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 587,
+        "normal_clusters": 63
+      },
+      {
+        "case_id": "order-other_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0528,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 166,
+        "normal_clusters": 2
+      },
+      {
+        "case_id": "order-other_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0502,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 336,
+        "normal_clusters": 11
+      },
+      {
+        "case_id": "order_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0048,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 55,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "order_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0109,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 78,
+        "normal_clusters": 28
+      },
+      {
+        "case_id": "order_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0073,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 114,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "order_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0413,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 274,
+        "normal_clusters": 21
+      },
+      {
+        "case_id": "order_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0347,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 349,
+        "normal_clusters": 28
+      },
+      {
+        "case_id": "order_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0084,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 73,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "order_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.008,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 106,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "order_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0398,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 295,
+        "normal_clusters": 34
+      },
+      {
+        "case_id": "payment_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0295,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 231,
+        "normal_clusters": 19
+      },
+      {
+        "case_id": "payment_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.127,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 636,
+        "normal_clusters": 76
+      },
+      {
+        "case_id": "payment_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0817,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 396,
+        "normal_clusters": 15
+      },
+      {
+        "case_id": "payment_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0514,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 311,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "payment_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1371,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 554,
+        "normal_clusters": 32
+      },
+      {
+        "case_id": "payment_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.096,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 540,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "preserve_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0406,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 285,
+        "normal_clusters": 11
+      },
+      {
+        "case_id": "preserve_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0641,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 372,
+        "normal_clusters": 49
+      },
+      {
+        "case_id": "preserve_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1326,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 572,
+        "normal_clusters": 34
+      },
+      {
+        "case_id": "preserve_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1405,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 665,
+        "normal_clusters": 37
+      },
+      {
+        "case_id": "preserve_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.1649,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 800,
+        "normal_clusters": 75
+      },
+      {
+        "case_id": "price_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0035,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 67,
+        "normal_clusters": 26
+      },
+      {
+        "case_id": "price_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.0046,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 82,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "price_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1097,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 676,
+        "normal_clusters": 44
+      },
+      {
+        "case_id": "price_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.032,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 336,
+        "normal_clusters": 4
+      },
+      {
+        "case_id": "price_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0684,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 388,
+        "normal_clusters": 29
+      },
+      {
+        "case_id": "price_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0244,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 313,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "route-plan_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.03,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 230,
+        "normal_clusters": 7
+      },
+      {
+        "case_id": "route-plan_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.036,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 417,
+        "normal_clusters": 24
+      },
+      {
+        "case_id": "route_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.0082,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 83,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "route_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0316,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 379,
+        "normal_clusters": 60
+      },
+      {
+        "case_id": "route_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0623,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 318,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "route_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0084,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 66,
+        "normal_clusters": 5
+      },
+      {
+        "case_id": "seat_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0092,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 62,
+        "normal_clusters": 7
+      },
+      {
+        "case_id": "seat_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.008,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 76,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "seat_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.006,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 74,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "seat_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.067,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 396,
+        "normal_clusters": 55
+      },
+      {
+        "case_id": "seat_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0521,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 389,
+        "normal_clusters": 10
+      },
+      {
+        "case_id": "seat_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0194,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 261,
+        "normal_clusters": 2
+      },
+      {
+        "case_id": "seat_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0466,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 317,
+        "normal_clusters": 12
+      },
+      {
+        "case_id": "seat_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0153,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 244,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "security_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0773,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 222,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "security_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.2395,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 706,
+        "normal_clusters": 17
+      },
+      {
+        "case_id": "security_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.1819,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 634,
+        "normal_clusters": 88
+      },
+      {
+        "case_id": "security_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.087,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 527,
+        "normal_clusters": 65
+      },
+      {
+        "case_id": "security_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.1438,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 583,
+        "normal_clusters": 37
+      },
+      {
+        "case_id": "security_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.2827,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 653,
+        "normal_clusters": 105
+      },
+      {
+        "case_id": "station_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0056,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 70,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "station_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0062,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 75,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "station_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0121,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 141,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "station_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0063,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 80,
+        "normal_clusters": 44
+      },
+      {
+        "case_id": "station_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.023,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 194,
+        "normal_clusters": 5
+      },
+      {
+        "case_id": "station_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0107,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 94,
+        "normal_clusters": 11
+      },
+      {
+        "case_id": "ticketinfo_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0028,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 96,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "ticketinfo_abort_1024",
+        "category": "microservice",
+        "stage3_seconds": 0.0055,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 104,
+        "normal_clusters": 5
+      },
+      {
+        "case_id": "ticketinfo_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.032,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 388,
+        "normal_clusters": 44
+      },
+      {
+        "case_id": "ticketinfo_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0227,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 332,
+        "normal_clusters": 59
+      },
+      {
+        "case_id": "ticketinfo_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0033,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 77,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "ticketinfo_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0045,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 69,
+        "normal_clusters": 39
+      },
+      {
+        "case_id": "train_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0052,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 95,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "train_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0031,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 63,
+        "normal_clusters": 25
+      },
+      {
+        "case_id": "train_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.0669,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 513,
+        "normal_clusters": 32
+      },
+      {
+        "case_id": "train_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0559,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 418,
+        "normal_clusters": 112
+      },
+      {
+        "case_id": "train_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.02,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 240,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "train_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0426,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 254,
+        "normal_clusters": 84
+      },
+      {
+        "case_id": "travel-plan_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0457,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 413,
+        "normal_clusters": 24
+      },
+      {
+        "case_id": "travel-plan_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1387,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 574,
+        "normal_clusters": 30
+      },
+      {
+        "case_id": "travel_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.002,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 55,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "travel_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0024,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 51,
+        "normal_clusters": 5
+      },
+      {
+        "case_id": "travel_cpu_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0381,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 273,
+        "normal_clusters": 46
+      },
+      {
+        "case_id": "travel_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.0277,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 278,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "travel_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0214,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 188,
+        "normal_clusters": 5
+      },
+      {
+        "case_id": "travel_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0173,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 187,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "travel_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0147,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 208,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "user_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0516,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 473,
+        "normal_clusters": 20
+      },
+      {
+        "case_id": "user_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.038,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 271,
+        "normal_clusters": 2
+      },
+      {
+        "case_id": "user_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0878,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 538,
+        "normal_clusters": 29
+      },
+      {
+        "case_id": "user_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1737,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 703,
+        "normal_clusters": 25
+      },
+      {
+        "case_id": "user_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.2435,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 668,
+        "normal_clusters": 43
+      },
+      {
+        "case_id": "user_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0891,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 459,
+        "normal_clusters": 56
+      },
+      {
+        "case_id": "user_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0209,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 273,
+        "normal_clusters": 4
+      },
+      {
+        "case_id": "user_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.2405,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 600,
+        "normal_clusters": 131
+      },
+      {
+        "case_id": "verification-code_abort_1011",
+        "category": "microservice",
+        "stage3_seconds": 0.0089,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 55,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "verification-code_abort_1015",
+        "category": "microservice",
+        "stage3_seconds": 0.0504,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 43,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "verification-code_abort_1023",
+        "category": "microservice",
+        "stage3_seconds": 0.0173,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 150,
+        "normal_clusters": 3
+      },
+      {
+        "case_id": "verification-code_cpu_1012",
+        "category": "microservice",
+        "stage3_seconds": 0.1304,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 585,
+        "normal_clusters": 28
+      },
+      {
+        "case_id": "verification-code_cpu_1016",
+        "category": "microservice",
+        "stage3_seconds": 0.19,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 606,
+        "normal_clusters": 121
+      },
+      {
+        "case_id": "verification-code_delay_1010",
+        "category": "microservice",
+        "stage3_seconds": 0.0053,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 48,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "verification-code_delay_1014",
+        "category": "microservice",
+        "stage3_seconds": 0.0049,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 32,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "verification-code_delay_1025",
+        "category": "microservice",
+        "stage3_seconds": 0.0301,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 115,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "assurance+seat_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0696,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 529,
+        "normal_clusters": 41
+      },
+      {
+        "case_id": "basic+train_cpu_1017",
+        "category": "double_roots",
+        "stage3_seconds": 0.0079,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 169,
+        "normal_clusters": 18
+      },
+      {
+        "case_id": "basic+train_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0114,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 205,
+        "normal_clusters": 10
+      },
+      {
+        "case_id": "basic+train_delay_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0031,
+        "abnormal_empty": false,
+        "normal_empty": true,
+        "abnormal_clusters": 74,
+        "normal_clusters": 0
+      },
+      {
+        "case_id": "food+seat_cpu_1017",
+        "category": "double_roots",
+        "stage3_seconds": 0.0285,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 296,
+        "normal_clusters": 152
+      },
+      {
+        "case_id": "order+train_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0102,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 174,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "order-other+assurance_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0532,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 443,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "price+admin-order_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0453,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 348,
+        "normal_clusters": 53
+      },
+      {
+        "case_id": "station+basic_delay_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0094,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 86,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "train+order_delay_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0106,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 77,
+        "normal_clusters": 1
+      },
+      {
+        "case_id": "user+verification-code_cpu_1021",
+        "category": "double_roots",
+        "stage3_seconds": 0.0636,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 394,
+        "normal_clusters": 60
+      },
+      {
+        "case_id": "basic_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0144,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 28,
+        "normal_clusters": 7
+      },
+      {
+        "case_id": "basic_delay_0420",
+        "category": "api",
+        "stage3_seconds": 0.0061,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 15,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "order-other_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.01,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 21,
+        "normal_clusters": 19
+      },
+      {
+        "case_id": "order-other_delay_0420",
+        "category": "api",
+        "stage3_seconds": 0.0072,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 17,
+        "normal_clusters": 7
+      },
+      {
+        "case_id": "route_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0138,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 21,
+        "normal_clusters": 21
+      },
+      {
+        "case_id": "route_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0059,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 7,
+        "normal_clusters": 7
+      },
+      {
+        "case_id": "security_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0049,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 13,
+        "normal_clusters": 7
+      },
+      {
+        "case_id": "station_delay_0402",
+        "category": "api",
+        "stage3_seconds": 0.0639,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 43,
+        "normal_clusters": 31
+      },
+      {
+        "case_id": "station_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0126,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 27,
+        "normal_clusters": 13
+      },
+      {
+        "case_id": "station_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0097,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 14,
+        "normal_clusters": 7
+      },
+      {
+        "case_id": "ticketinfo_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0077,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 27,
+        "normal_clusters": 11
+      },
+      {
+        "case_id": "ticketinfo_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0036,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 19,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "train_delay_0414",
+        "category": "api",
+        "stage3_seconds": 0.0082,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 28,
+        "normal_clusters": 14
+      },
+      {
+        "case_id": "user_delay_0421",
+        "category": "api",
+        "stage3_seconds": 0.0033,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 13,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "basic_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.0029,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 16,
+        "normal_clusters": 5
+      },
+      {
+        "case_id": "route_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.0018,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 14,
+        "normal_clusters": 6
+      },
+      {
+        "case_id": "ticketinfo_delay_0402",
+        "category": "container",
+        "stage3_seconds": 0.06,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 39,
+        "normal_clusters": 31
+      },
+      {
+        "case_id": "ticketinfo_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.009,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 17,
+        "normal_clusters": 9
+      },
+      {
+        "case_id": "train_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.0033,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 15,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "train_delay_0429",
+        "category": "container",
+        "stage3_seconds": 0.0039,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 12,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "train_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.0072,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 21,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "travel-plan_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.0131,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 16,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "travel_delay_0415",
+        "category": "container",
+        "stage3_seconds": 0.0042,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 26,
+        "normal_clusters": 8
+      },
+      {
+        "case_id": "user_delay_0430",
+        "category": "container",
+        "stage3_seconds": 0.004,
+        "abnormal_empty": false,
+        "normal_empty": false,
+        "abnormal_clusters": 12,
+        "normal_clusters": 7
+      }
+    ]
+  }
+}
