@@ -13,6 +13,7 @@ from care_rca.call_graph import NormalEdgeWeightMode
 
 CommunityTraversalMode = Literal["outgoing_only", "bidirectional"]
 CommunitySortMode = Literal["descending", "ascending"]
+SpectrumNonCoverageMode = Literal["invocation_else", "trace_exclusion"]
 
 DEFAULT_PROFILES_PATH = Path("configs/profiles.yaml")
 DEFAULT_REPRODUCTION_PROFILE = "authors"
@@ -20,7 +21,7 @@ DEFAULT_REPRODUCTION_PROFILE = "authors"
 
 @dataclass(frozen=True)
 class CareProfile:
-    """Configuration preset for CARE Stage 1 and Stage 2 execution."""
+    """Configuration preset for CARE Stage 1 through Stage 4 execution."""
 
     name: str
     description: str
@@ -34,6 +35,7 @@ class CareProfile:
     node_score_weight: float
     community_score_weight: float
     allowed_metrics: tuple[str, ...] | None
+    spectrum_non_coverage_mode: SpectrumNonCoverageMode = "invocation_else"
     th1: float = 0.1
     th2: float = 1.0
 
@@ -54,6 +56,7 @@ BUILTIN_PROFILES: dict[str, CareProfile] = {
         pagerank_alpha=0.85,
         node_score_weight=0.2,
         community_score_weight=0.8,
+        spectrum_non_coverage_mode="invocation_else",
         allowed_metrics=None,
         th1=0.1,
         th2=1.0,
@@ -73,6 +76,7 @@ BUILTIN_PROFILES: dict[str, CareProfile] = {
         pagerank_alpha=0.85,
         node_score_weight=0.2,
         community_score_weight=0.8,
+        spectrum_non_coverage_mode="trace_exclusion",
         allowed_metrics=None,
         th1=0.1,
         th2=1.0,
@@ -91,6 +95,7 @@ BUILTIN_PROFILES: dict[str, CareProfile] = {
         pagerank_alpha=0.85,
         node_score_weight=0.2,
         community_score_weight=0.8,
+        spectrum_non_coverage_mode="trace_exclusion",
         allowed_metrics=("latency", "http_status"),
         th1=0.1,
         th2=1.0,
@@ -114,6 +119,7 @@ def _parse_profile(name: str, raw: dict[str, Any]) -> CareProfile:
         pagerank_alpha=float(raw.get("pagerank_alpha", 0.85)),
         node_score_weight=float(raw.get("node_score_weight", 0.2)),
         community_score_weight=float(raw.get("community_score_weight", 0.8)),
+        spectrum_non_coverage_mode=raw.get("spectrum_non_coverage_mode", "invocation_else"),
         allowed_metrics=allowed_metrics,
         th1=float(raw.get("th1", 0.1)),
         th2=float(raw.get("th2", 1.0)),

@@ -164,3 +164,32 @@ Defined in [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_
   - **Negative `order_value`**: Line 584 computes `normalized_cluster_scores[cls_id] - jaccard_distance`, which ranges over `[-1.0, 1.0]` (matching the negative score `-0.05065` printed in Paper Fig. 3-D, p. 10). Both profiles keep `order_value + average_alpha` unclamped and unrescaled.
   - **Trace grouping (`itertools.groupby` vs `dict`)**: Line 661 uses `itertools.groupby(traces, key=lambda x: x['trace_id'])`, which silently splits non-contiguous `trace_id` rows; our implementation groups by `trace_id` via a dictionary while preserving original row order when building invocation sequences.
   - **Empty-graph / zero-sum safety**: Line 567 crashes with `ZeroDivisionError` if `graph` is empty or `total_score_sum == 0`; our implementation returns `is_empty=True` cleanly on empty graphs/traces and sets the second Eq. (9) term to `0.0` when `total_score_sum == 0`.
+
+---
+
+## 12. Stage 4 Weighted Spectrum Analysis & Evaluation (Section III-D & Section IV-C/D)
+
+### Discrepancy 12A: `O_nf` / `O_np` Trace Non-Coverage Counting (`weighted_count_services` vs. Eq. 11)
+- **Paper** (Section III-D, Equations 10 & 11, p. 8):
+  - Eq. (10): $O_{ef}(s_i) = O_{ep}(s_i) = \text{score}_{node}(s_i) \times \sum_{s_i \in T} \text{score}_{trace}(T)$ ($T = AN$ for $O_{ef}$, $T = N$ for $O_{ep}$).
+  - Eq. (11): $O_{nf}(s_i) = O_{np}(s_i) = \text{score}_{node}(s_i) \times \sum_{s_i \notin T} \text{score}_{trace}(T)$ ($T = AN$ for $O_{nf}$, $T = N$ for $O_{np}$), summing only over traces $T$ that do **not** invoke $s_i$.
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` lines 620–636, `weighted_count_services`):
+  - Loops over every invocation row `trace` in `traces`: `if trace['source'] == service or trace['target'] == service: unique_trace_ids_e.add(trace['trace_id']) else: unique_trace_ids_n.add(trace['trace_id'])`.
+  - Because each trace spans multiple invocations, almost every trace containing `service` also contains other invocations where neither endpoint is `service`. Consequently, `weighted_count_services` adds that `trace_id` to **both** `unique_trace_ids_e` and `unique_trace_ids_n`, inflating $O_{nf}$ and $O_{np}$ whenever a trace has $> 1$ invocation.
+- **Settled Stage 4 flag**: `spectrum_non_coverage_mode: "invocation_else"` (`authors`, matching `weighted_count_services`) | `"trace_exclusion"` (`paper`, matching Eq. 11 $s_i \notin T$). Also evaluated as a separate labelled diagnostic on `authors` (`authors + trace_exclusion`).
+
+### Discrepancy 12B: Weight Cancellation & Single-Graph Services (Eq. 10–11 vs. Ochiai)
+- **Paper** (p. 8) & **Code** (`weightedSpectrumAnalysis.py` lines 96–110):
+  - `O_ef, O_nf` multiply only over `at_graph.nodes()` using `at_node_scores.get(node, 1)`; `O_ep, O_np` multiply only over `nt_graph.nodes()` using `nt_node_scores.get(node, 1)`; Ochiai (L104–126) scores `set(at_graph.nodes()) | set(nt_graph.nodes())` with `.get(node, 0)`.
+  - If a service appears **only in `at_graph`** (or `nt_graph` is empty, or $O_{ep}^w = 0$), `at_node_scores[node]` cancels out completely in Ochiai ($\frac{w_a S_{ef}}{\sqrt{w_a S_{ef} \cdot w_a(S_{ef} + S_{nf})}} = \sqrt{\frac{S_{ef}}{S_{ef} + S_{nf}}}$). If a service appears in both graphs with $O_{ep}^w > 0$, $w_a$ still cancels from $(O_{ef}^w + O_{nf}^w)$, acting only via $w_n / w_a$ on $S_{ep}$. A service **only in `nt_graph`** has $O_{ef}^w = O_{nf}^w = 0$ and scores `0.0`.
+
+### Discrepancy 12C: Double-Root Risk Evaluation Formula (`weighted SpectrumAnalysis-doubleRoots.py`)
+- **Paper** (Section IV-D p. 12 & Tables VI–VII p. 13): Evaluates four risk factors (`Ochiai`, `M^2`, `Dstar2`, `RussellRao`) on the 11 double-root cases, reporting `M2` best at FR@2 (`55%`) and `Ochiai` at FR@5 (`82%`) / R@K.
+- **Code** (`reference_care/CARE/weighted SpectrumAnalysis-doubleRoots.py` lines 117–130): `Ochiai`, `Dstar2`, and `RussellRao` are commented out; **standard SBFL M2** (`O_ef / (O_ef + O_np + 2*O_ep + 2*O_nf)`) is active (see also Discrepancy 6A on Paper Table III's printed M2 formula). We report Ochiai across all 200 cases and report standard SBFL M2 separately for double-root cases.
+
+### Discrepancy 12D: Paper Tables IV–VII Risk Formulas & Tie Rules
+- **Risk formulas stated**:
+  - **Table IV** (p. 13, TrainTicket single-root): `Ochiai`, `M^2`, `Dstar2`, `RussellRao` (headline CARE results in abstract/Section V-C use `Ochiai`: `R@1=89%, R@3=97%, R@5=99%, ES=0.05, MAR=1.26, ASP=0.02`; `Regular` Ochiai: `R@1=67%, R@3=86%, R@5=94%, ES=0.29, MAR=2.10, ASP=15.48`).
+  - **Table V** (p. 13, Second Dataset — China Mobile Zhejiang, 33 microservice faults, not TrainTicket): `Ochiai`, `M^2`, `Dstar2`, `RussellRao` (`CARE` Ochiai: `72%, 84%, 84%, MAR=2.56`).
+  - **Tables VI & VII** (p. 13, TrainTicket double-root, 11 cases): `Ochiai`, `M^2`, `Dstar2`, `RussellRao` (`CARE` Ochiai: `R@1=82%, R@3=91%, R@5=100%, FR@2=45%, FR@3=64%, FR@5=82%, MAR=2.36`; `CARE M^2`: `R@1=91%, FR@2=55%, FR@3=73%, FR@5=82%, MAR=2.32`).
+- **Tie rule**: **not stated** in the paper for Tables IV, V, VI, or VII (Paper Section IV-B p. 11 defines `ASP` as the count of services sharing the same rank, without stating whether tied services receive dense, minimum, average, or worst-case rank; `reference_care` scripts use `dense` ranking `1, 1, 2` on exact equality `prev_score == score`). Our evaluation reports headline `worst_case_rank` and `dense_rank` separately with `tie_tolerance = 1e-12`.

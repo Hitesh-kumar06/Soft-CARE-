@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 import math
+from typing import Any
 
 import pandas as pd
 
@@ -31,7 +32,7 @@ class RankedService:
     worst_case_rank: int
     dense_rank: int
     tied_service_count: int
-    spectrum: ServiceSpectrum
+    spectrum: Any
 
 
 def compute_trace_spectrum(
@@ -96,17 +97,18 @@ def score_ochiai(spectrum: ServiceSpectrum) -> float:
     return spectrum.o_ef / math.sqrt(denominator_squared)
 
 
-def rank_services(
-    spectrum_by_service: dict[str, ServiceSpectrum],
+def rank_scored_services(
+    scores_by_service: dict[str, float],
+    spectrum_by_service: dict[str, Any],
     tie_tolerance: float = DEFAULT_TIE_TOLERANCE,
 ) -> list[RankedService]:
-    """Rank services by descending Ochiai score with worst-case and dense tie ranks."""
-    if not spectrum_by_service:
+    """Rank services by descending score with worst-case and dense tie ranks."""
+    if not scores_by_service:
         return []
 
     scored_entries = [
-        (service_name, score_ochiai(spectrum), spectrum)
-        for service_name, spectrum in spectrum_by_service.items()
+        (service_name, float(score), spectrum_by_service[service_name])
+        for service_name, score in scores_by_service.items()
     ]
     # Secondary sort by service name keeps serialized rankings deterministic across runs.
     scored_entries.sort(key=lambda entry: (-entry[1], entry[0]))
@@ -145,3 +147,21 @@ def rank_services(
         dense_rank_value += 1
 
     return ranked_services
+
+
+def rank_services(
+    spectrum_by_service: dict[str, ServiceSpectrum],
+    tie_tolerance: float = DEFAULT_TIE_TOLERANCE,
+) -> list[RankedService]:
+    """Rank services by descending Ochiai score with worst-case and dense tie ranks."""
+    if not spectrum_by_service:
+        return []
+    scores_by_service = {
+        service_name: score_ochiai(spectrum)
+        for service_name, spectrum in spectrum_by_service.items()
+    }
+    return rank_scored_services(
+        scores_by_service,
+        spectrum_by_service,
+        tie_tolerance=tie_tolerance,
+    )

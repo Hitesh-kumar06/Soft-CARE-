@@ -541,3 +541,46 @@ Observed outputs:
    `order_value` equals `normalized_rank - jaccard_distance(prev_services, candidate_services)`. Since normalized rank lies in `[0, 1]` and Jaccard distance also lies in `[0, 1]`, any low-ranked cluster disjoint from the previously selected cluster gets a negative diversity score (down to `-1.0`), which Paper Fig. 3-D (p. 10) also displays (`-0.05065`).
 3. **Why does preserving original DataFrame row order matter for `cluster_traces_by_sequence`?**
    Request-type signatures use the ordered tuple of `(source, target)` invocations as emitted by each trace. Re-sorting invocations alphabetically or by timestamp would merge distinct execution orders into one cluster (or split identical ones), diverging from `reference_care`'s `weighted_count_services`.
+
+---
+
+## Task 15 (Part 4 Stage 4): Weighted Spectrum Analysis, Final Ranking & Full Evaluation
+
+### 1. What you built and which files changed
+- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 12) documenting Eq. (10)–(11) vs. `weighted_count_services` (`invocation_else` vs. `trace_exclusion`), Stage 2 node-score cancellation in Ochiai, the double-root script's active `M2` standard SBFL formula, and Paper Tables IV–VII risk formulas and unstated tie rules.
+- Updated [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml), [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py), and [tests/test_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_config.py) with `spectrum_non_coverage_mode` (`invocation_else` for `authors`, `trace_exclusion` for `paper`).
+- Refactored tie ranking in [src/care_rca/sbfl.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/sbfl.py) (`rank_scored_services`) for shared reuse without duplicating tie logic, and added `"asp"` (mean `tied_service_count`) in [src/care_rca/evaluation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/evaluation.py).
+- Created [src/care_rca/weighted_spectrum.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/weighted_spectrum.py) (`WeightedServiceSpectrum`, `CareCaseResult`, `compute_graph_weighted_counts`, `compute_weighted_spectrum`, `score_ochiai_weighted`, `score_m2_weighted`, `rank_weighted_spectrum`, `run_care_case`).
+- Created [tests/test_care_stage4.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage4.py) (`6` tests covering single-graph cancellation, `invocation_else` vs. `trace_exclusion`, empty `normal_scg` + zero `trace_score`, `M2` + `ASP`, AST-extracted upstream comparisons against `weightedSpectrumAnalysis.py` + `weighted SpectrumAnalysis-doubleRoots.py` on hand-worked + `6` real cases, and `uniform_node_scores=True`).
+- Created [scripts/run_care_stage4.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage4.py) and generated [results/care_stage4_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage4_summary.json) (`252,947` bytes).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Keeping `authors` and `paper` immutable in `configs/profiles.yaml` while passing `non_coverage_mode_override` and `uniform_node_scores` flags in `run_care_case()` cleanly isolates the two extra diagnostics from the main profiles. Sharing `rank_scored_services()` in `sbfl.py` avoids duplicating `1e-12` tie-tolerance grouping across Stages 3–4 and Plain SBFL.
+- **Rejected alternative**: Tuning Stage 1 floors or rescaling Stage 3 severity to chase Paper Table IV's `89%` R@1, or duplicating tie-ranking loops inside `weighted_spectrum.py`.
+
+### 3. How the data flows, in simple English
+`run_care_case()` runs Stages 1–3 cleanly per fault case, optionally resets Stage 2 node weights to `1.0` for the uniform-node diagnostic, and passes abnormal and normal SCGs, node scores, invocations, and trace scores into `compute_weighted_spectrum()`. `compute_graph_weighted_counts()` accumulates `O_ef, O_nf` (over `at_graph`) and `O_ep, O_np` (over `nt_graph`) under either `invocation_else` (`authors`) or `trace_exclusion` (`paper`), multiplies each by its graph's `node_score`, tracks algebraic Ochiai cancellation (`O_ep_w == 0`), and ranks the union of services via Ochiai (or standard SBFL `M2` for the separate double-root run). `run_care_stage4.py` evaluates CARE variants and Plain SBFL baselines (`authors` detector, `paper` detector, `HTTP 400–599`) in one streaming pass.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/run_care_stage4.py
+```
+Observed outputs (`200` cases, `188/189` single-root observable, `11` double-root, `peak_wset = 159.48 MB`):
+- `care_authors_ochiai`: Single-Worst `R@1=0.043, R@3=0.181, R@5=0.298, MAR=10.34, ASP=0.05`; Single-Dense `R@1=0.043, R@5=0.314, MAR=10.14`; Double-Worst `R@1=0.091, R@5=0.455, FR@2=0.000, FR@5=0.000, MAR=8.64`; separate double-root `M2`: `R@1=0.091, R@5=0.364, FR@2=0.000, MAR=9.00`.
+- `care_paper_ochiai` (`33` empty normal graphs): Single-Worst `R@1=0.154, R@3=0.569, R@5=0.713, MAR=5.31, ASP=0.11`; Single-Dense `R@1=0.160, R@5=0.755, MAR=4.91`; Double-Worst `R@1=0.545, R@5=0.909, FR@2=0.000, FR@5=0.455, MAR=4.14`; separate double-root `M2`: `R@1=0.545, R@3=0.727, R@5=0.909, FR@3=0.182, FR@5=0.455, MAR=4.18`.
+- Extra Diagnostics: `diagnostic_authors_trace_exclusion` Single-Worst `R@1=0.027, R@3=0.186, R@5=0.298, MAR=10.40`; `diagnostic_authors_uniform_node_scores` `R@1=0.037, R@3=0.207, R@5=0.303, MAR=10.06, ASP=0.13`; `diagnostic_paper_uniform_node_scores` `R@1=0.154, R@3=0.559, R@5=0.713, MAR=5.32, ASP=0.14`.
+- True-root-cause Ochiai node-score cancellations (`211` total root causes): `authors` `52/211 (24.64%)` (`50` absent from normal graph, `2` zero normal trace score); `paper` `176/211 (83.41%)` (`140` absent from normal graph, `34` empty normal graph, `2` zero normal trace score).
+- Plain SBFL baselines (Single-Worst / Single-Dense): `authors` detector `0.032 / 0.048` R@1; `paper` detector `0.043 / 0.053` R@1; `http_400_599` `0.160 / 0.670` R@1 (`Dense R@1=0.670, R@3=0.856, R@5=0.941, MAR=2.10, ASP=16.47`, matching Paper Table IV Regular Ochiai `67%, 86%, 94%, MAR=2.10` under dense ranking!); `dataset_label` (Part 3) `0.878 / 0.952` R@1.
+
+### 5. What could break
+- Because `reference_care`'s `AnomalyDetection_alphacomputation.py` shipped with `cache = ""`, empirical Stage 1 flags noisy normal metrics (`plain_sbfl_authors_detector` R@1 = `3.2%`), bottlenecking end-to-end `authors` CARE localization at `4.3%` R@1 compared to Paper Table IV's `89%`.
+- Under exact `==` float equality in `weightedSpectrumAnalysis.py` L142 vs. our `1e-12` tie tolerance, services whose Stage 2 weights cancel (leaving ~1e-16 trace-sum rounding jitter) differ by 1 dense rank; tests comparing `dense_rank` directly with `reference_care` pass `tie_tolerance=0.0`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why does Stage 2's community+PageRank `node_score` cancel algebraically out of Ochiai when a service is absent from `normal_scg` (`83.41%` of root causes in `paper`)?**
+   When $O_{ep}^w(s_i) = 0$, Ochiai becomes $\frac{w_a S_{ef}}{\sqrt{w_a S_{ef} \cdot w_a(S_{ef} + S_{nf})}} = \sqrt{\frac{S_{ef}}{S_{ef} + S_{nf}}}$, so $w_a = \text{score}_{node}(s_i)$ cancels identically from numerator and denominator. That directly explains why setting every node score to `1.0` left `paper` Single-Worst R@1 and R@5 unchanged at `15.4%` / `71.3%`.
+2. **Why did `plain_sbfl_http_400_599` jump from `16.0%` Worst-Case R@1 (`MAR = 18.93`) to `67.0%` Dense R@1 (`MAR = 2.10`), matching Paper Table IV's `Regular` Ochiai?**
+   For non-HTTP-error faults (such as latency or CPU faults), zero traces have `http_status` in `400..599`, so every service gets Ochiai `0.0`. Under dense ranking (`1, 1, 2`), all ~38–40 services tie at rank `1`, whereas under worst-case ranking every tied service gets rank `~38`, inflating ASP to `16.47`.
+3. **Why did switching `authors` from `invocation_else` (`weighted_count_services`) to Paper Eq. (11) `trace_exclusion` barely move accuracy (`4.3%` vs `2.7%` R@1, both `29.8%` R@5)?**
+   When Stage 1 labels are noisy, adding every multi-span trace to both `O_ef` and `O_nf` shifts `(O_ef + O_nf)` upward across services in a largely order-preserving way, whereas upstream Stage 1 detection accuracy (`dataset_label` SBFL `87.8%` vs `authors` detector `3.2%`) dominates overall localization performance.

@@ -15,6 +15,7 @@ profiles:
     pagerank_alpha: 0.85
     node_score_weight: 0.2
     community_score_weight: 0.8
+    spectrum_non_coverage_mode: invocation_else
     allowed_metrics: null
     th1: 0.1
     th2: 1.0
@@ -30,6 +31,7 @@ profiles:
     pagerank_alpha: 0.85
     node_score_weight: 0.2
     community_score_weight: 0.8
+    spectrum_non_coverage_mode: trace_exclusion
     allowed_metrics: null
     th1: 0.1
     th2: 1.0
@@ -45,6 +47,7 @@ profiles:
     pagerank_alpha: 0.85
     node_score_weight: 0.2
     community_score_weight: 0.8
+    spectrum_non_coverage_mode: trace_exclusion
     allowed_metrics:
       - latency
       - http_status

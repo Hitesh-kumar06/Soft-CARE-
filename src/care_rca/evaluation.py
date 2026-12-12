@@ -119,9 +119,13 @@ def _compute_single_root_metrics(
         return hits / len(subset)
 
     mar_value: float | None = None
+    asp_value: float | None = None
     if ranked_cases:
         mar_value = sum(
             _extract_rank(ev.root_cause_matches[0], rank_field) or 0 for ev in ranked_cases
+        ) / len(ranked_cases)
+        asp_value = sum(
+            ev.root_cause_matches[0].tied_service_count or 0 for ev in ranked_cases
         ) / len(ranked_cases)
 
     return {
@@ -138,6 +142,7 @@ def _compute_single_root_metrics(
             "recall_at_3": _recall_at_k(ranked_cases, 3),
             "recall_at_5": _recall_at_k(ranked_cases, 5),
             "mar": mar_value,
+            "asp": asp_value,
         },
     }
 
@@ -174,6 +179,7 @@ def _compute_double_root_metrics(
         return hits / total_cases
 
     per_case_mean_ranks: list[float] = []
+    per_case_mean_ties: list[float] = []
     unranked_case_ids: list[str] = []
     for ev in evaluations:
         ranks = [_extract_rank(match, rank_field) for match in ev.root_cause_matches]
@@ -181,9 +187,16 @@ def _compute_double_root_metrics(
             unranked_case_ids.append(ev.case_id)
         else:
             per_case_mean_ranks.append(sum(rank for rank in ranks if rank is not None) / len(ranks))
+            per_case_mean_ties.append(
+                sum(match.tied_service_count or 0 for match in ev.root_cause_matches)
+                / len(ev.root_cause_matches)
+            )
 
     mar_value = (
         sum(per_case_mean_ranks) / len(per_case_mean_ranks) if per_case_mean_ranks else None
+    )
+    asp_value = (
+        sum(per_case_mean_ties) / len(per_case_mean_ties) if per_case_mean_ties else None
     )
 
     return {
@@ -201,6 +214,7 @@ def _compute_double_root_metrics(
             "full_recall_at_5": _full_recall(5),
         },
         "mar": mar_value,
+        "asp": asp_value,
     }
 
 

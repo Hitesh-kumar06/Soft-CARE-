@@ -22,6 +22,7 @@ def test_default_reproduction_profile_is_authors() -> None:
     assert authors.normal_edge_weight_mode == "sum_alpha"
     assert authors.community_heuristic_traversal == "outgoing_only"
     assert authors.community_heuristic_sort == "descending"
+    assert authors.spectrum_non_coverage_mode == "invocation_else"
     assert authors.allowed_metrics is None
 
 
@@ -32,6 +33,7 @@ def test_paper_profile_matches_paper_rules_with_project_floor() -> None:
     assert paper.normal_edge_weight_mode == "frequency"
     assert paper.community_heuristic_traversal == "bidirectional"
     assert paper.community_heuristic_sort == "descending"
+    assert paper.spectrum_non_coverage_mode == "trace_exclusion"
     assert paper.allowed_metrics is None
 
 
