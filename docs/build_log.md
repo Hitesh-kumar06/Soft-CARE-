@@ -249,3 +249,87 @@ Observed test output before commit: `4 passed in 5.19s`. Observed push output: `
    If a file was tracked earlier or missed by a pattern typo, `.gitignore` does not stop it from entering the commit object; once committed, large binaries or secrets stay in `.git` history even after deletion.
 3. **Why did `git push` need `-c http.sslBackend=openssl` on this Windows machine?**
    Git's default `schannel` backend failed certificate chain validation (`SEC_E_UNTRUSTED_ROOT`), whereas Git's OpenSSL backend validates against its bundled CA certificates without disabling TLS verification.
+
+---
+
+## Task 8: Merge Remote `origin/main` & Push `Parts 1-2` to GitHub
+
+### 1. What you built and which files changed
+- Committed the pending [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md) update (`3cff330`).
+- Pulled and merged `origin/main` (`8a7697f`) with `--no-rebase --allow-unrelated-histories --no-edit`, bringing in [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md) (`1` line) cleanly with zero conflicts (`9aca794`).
+- Re-ran `pytest`, pushed `main` to `https://github.com/Hitesh-kumar06/Soft-CARE-.git` without force pushing or disabling SSL verification, and confirmed `main` and `origin/main` match at `9aca794bc78bfe1fcfdcb9353b4cfe76b3a1490b`.
+- Appended this Task 8 report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Using `--no-rebase --allow-unrelated-histories` preserves both the initial GitHub `README.md` commit (`8a7697f`) and our local history (`4779dcb`, `3cff330`) in a single clean merge commit (`9aca794`).
+- **Rejected alternative**: Force pushing (`git push --force`), which would have overwritten `8a7697f` and lost the remote `README.md`.
+
+### 3. How the data flows, in simple English
+Pending `docs/build_log.md` was committed locally (`3cff330`), then `git pull` fetched `origin/main` (`8a7697f`) and created merge commit `9aca794` adding `README.md`. After `pytest` passed (`4 passed`), `git push -u origin main` fast-forwarded `origin/main` from `8a7697f` to `9aca794`, synchronizing both branches on commit `9aca794bc78bfe1fcfdcb9353b4cfe76b3a1490b`.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v; git rev-parse main; git rev-parse origin/main
+```
+Observed outputs:
+- `pytest -v`: `4 passed in 2.29s`
+- `git rev-parse main`: `9aca794bc78bfe1fcfdcb9353b4cfe76b3a1490b`
+- `git rev-parse origin/main`: `9aca794bc78bfe1fcfdcb9353b4cfe76b3a1490b`
+
+### 5. What could break
+- Appending this Task 8 log entry leaves `docs/build_log.md` with one local uncommitted change relative to `9aca794` until the next commit.
+- Future `git push` / `git pull` calls on this machine should continue using `-c http.sslBackend=openssl` (or setting local `git config http.sslBackend openssl`) so Windows `schannel` does not hit `SEC_E_UNTRUSTED_ROOT`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why was `--allow-unrelated-histories` required when pulling `origin/main`?**
+   Our local repository started with its own root commit (`4779dcb`) while GitHub's repository started with an independent root commit (`8a7697f`). Because they shared no common ancestor, Git requires `--allow-unrelated-histories` before creating a merge commit linking both trees.
+2. **Why did we use `--no-rebase` for this merge?**
+   With `--no-rebase`, Git creates a single merge commit (`9aca794`) that leaves our earlier commit hashes (`4779dcb`, `3cff330`) intact rather than rewriting local commits onto `8a7697f`.
+3. **Why is verifying `git rev-parse main` equals `git rev-parse origin/main` a reliable synchronization check?**
+   Comparing full 40-character SHA-1 commit hashes proves that both the local `main` branch and the remote-tracking `origin/main` branch point to the exact same commit object (`9aca794bc78bfe1fcfdcb9353b4cfe76b3a1490b`).
+
+---
+
+## Task 9 (Part 3): Plain SBFL (Ochiai) Baseline
+
+### 1. What you built and which files changed
+- Created [src/care_rca/sbfl.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/sbfl.py) implementing Section II spectrum counts (`Oef, Onf, Oep, Onp`), Ochiai scoring, and `1e-12`-tolerant ranking under both `worst_case_rank` (headline) and `dense_rank` (matching `reference_care/Regular/SpectrumAnalysis.py`), plus `tied_service_count`.
+- Created [src/care_rca/evaluation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/evaluation.py) to evaluate single-root (`Recall@1/@3/@5`, `MAR`) and double-root (`at_least_one_found` R@K, `both_found` FR@2/3/5, and double-root `MAR`) separately while keeping missing root causes (`user_delay_0430`) unranked (`None`).
+- Created [scripts/run_sbfl_baseline.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_sbfl_baseline.py) and generated [results/plain_sbfl_ochiai_dataset_label.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/plain_sbfl_ochiai_dataset_label.json) (`1.62 MB`).
+- Created [tests/test_sbfl_baseline.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_sbfl_baseline.py) covering the 4-trace hand-worked example, `1e-12` tie boundary, zero-abnormal-trace case, double-root metrics, and label-input decoupling.
+- Updated [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Passing `abnormal_trace_ids` as an explicit argument into `compute_trace_spectrum()` decouples SBFL from `dataset_label` so later parts can swap in CARE's detector or HTTP-status labels without modifying `sbfl.py`. Reporting both `worst_case_rank` and `dense_rank` prevents tied top scores from hiding false ties while still enabling apples-to-apples comparison with `reference_care/Regular/SpectrumAnalysis.py`.
+- **Rejected alternative**: Using only `dense_rank` (`1, 1, 2`) or hardcoding `dataset_label == 1` inside `sbfl.py`, which would inflate Recall@K on tied services and couple SBFL to ground-truth labels.
+
+### 3. How the data flows, in simple English
+For each fault `.pkl` yielded by `iter_fault_cases()`, `run_sbfl_baseline.py` extracts `trace_id`s with `dataset_label == 1` and passes them into `compute_trace_spectrum()`. That function maps each trace to its covered services (`source` and `target`) in one pass and counts `Oef, Onf, Oep, Onp`. `rank_services()` scores each service via Ochiai, groups ties within `1e-12`, and assigns `worst_case_rank` and `dense_rank`. Finally, `evaluate_case()` and `summarize_evaluations()` separate single-root and double-root metrics and write every case's full ranking to JSON.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/run_sbfl_baseline.py
+```
+Observed outputs:
+- `pytest -v`: `10 passed in 1.50s`
+- `run_sbfl_baseline.py`:
+  - Unranked / missing-root-cause case: `['user_delay_0430']`
+  - Single-root worst-case (`all n=189`): `R@1=0.8730, R@3=0.9524, R@5=0.9788`
+  - Single-root worst-case (`observable n=188`): `R@1=0.8777, R@3=0.9574, R@5=0.9840, MAR=1.3245`
+  - Single-root dense (`observable n=188`): `R@1=0.9521, R@3=0.9894, R@5=0.9894, MAR=1.1330`
+  - Double-root worst-case (`n=11`): `R@1=0.9091, R@3=1.0000, R@5=1.0000`, `FR@2=0.5455, FR@3=0.7273, FR@5=0.9091`, `MAR=2.1364`
+  - Double-root dense (`n=11`): `R@1=1.0000, R@3=1.0000, R@5=1.0000`, `FR@2=0.5455, FR@3=0.8182, FR@5=1.0000`, `MAR=1.8636`
+  - `Peak process memory (peak_wset): 112.96 MB`
+
+### 5. What could break
+- Because this baseline feeds `dataset_label` (`assumes_perfect_anomaly_detection=True`) rather than HTTP `400..599` or CARE's 1-sigma detector, scores are higher than real-world noisy detector runs.
+- `user_delay_0430` has `0` abnormal traces and omits `user` from all 62 traces, so downstream methods must continue handling `abnormal_trace_count == 0` and `rank is None` cleanly.
+
+### 6. Three viva questions about this part, with answers
+1. **Why does worst-case ranking give a stricter evaluation than the authors' dense ranking (`1, 1, 2`)?**
+   When $k$ services tie at the top Ochiai score (e.g., `k=3`), dense ranking assigns rank `1` to all $k$ services, counting a hit at `Recall@1` even if the engineer has to inspect up to $k$ candidates. Worst-case ranking assigns rank $k$ to all tied services, reflecting the worst-case inspection effort before finding the root cause.
+2. **Why did `user_delay_0430` fail localization even with ground-truth `dataset_label`?**
+   In `user_delay_0430.pkl`, `abnormal_traces = 0` and `user` never appears as `source` or `target` in any of the 62 traces. Spectrum-based fault localization can only rank services that appear in observed traces (just like SBFL cannot localize unexecuted code).
+3. **Why does this baseline separate `compute_trace_spectrum(..., abnormal_trace_ids)` from `dataset_label`?**
+   So `sbfl.py` has zero knowledge of ground truth. Today `run_sbfl_baseline.py` supplies `dataset_label == 1` (`assumes_perfect_anomaly_detection=True`), and in the next parts we can pass `http_status` errors or CARE's unsupervised `detector_label` into the exact same function.
