@@ -1,0 +1,23 @@
+# Environments, caches, and secrets
+.venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Upstream reference repo (kept local only)
+reference_care/
+
+# Raw and processed datasets, archives, and papers (kept out of Git)
+data/
+*.zip
+*.pkl
+*.pdf
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,216 @@
+# Build Log
+
+## Task 1: Project Rules Setup (`AGENTS.md`)
+
+### 1. What you built and which files changed
+- Created [AGENTS.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/AGENTS.md) at the repository root containing the mentoring role, laptop hardware constraints (8 GB RAM, Intel i5, integrated graphics), code style standards, working rules, and post-task reporting format.
+- Created [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md) to track reports after every task.
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Placing the rules in `AGENTS.md` at the repository root gives a single, version-controlled source of truth that is automatically visible to coding assistants and easy for a team to maintain. Grouping rules into Hardware Constraints, Code Style, Working Rules, and Post-Task Reporting keeps them quick to scan before each task.
+- **Rejected alternative**: Keeping the rules only in chat history. Chat context gets compacted or lost across sessions, whereas a file in the repository persists across every session and task.
+
+### 3. How the data flows, in simple English
+Before starting any task, I read `AGENTS.md` to load your hardware limits, coding standards, and workflow rules. Before writing code, I present a short plan and wait for your approval. After finishing each task, I append a structured summary to `docs/build_log.md` and show it to you.
+
+### 4. The command to test it and the expected output
+Run in PowerShell from the project root (`c:\Users\NARAYANA\Downloads\CARE_RCA_Project`):
+```powershell
+Get-Item AGENTS.md, docs/build_log.md | Select-Object Name, Length
+```
+Expected output: a table listing `AGENTS.md` and `build_log.md` with their non-zero byte lengths and exit code `0`.
+
+### 5. What could break
+- If a future session skips reading `AGENTS.md`, hardware constraints (such as 8 GB RAM) or style rules could be violated.
+- If `docs/build_log.md` is overwritten instead of appended to on later tasks, earlier task logs would be lost.
+
+### 6. Three viva questions about this part, with answers
+1. **Why do we explicitly record hardware constraints (8 GB RAM, Intel i5, integrated graphics) in `AGENTS.md`?**
+   Because architectural choices—such as loading full datasets into memory vs. streaming/chunking, choosing CPU-friendly algorithms over GPU-heavy deep models, and limiting parallel workers—depend directly on available RAM and compute. Documenting them prevents out-of-memory failures later.
+2. **Why is "comments explain why, not what" preferred in maintainable codebases?**
+   Well-named functions and variables already show *what* the code does. Comments that repeat the code go stale when code changes, whereas comments explaining *why* (e.g., an assumption, paper nuance, or memory trade-off) preserve design intent for future readers.
+3. **Why should a team keep a build log alongside code changes?**
+   A build log captures design rationale, rejected alternatives, data flow, and verification commands for each milestone. This makes debugging, onboarding, and viva/project defense preparation much faster than reading raw diffs alone.
+
+---
+
+## Task 2: Reference Repository Audit & Project Architecture Proposal
+
+### 1. What you built and which files changed
+- Cloned the authors' repository into [reference_care](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care) without modifying any files inside it.
+- Read and audited the CARE paper and key files across `reference_care/`, including [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/README.md), [trainticket_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/trainticket_config.py), [CARE/run_selecting_features.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/run_selecting_features.py), [CARE/AnomalyDetection_alphacomputation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/AnomalyDetection_alphacomputation.py), [CARE/weightedSpectrumAnalysis.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/weightedSpectrumAnalysis.py), [CARE/GNN_Parallelization/GNN.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/GNN_Parallelization/GNN.py), [CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py), and baseline/second-dataset scripts.
+- Appended this audit report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md). No project source code was written.
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Auditing `reference_care` against the paper before writing any project code reveals hardcoded paths, missing evaluation scripts, paper-vs-code discrepancies, and heavy optional dependencies (`tensorflow`, `torch_geometric`) that would waste RAM on an 8 GB i5 laptop if blindly installed.
+- **Rejected alternative**: Immediately copying `reference_care/CARE/*.py` into the project and trying to run them directly, which fails due to hardcoded `D:\...` paths, blocking TkAgg plot windows, missing dataset files, and unpinned dependencies.
+
+### 3. How the data flows, in simple English
+In the reference implementation, raw historical and fault-window trace files (`.pkl` for TrainTicket, `.csv` for the real-world dataset) first pass through feature selection (`run_selecting_features.py`) to identify which profiling metrics shifted per `(source, target)` edge. Next, `AnomalyDetection_alphacomputation.py` flags abnormal invocations (`predict`) and assigns an anomaly severity (`alpha_product`). Finally, `weightedSpectrumAnalysis.py` splits traces into normal and abnormal sets, builds two weighted Service Call Graphs, groups nodes into communities, scores nodes + communities with PageRank, prioritizes traces by cluster importance/diversity/severity, and computes weighted SBFL scores (e.g., Ochiai) to rank candidate root-cause services.
+
+### 4. The command to test it and the expected output
+Verify `reference_care` is intact and unmodified:
+```powershell
+git -C reference_care status --short
+```
+Expected output: empty output with exit code `0` (meaning zero modified or untracked files inside `reference_care`).
+
+### 5. What could break
+- Running `reference_care` scripts directly on Python 3.13 (currently installed on this laptop) may fail on legacy dependencies (`tensorflow`, `torch_geometric`, `infomap`), whereas the authors' `.pyc` files show they built on Python 3.10.
+- Using `ProcessPoolExecutor(max_workers=multiprocessing.cpu_count())` with heavy libraries or plotting enabled (`TkAgg`) can exhaust 8 GB RAM or hang waiting on GUI windows.
+
+### 6. Three viva questions about this part, with answers
+1. **Why does CARE build *two* Service Call Graphs (normal and abnormal) instead of only an abnormal graph?**
+   SBFL formulas such as Ochiai compare how often a service is involved in failed executions ($O_{ef}, O_{nf}$) versus passed executions ($O_{ep}, O_{np}$). Computing context weights (community, node, and trace scores) on both the abnormal SCG and the normal SCG prevents popular core services that appear in all normal traffic from dominating the abnormal scores.
+2. **Why did the authors' `AnomalyDetection_alphacomputation.py` produce results even though `cache = ""` disables historical lookup?**
+   Because `anomaly_detection_3sigma` and `anomaly_severity_assignment` fall back to computing the mean and standard deviation from the current fault window (`empirical`) when the historical cache key is missing. However, this deviates from the paper's specification, which defines $\mu_{\text{metric}}$ and $\sigma_{\text{metric}}$ over historical normal data.
+3. **Why is the heuristic community detection algorithm (`find_weighted_groups`) preferred over the GNN-based approach in CARE?**
+   As reported in Section V-C and Table XIII of the paper, the heuristic algorithm achieves higher Top-1 (72% vs. 40% with Ochiai) and Top-3 (84% vs. 64%) accuracy on the real-world dataset while using less than half the memory (166 MB vs. 379.69 MB) and running over 5x faster (0.85 s vs. 4.82 s) than the GraphSAGE + Spectral Clustering approach—making it much better suited for an 8 GB RAM CPU-only machine.
+
+---
+
+## Task 3: CARE Stage Mapping & Abnormal-Trace Labelling Audit
+
+### 1. What you built and which files changed
+- No project code or directories were created yet; [reference_care](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care) remains unmodified.
+- Confirmed [AGENTS.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/AGENTS.md) exists (29 lines, 1,457 bytes) and audited abnormal-trace labelling and CARE stage locations across all Python scripts in `reference_care/`.
+- Appended this audit summary to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Checking how every script in `reference_care` defines abnormal traces before creating folders or code prevents silent baseline-comparison mismatches (e.g., comparing CARE using `predict == 1.0` against Regular SBFL using `http_status` 400–599 or MicroRank using the union of both).
+- **Rejected alternative**: Assuming all scripts share one abnormal-trace definition and jumping straight into scaffolding code.
+
+### 3. How the data flows, in simple English
+Across `reference_care`, raw trace windows pass through feature selection (`stderr_criteria`) and anomaly detection (`1-sigma` over selected edge features) to produce an invocation-level `predict` column and severity `alpha_product`. Downstream RCA scripts then group invocations by `trace_id` into abnormal and normal sets—using `predict == 1.0` in CARE and TraceRCA, `http_status` 400–599 in single-root Regular SBFL, or the union of `predict == 1.0` and HTTP/`succ` failures in MicroRank.
+
+### 4. The command to test it and the expected output
+Verify `AGENTS.md` exists and `reference_care` is unchanged:
+```powershell
+Test-Path AGENTS.md; git -C reference_care status --short
+```
+Expected output: `True` followed by empty git status output (exit code `0`).
+
+### 5. What could break
+- Evaluating CARE against baselines using different abnormal-trace rules (e.g., `predict` vs. `http_status` vs. union) changes $O_{ef}, O_{ep}, O_{nf}, O_{np}$ counts and can skew comparisons if not controlled explicitly.
+- Installing Python 3.11 side-by-side must avoid overwriting the system `PATH` entry for your existing Python 3.13 installation.
+
+### 6. Three viva questions about this part, with answers
+1. **Why do `Regular/SpectrumAnalysis.py` and `CARE/weightedSpectrumAnalysis.py` define abnormal traces differently on TrainTicket?**
+   As stated in Paper Section IV, regular SBFL categorizes passed/failed traces using HTTP status codes (400–599) when available, whereas CARE (and regular SBFL when HTTP status is absent) uses the trace-level outcome of the multi-metric anomaly detector (`predict == 1.0`) so it can also catch latency and CPU faults that return HTTP 200.
+2. **Why does `MicroRank/online_rca.py` take the union of `predict == 1.0` and `http_status` 400–599?**
+   Because the authors adapted MicroRank's anomaly detector (`MicroRank/AnomalyDetection.py`) primarily for latency anomalies; taking the union with HTTP 4xx/5xx ensures request failures with normal latency are still treated as abnormal traces.
+3. **Why should we keep `data/` out of Git and verify `A.zip`'s MD5 and unpacked size before extracting?**
+   Trace datasets are hundreds of megabytes to gigabytes, which bloats Git history and can fill disk or exhaust 8 GB RAM if unpacked blindly. Checking MD5 confirms download integrity, and checking unpacked size ensures safe disk headroom before extraction.
+
+---
+
+## Task 4: Project Workspace, Python 3.11 `.venv`, Discrepancies Doc & `A.zip` Verification
+
+### 1. What you built and which files changed
+- Created approved folder structure: `configs/`, `data/raw/`, `data/processed/`, `results/` (top-level so Git tracks it), `scripts/`, `src/care_rca/`, `tests/`.
+- Created [.gitignore](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.gitignore) (ignoring `data/`, `.venv/`, `reference_care/`, `*.zip`, `*.pkl`, while keeping `results/`) and [pyproject.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/pyproject.toml).
+- Installed Python 3.11.9 side-by-side (`C:\Users\NARAYANA\AppData\Local\Programs\Python\Python311\python.exe`) without altering your Python 3.13.7 install (`D:\Program Files\python.exe`), created [.venv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.venv), and installed lightweight CPU-only dependencies (`numpy`, `pandas`, `networkx`, `scikit-learn`, `python-louvain`, `infomap`, `pyyaml`, `psutil`, `openpyxl`, `tqdm`, `pytest`).
+- Created [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) documenting all paper-vs-code discrepancies with exact sections/equations and file/line citations (all flags left pending your decision).
+- Downloaded `data/raw/A.zip` (`228,441,873` bytes) from Zenodo record `20416438`, verified its MD5 (`4714d3e26bff292af37bde33c2f37277`), and inspected its 216 files (`790.43 MB` unpacked) without extracting.
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Installing Python 3.11 side-by-side with `PrependPath=0 Include_launcher=0` gave us prebuilt wheels (`infomap 2.16.1`) without breaking your global Python 3.13.7 setup, and inspecting `A.zip` via `zipfile.ZipFile` before extracting revealed that `A/uninjection/` alone is `552.49 MB` (requiring streaming/per-edge summarization on 8 GB RAM).
+- **Rejected alternative**: Using Python 3.13 for `.venv` or extracting `A.zip` blindly before checking unpacked size and MD5.
+
+### 3. How the data flows, in simple English
+Zenodo's `A.zip` archive was fetched into `data/raw/A.zip` and verified byte-for-byte via MD5 without unpacking. Inside `A.zip`, `A/uninjection/` holds 4 large normal-traffic `.pkl` files (`552.49 MB`) for Stage 1 feature selection, while `A/microservice/test/`, `A/microservice/double_roots/`, `A/API/test/`, and `A/container/test/` hold the 211 fault-window `.pkl` files (`237.94 MB` total) that feed Stages 1–4.
+
+### 4. The command to test it and the expected output
+Run from the project root:
+```powershell
+.\.venv\Scripts\python.exe -c "import sys, hashlib, zipfile, numpy, pandas, networkx, sklearn, community, infomap, yaml, psutil, openpyxl, tqdm, pytest; h=hashlib.md5(open('data/raw/A.zip','rb').read()).hexdigest(); z=zipfile.ZipFile('data/raw/A.zip'); print('venv:', sys.version.split()[0], 'md5:', h, 'files:', len([i for i in z.infolist() if not i.is_dir()]))"; python --version
+```
+Expected output: `venv: 3.11.9 md5: 4714d3e26bff292af37bde33c2f37277 files: 216` and `Python 3.13.7`.
+
+### 5. What could break
+- Reading all `552.49 MB` of `A/uninjection/*.pkl` into a single Pandas DataFrame (as `reference_care/CARE/run_selecting_features.py` does) could exceed 8 GB RAM when we start Stage 1; we will need to stream/aggregate per `(source, target)` edge.
+- Leaving `A.zip` unextracted until approved means internal `.pkl` dictionary keys/column names remain unconfirmed until the extraction/inspection step.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did we keep `results/` tracked by Git while adding `data/` and `reference_care/` to `.gitignore`?**
+   Raw and intermediate trace datasets (`data/`) are large binary `.pkl` archives (~790 MB unpacked) that would bloat Git history, and `reference_care/` is an external clone. By contrast, `results/` holds small metric tables and experiment summaries that document reproducibility in version control.
+2. **Why is verifying the MD5 checksum before extracting a dataset archive important in scientific/ML pipelines?**
+   A truncated or corrupted download can silently break pickle deserialization or alter trace counts. Checking the MD5 against Zenodo's published checksum (`4714d3e26bff292af37bde33c2f37277`) proves bit-exact integrity before spending disk space or compute.
+3. **Why did we inspect `A/uninjection/` file sizes before writing the Stage 1 loader?**
+   `A/uninjection/3.pkl` (252.90 MB) and `4.pkl` (266.72 MB) total 552.49 MB on disk and expand much larger as Python dicts and Pandas DataFrames. Knowing this upfront lets us design a streaming/chunked historical stats builder that fits comfortably in 8 GB RAM.
+
+---
+
+## Task 5: Verification Check Outputs (`.venv`, `A.zip`, Discrepancies & Stage Inputs)
+
+### 1. What you built and which files changed
+- No code or dataset extraction was performed; ran verification checks and updated [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Running `pip check` and importing every core package in `.venv` after the earlier failed sandboxed/background attempts confirms a healthy Python 3.11.9 environment, while inspecting `A.zip` via Python `zipfile` confirms exact MD5 and unpacked footprint (`790.43 MB`) without extracting.
+- **Rejected alternative**: Extracting `A.zip` first and debugging missing packages or corrupted pickles afterward.
+
+### 3. How the data flows, in simple English
+`data/raw/A.zip` remains compressed on disk. When Stage 1 (`run_selecting_features.py`) runs later, it reads `A/uninjection/{1..4}.pkl` as historical normal traffic and `A/*/test/*.pkl` as fault windows to emit per-edge feature lists; Stage 2 (`AnomalyDetection_alphacomputation.py`) reads the fault `.pkl` files and selected features to output annotated DataFrames (`predict`, `alpha_product`); Stages 3–4 (`weightedSpectrumAnalysis.py` and variants) read those annotated DataFrames to construct SCGs and rank root causes.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pip check; .\.venv\Scripts\python.exe -c "import sys, numpy, pandas, networkx, sklearn, community, infomap, yaml, psutil, openpyxl, tqdm, pytest; print('python:', sys.version.split()[0]); print('numpy:', numpy.__version__, 'pandas:', pandas.__version__, 'networkx:', networkx.__version__, 'sklearn:', sklearn.__version__, 'infomap:', infomap.__version__)"
+```
+Observed output:
+```text
+No broken requirements found.
+python: 3.11.9
+numpy: 2.1.3 pandas: 2.2.3 networkx: 3.4.2 sklearn: 1.6.1 infomap: 2.16.1
+```
+
+### 5. What could break
+- Notice `A/microservice/test/` contains 176 files, which appear to include the 11 double-root files (`*+*_*.pkl`) also present in `A/microservice/double_roots/` (216 total files = `1 + 4 + 14 + 10 + 11 + 176`), so single-root vs. double-root evaluation scripts must filter out `+*` files when evaluating single-root scenarios (`176 - 11 = 165` microservice + `14` API + `10` container = `189` single-root files, matching the paper's `188` evaluated + `1` excluded).
+- Inside `.pkl` files, exact dictionary keys and `A/readme.md` text remain `unknown` until extraction.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did `pip check` matter after installing `care-rca` in `.venv`?**
+   Earlier installation attempts hit sandbox network blocks (`exit code 1`). Running `pip check` verifies that all installed distributions in `.venv` have mutually compatible dependency versions with zero missing or conflicting requirements.
+2. **Why does `A/microservice/test/` contain 176 `.pkl` files while the paper mentions 199 evaluated scenarios (including 11 double-root)?**
+   Because `176` microservice files + `14` API files + `10` container files = `200` total fault scenarios, and the `11` double-root files (`svc1+svc2_*.pkl`) appear inside both `A/microservice/test/` and `A/microservice/double_roots/`. One container scenario is excluded in the paper (leaving 199).
+3. **Why did `Stage 2` (`AnomalyDetection_alphacomputation.py`) have a path mismatch with `Stage 1` (`run_selecting_features.py`) in `reference_care`?**
+   Stage 1 writes `*_features.txt` to `D:\features`, whereas Stage 2 reads from `D:\features2` and Stage 3 reads from `D:\NewLabeld_alpha_final` (instead of Stage 2's `D:\f2_NewLabeld_alpha`). The authors manually moved/renamed folders between stages on their machine, which is why our clean pipeline will pass explicit paths via config.
+
+---
+
+## Task 6: Streaming TraceRCA TrainTicket Data Loader & Safety Audit
+
+### 1. What you built and which files changed
+- Extracted `data/raw/A.zip` into `data/raw/A/` (folder-only support, no zip streaming) and audited all `215` `.pkl` files with `pickletools.genops` (`Globals: []`, `Construct opcodes: []`).
+- Created [src/care_rca/__init__.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/__init__.py) and [src/care_rca/data_loader.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/data_loader.py) with `FaultCaseSummary`, `LoadedFaultCase`, `parse_root_causes`, `discover_fault_cases`, `load_fault_case`, and `iter_fault_cases`.
+- Created [scripts/inspect_dataset.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/inspect_dataset.py) to print per-case summaries and report Windows peak process working set (`peak_wset`) via `psutil`.
+- Created [tests/test_data_loader.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_data_loader.py) using tiny hand-made synthetic trace examples.
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Streaming one `.pkl` fault case at a time with `del loaded_case` + `gc.collect()` keeps peak process memory at `107.39 MB` across all 200 fault scenarios (`8 GB RAM` friendly). Keeping `dataset_label` strictly named `dataset_label` prevents accidentally leaking ground-truth trace labels into CARE's unsupervised anomaly detector (`detector_label` / `predict`).
+- **Rejected alternative**: Preloading all 200 fault files (and `uninjection/*.pkl`) into a single concatenated Pandas DataFrame like `reference_care` scripts do, which multiplies memory footprint and risks OOM on an 8 GB laptop.
+
+### 3. How the data flows, in simple English
+`discover_fault_cases()` scans `data/raw/A/{microservice/test, microservice/double_roots, API/test, container/test}` and skips the 11 `*+*` duplicate files inside `microservice/test/`. For each file, `iter_fault_cases()` calls `load_fault_case()`, which unpickles one trace list, detects whether the file has 9 metrics (microservice) or 2 metrics (API/container), flattens each trace's `s_t` spans into rows with numeric `http_status` and `dataset_label`, builds a `FaultCaseSummary`, yields the case, and releases it before loading the next file.
+
+### 4. The command to test it and the expected output
+Run unit tests and full dataset inspection from the project root:
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v tests/test_data_loader.py
+.\.venv\Scripts\python.exe scripts/inspect_dataset.py
+```
+Observed output:
+- `pytest`: `4 passed in 1.42s`
+- `inspect_dataset.py`: printed summaries for all `200` fault cases (`Total fault cases processed: 200`) and `Peak process memory (peak_wset): 107.39 MB` (with `basic_abort_1011` verified side-by-side against raw pickle counts: `196` traces, `21` abnormal, `9` services, `9` metrics).
+
+### 5. What could break
+- `data/raw/A/container/test/user_delay_0430.pkl` has `abnormal_traces=0` (`traces=62`, `services=27`), which matches the paper's note that one container scenario lacks labelled abnormal traces; downstream SCG/SBFL stages must handle empty abnormal sets cleanly without crashing.
+- If a future dataset omits `label` or stores mismatched list lengths between `s_t` and a metric key, `_extract_invocation_rows` fills missing metric values with `None`/`NaN` rather than failing silently.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did we audit all 215 `.pkl` files with `pickletools.genops` before unpickling the dataset?**
+   Python's `pickle` format can execute arbitrary code via `GLOBAL`, `STACK_GLOBAL`, `REDUCE`, or `BUILD` opcodes. Scanning with `pickletools.genops` without executing `pickle.load` proved all 215 `.pkl` files contain zero globals or object constructors (`Globals: []`, `Construct opcodes: []`).
+2. **Why must `dataset_label` stay strictly separate from CARE's `detector_label`?**
+   CARE is an unsupervised root-cause analysis method: in production, ground-truth `dataset_label` does not exist. Using `dataset_label` inside the RCA pipeline would cause data leakage and artificially inflate accuracy instead of evaluating CARE's real anomaly-detector-driven pipeline.
+3. **Why did `inspect_dataset.py` stay at `107.39 MB` peak working set across 200 files?**
+   Because `iter_fault_cases()` yields one `LoadedFaultCase` at a time, deletes the reference after summarizing, and triggers `gc.collect()` before opening the next `.pkl`, so peak RAM depends on the largest single 5-minute window rather than the sum of all 200 windows.

@@ -1,0 +1,124 @@
+# Paper vs. Reference Code Discrepancies
+
+This document records every place where the CARE paper (`IEEE Transactions on Software Engineering`, 2026) and the authors' `reference_care/` repository disagree, plus specific implementation checks.
+
+**Status**: Recorded for user review. **No config flags are settled yet.**
+
+---
+
+## 1. Community Function Called & Heuristic Community Detection (Algorithm 2)
+
+### Which community function the main script actually calls
+- **Code**:
+  - `reference_care/CARE/weightedSpectrumAnalysis.py` lines 66–67 calls `find_weighted_groups(at_graph)` and `find_weighted_groups(nt_graph)`.
+  - `reference_care/CARE/weighted SpectrumAnalysis-doubleRoots.py` lines 60–62, `CARE/Alpha_graph_SpectrumAnalysis-HITS.py` lines 60–62, `CARE/Alpha_graph_SpectrumAnalysis-Betweenness Centrality.py` lines 61–63, and `Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` lines 72–74 all likewise call `find_weighted_groups(...)`.
+  - `apply_Louvian` (line 230) and `apply_infomap` (line 193) are defined in `weightedSpectrumAnalysis.py` but never called in `process_file`.
+  - `GNNCummunity(...)` is only called in `CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py` lines 68–70 and `Second-Dataset/GNN-based/GNN_SpectrumAnalysis.py` lines 78–80.
+
+### Discrepancy 1A: Node sort order inside `find_weighted_groups`
+- **Paper** (Section III-C1-IV & Algorithm 2 line 2, p. 7): Algorithm 2 pseudocode states `N <- nodes in SCG sorted in ascending order based on their w`, whereas the prose on p. 7 states *"Starting with the highest-weight node"*.
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` line 250; `Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` line 273): Sorts in **descending** order (`sorted(outgoing_weight_sums.items(), key=lambda x: -x[1])`), matching the paper's prose rather than Algorithm 2 line 2.
+- **Proposed flag (PENDING USER DECISION)**: `community_heuristic_sort: "descending" | "ascending"`
+
+### Discrepancy 1B: Traversal direction inside `find_weighted_groups`
+- **Paper** (Section III-C1, p. 6; Section III-C1-IV & Algorithm 2 lines 13–17, p. 7): States *"we explicitly control the traversal of the SCG to include both incoming and outgoing edges"* and *"traverses both successors and predecessors of each node to capture bidirectional anomaly propagation."*
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` lines 264–273; `Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` lines 288–297): Iterates **only over `graph.out_edges(current_node, data=True)`**. The bidirectional `successors` / `predecessors` loop is **commented out** on lines 269–273 (and lines 293–297 in `Second-Dataset`).
+- **Proposed flag (PENDING USER DECISION)**: `community_heuristic_traversal: "bidirectional" | "outgoing_only"`
+
+---
+
+## 2. Combining Node & Community PageRank (`global_combinational_Page_rank2`)
+
+### How `global_combinational_Page_rank2` actually combines the two scores
+- **Paper** (Section III-C2, Equation 4, p. 7):
+  $$\text{Score}_{\text{node}}(n) = \frac{th_1 \cdot PR(n) + th_2 \cdot PR(\text{community}[n \in \text{nodes}])}{2}, \quad th_1 = 0.2,\; th_2 = 0.8$$
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` lines 293–343):
+  - Line 299 computes `pagerank_scores = nx.pagerank(graph, weight='weight')`.
+  - Line 301 creates `community_graph = nx.Graph()` (**undirected**) and sums edge weights between communities (lines 321–325).
+  - Line 332 computes `community_rankings = nx.pagerank(community_graph, weight='weight', alpha=0.85)`.
+  - Line 342 computes `((0.2 * pagerank_scores[node]) + (0.8 * group_score)) / 2` — **this formula matches Equation (4)**.
+
+### Discrepancy 2: Community super-graph directionality & alternative functions
+- **Paper** (Section III-C2, p. 7): Describes communities as supervertices with edges defined as the sum of weights between constituent nodes (without specifying undirected vs. directed), and uses Eq. (4) across ranking variants.
+- **Code**:
+  - `global_combinational_Page_rank2` (`weightedSpectrumAnalysis.py` line 301) builds `community_graph` as an **undirected** `nx.Graph()`, whereas `Alpha_graph_SpectrumAnalysis-HITS.py` (line 314) and `Alpha_graph_SpectrumAnalysis-Betweenness Centrality.py` (line 307) build `community_graph` as a **directed** `nx.DiGraph()`.
+  - By contrast, `global_combinational_Page_rank` (line 435), `global_combinational_Page_rank_louvan` (line 470), and `GNN_SpectrumAnalysis.py`'s `global_combinational_Page_rank_Louvain_GNN` (lines 544–551) **multiply** `rank * community_rankings[community]` instead of Eq. (4), and call `nx.pagerank(graph, alpha=0.85, weight='modified_weight')` where `'modified_weight'` does not exist on edges (falling back to unweighted PageRank).
+- **Proposed flags (PENDING USER DECISION)**:
+  - `community_graph_directed: true | false`
+  - `node_community_combination: "weighted_avg" | "product"`
+
+---
+
+## 3. Source of Mean and Std for Anomaly Detection and Anomaly Severity
+
+### Where `mean` and `std` actually come from in the code
+- **Paper**:
+  - **Feature selection** (Section II, Eq. 2, p. 3): Uses historical data ($\alpha_{\text{reference}}$) vs. sliding window ($\alpha_{\text{empirical}}$).
+  - **Invocation anomaly detection** (Section II, p. 3): States $\frac{|\text{metric} - \mu_{\text{metric}}|}{\sigma_{\text{metric}}} > th_2$ ($th_2 = 1$), *"where $\mu_{\text{metric}}$ and $\sigma_{\text{metric}}$ are calculated within a sliding time window."*
+  - **Anomaly severity $\alpha$** (Section II, p. 3 & Section III-B2 Algorithm 1, p. 5): States *"where $\mu_{\text{metric}}$ and $\sigma_{\text{metric}}$ represent the mean and standard deviation of metric in **historical data** for $S_1 \to S_2$"*.
+- **Code** (`reference_care/CARE/AnomalyDetection_alphacomputation.py` & `Second-Dataset/weightedSpectrumAnalysis/AnomalyDetection.py`):
+  - `run_selecting_features.py` (lines 45–53, 153–191) **does** use historical data (`D:\uninjection` / `D:\historical_data.csv`) for feature selection.
+  - However, in `AnomalyDetection_alphacomputation.py` line 84, `cache = ""` (empty string). Therefore in `anomaly_detection_3sigma` (lines 58–63), `if token in cache:` is always `False`, so `mean` and `std = max(std, 0.1)` fall back to the **current fault window (`empirical`)** itself.
+  - In `anomaly_severity_assignment` (lines 111–115), there is no cache or history argument at all: `mean = np.mean(empirical, axis=0)` and `std = np.maximum(np.std(empirical, axis=0), 1e-10)` come exclusively from the **current fault window (`empirical`)**. (Line 117 `alpha[empirical == mean] = 0` is also overwritten immediately by line 119 `alpha[alpha <= 1] = 1`.)
+- **Proposed flags (PENDING USER DECISION)**:
+  - `severity_baseline: "historical" | "empirical"`
+  - `detection_baseline: "empirical" | "historical"`
+
+---
+
+## 4. Louvain and Infomap Graph Directionality & Weights
+
+- **Paper** (Section III-C1, p. 6): *"To ensure that both forward and backward propagation directions are considered, we convert the edges of our SCG to bidirectional edges for the Louvain and Infomap algorithms."*
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py`):
+  - `apply_Louvian` (lines 234–237): Converts via `graph.to_undirected()` (which keeps one edge attribute dictionary on bidirectional collisions rather than summing weights) and calls `community.best_partition(graph_undirected)` **without** `weight='weight'`, ignoring anomaly severity weights.
+  - `apply_infomap` (line 199): Initializes `infomap.Infomap("-d -s 1234")` where `-d` runs **directed** Infomap rather than converting edges to bidirectional.
+- **Proposed flags (PENDING USER DECISION)**:
+  - `louvain_weighted: true | false`
+  - `community_bidirectional_edges: true | false`
+
+---
+
+## 5. GNN Community Detection Loss and Node Scoring
+
+- **Paper** (Section III-C1-III, pp. 6–7): Defines $L = L_{\text{BCE}} + L_{\text{Modularity}} + \lambda_{\text{reg}} L_{L2}$ where $y_{ij}$ is node similarity, modularity uses node weights $w_u, w_v$, and $L_{L2} = \|E\|_2^2$.
+- **Code** (`reference_care/CARE/GNN_Parallelization/GNN.py` lines 79–97; `GNN_SpectrumAnalysis.py` lines 544–552):
+  - `GNN.py` line 79 uses `labels = torch.eye(...)` (identity matrix) for BCE.
+  - `GNN.py` line 92 indexes the edge-weight vector `edge_weight[u]` and `edge_weight[v]` by node IDs `u, v`.
+  - `GNN.py` line 97 uses unsquared `torch.norm(embeddings, 2)` for L2 regularization.
+  - `GNN_SpectrumAnalysis.py` line 546 calls `nx.pagerank(graph, alpha=0.85, weight='modified_weight')` (attribute not set) and line 551 multiplies `rank * community_rankings[community]` instead of Eq. (4).
+- **Proposed flag (PENDING USER DECISION)**: Not planned for core CPU pipeline unless GNN ablation is added later.
+
+---
+
+## 6. M2 Risk Evaluation Formula & TrainTicket Service Count
+
+### Discrepancy 6A: M2 Risk Evaluation Formula
+- **Paper** (Section III-D, Table III, p. 9): Prints $\text{M2} = \frac{O_{ef}^2}{(O_{ef}+O_{nf})(O_{ef}+O_{ep})}$.
+- **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` line 119; `MicroRank/online_rca.py` line 91): Uses the standard SBFL M2 formula $\frac{O_{ef}}{O_{ef} + O_{np} + 2 O_{ep} + 2 O_{nf}}$.
+- **Proposed flag (PENDING USER DECISION)**: `m2_formula: "paper_table3" | "standard_sbfl"` (requires explicit choice because Table III's printed M2 looks like an Ochiai-without-sqrt formula, while the code matches classic SBFL M2).
+
+### Discrepancy 6B: TrainTicket Service Count
+- **Paper** (Section IV-A1, p. 10): States the TrainTicket dataset includes **41 microservices**.
+- **Code** (`reference_care/trainticket_config.py` lines 17–58): Lists **40** service names in `INVOLVED_SERVICES` (note: CARE's SCG scripts build nodes dynamically from trace `source`/`target` pairs rather than reading `INVOLVED_SERVICES`).
+
+---
+
+## 7. Additional Check: Abnormal-Trace Labelling Across Methods
+
+- **Paper** (Section IV, p. 9): Regular SBFL uses HTTP status codes when available and falls back to anomaly detection when absent; CARE uses trace-level anomaly detection (`Li et al. [2]`).
+- **Code**:
+  - `CARE/*.py`: Uses only `data['predict'] == 1.0`.
+  - `Regular/SpectrumAnalysis.py` (lines 44–45): Uses only `http_status` in `400..599` (single-root TrainTicket).
+  - `Regular/Spectrumanalysis_doubleRoots.py` (line 32) & `Second-Dataset/Regular/SpectrumAnalysis.py` (lines 34–40): Use only `predict == 1.0`.
+  - `MicroRank/online_rca.py` (lines 160–165) & `Second-Dataset/Micro-Rank/online_rca.py` (lines 175–179): Use the union of `predict == 1.0` and `http_status` 400–599 (or `succ == 0`).
+- **Proposed flag (PENDING USER DECISION)**: `abnormal_trace_rule: "predict_only" | "http_error_only" | "union"` (for CARE vs. baseline runs).
+
+---
+
+## 8. Trace Anomaly Severity Aggregation (TrainTicket vs. Second-Dataset)
+
+- **Paper** (Section III-C3, p. 8): Defines trace anomaly severity as the **average** anomaly severity of its service invocations: $\frac{\sum_{I \in \text{trace}} \alpha_I}{\text{num}(I)}$.
+- **Code**:
+  - `reference_care/CARE/weightedSpectrumAnalysis.py` lines 665–670 (`traces_score_based_alpha`): Computes the **average** (`total_alpha_product / group_length`), matching the paper.
+  - `reference_care/Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` line 667 (`traces_score_based_alpha`): Computes the **sum** (`sum(item['alpha_product'] for item in group)`) instead of the average.
+- **Proposed flag (PENDING USER DECISION)**: `trace_severity_agg: "mean" | "sum"` (paper default: `"mean"`).
