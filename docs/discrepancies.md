@@ -193,3 +193,11 @@ Defined in [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_
   - **Table V** (p. 13, Second Dataset — China Mobile Zhejiang, 33 microservice faults, not TrainTicket): `Ochiai`, `M^2`, `Dstar2`, `RussellRao` (`CARE` Ochiai: `72%, 84%, 84%, MAR=2.56`).
   - **Tables VI & VII** (p. 13, TrainTicket double-root, 11 cases): `Ochiai`, `M^2`, `Dstar2`, `RussellRao` (`CARE` Ochiai: `R@1=82%, R@3=91%, R@5=100%, FR@2=45%, FR@3=64%, FR@5=82%, MAR=2.36`; `CARE M^2`: `R@1=91%, FR@2=55%, FR@3=73%, FR@5=82%, MAR=2.32`).
 - **Tie rule**: **not stated** in the paper for Tables IV, V, VI, or VII (Paper Section IV-B p. 11 defines `ASP` as the count of services sharing the same rank, without stating whether tied services receive dense, minimum, average, or worst-case rank; `reference_care` scripts use `dense` ranking `1, 1, 2` on exact equality `prev_score == score`). Our evaluation reports headline `worst_case_rank` and `dense_rank` separately with `tie_tolerance = 1e-12`.
+
+---
+
+## 13. Part 4 Closure Summary (Reproduction Verdict)
+
+- **Stages 2–4**: Largely reproduce the authors' results when trace labels are close to ground truth (`diagnostic_authors_dataset_label` achieves `85.1%` Worst-Case / `89.9%` Dense R@1 across `188` single-root cases, matching `reference_care/CARE/final/Noise/0/Ochiai.xlsx` on `175/188` (`93.1%`) ranks with `MAE = 0.0087`, and `170/188` (`90.4%`) vs. `all.xlsx`; `diagnostic_paper_dataset_label` achieves `89.4% / 96.8% / 98.4%` Worst-Case `R@1/R@3/R@5`).
+- **Stage 1**: The authors' main precomputed labelled inputs (`D:\NewLabeld_alpha_final`, summarized in `reference_care/CARE/final/ochiai/all.xlsx` at `R@1 = 0.888`) are not published in `reference_care/` or `A.zip`, and neither the active Stage 1 script (`cache = ""`) nor the commented `+ 1.0` rule reproduces those trace labels (`4.3%` and `19.7%` Single-Worst R@1 under `authors`; `15.4%` and `20.7%` under `paper`). Therefore, Stage 1 cannot be reproduced end-to-end from the public scripts alone.
+- **Labelled diagnostics**: Both the `+ 1.0` feature selection runs (`diagnostic_authors_plus1`, `diagnostic_paper_plus1`) and `dataset_label` trace-split runs (`diagnostic_authors_dataset_label`, `diagnostic_paper_dataset_label`) remain strictly labelled as diagnostics alongside `diagnostic_lat_http`; the main `authors` and `paper` profiles remain unchanged.

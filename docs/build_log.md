@@ -627,3 +627,10 @@ Observed outputs (`200` cases, `peak_wset = 151.92 MB`):
    Requiring `(alpha_empirical - alpha_reference) > 0.1 * alpha_reference + 1.0` cut selected edge-metrics by `74%` (`44,732` to `11,636`), lowered flagged traces (`52.0% -> 17.2%` in `authors`, `79.5% -> 37.9%` in `paper`), lifted `assurance_abort_1011` (`10 -> 1`) and `auth_abort_1011` (`4 -> 1`), and improved Single-Worst R@1 from `4.3%` to `19.7%` (`authors`) and `15.4%` to `20.7%` (`paper`), though still far short of `88.8%`.
 3. **Why did `Noise/0/Ochiai.xlsx` match `diagnostic_authors_dataset_label` at `MAE = 0.0087` (`1.0` on `assurance_abort_1011` and `auth_abort_1011`) while `all.xlsx` had `0.72567` and `0.88624`?**
    With `0%` noise (`dataset_label`), no normal traces contain the injected abort root cause (`O_ep = 0`, `O_nf = 0`), yielding Ochiai `= 1.0`; `all.xlsx` (`NewLabeld_alpha_final`) came from an imperfect Stage 1 detector where some normal/abnormal misclassifications gave non-zero `O_ep` and `O_nf`.
+
+---
+
+## Part 4 Closure Note
+
+- **Decision**: Part 4 is closed. Stages 2–4 largely reproduce the authors' results when trace labels are close to ground truth (`diagnostic_authors_dataset_label`: `175/188` exact ranks and `MAE = 0.0087` vs. `Noise/0/Ochiai.xlsx`; `diagnostic_paper_dataset_label`: `89.4% / 96.8% / 98.4%` Single-Worst R@1/3/5). Their main labelled inputs (`NewLabeld_alpha_final`) are not published, so Stage 1 cannot be reproduced end-to-end (`authors` `4.3%`, `authors + 1.0` `19.7%`, `paper` `15.4%`, `paper + 1.0` `20.7%`).
+- **Diagnostics preserved**: The `+ 1.0` feature selection rule (`feature_threshold_offset=1.0`), `dataset_label` CARE runs (`trace_label_source="dataset_label"`), and `diagnostic_lat_http` remain strictly labelled as diagnostics, with `authors` and `paper` main profiles unchanged.
