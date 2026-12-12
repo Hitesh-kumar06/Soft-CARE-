@@ -27,3 +27,13 @@ After every task, write/append a report in `docs/build_log.md` and show it to th
 4. The command to test it and the expected output.
 5. What could break.
 6. Three viva questions about this part, with answers.
+
+## Checklist Rule (`docs/checklist.csv`)
+Follow at the end of every part, and after any task that changes code, without being asked:
+1. Check each row affected by the work just done in `docs/checklist.csv`.
+2. Update only `Status` and `What to improve`.
+3. Use one status: `Not started`, `In progress`, `Needs improvement`, or `Done`.
+4. Mark `Done` only if the check in `How to check` was run in that task and passed, showing the command and its output. If only part of the check can be run, do not mark it `Done`. If the user has to check it themselves, keep `In progress` and tell them what to do.
+5. If a later change breaks a finished item, set it to `Needs improvement`.
+6. Do not add, delete, rename, or reorder rows.
+Finish every such update with a `CHECKLIST UPDATE` section listing only changed rows: `row number | requirement | new status | evidence | what to improve`.

@@ -1,0 +1,38 @@
+{
+  "split_path": "configs/dataset_split.json",
+  "partition_used": "tuning",
+  "held_out_partition_untouched": "evaluation",
+  "tuning_case_count": 60,
+  "single_root_tuning_cases": 57,
+  "double_root_tuning_cases": 3,
+  "noise_levels": [0.0, 0.05, 0.10, 0.15, 0.20, 0.30],
+  "seeds": [101, 202, 303, 404, 505],
+  "base_label_source": "dataset_label",
+  "fixed_config": {
+    "ranking_profile": "authors",
+    "evidence_severity_source": "paper",
+    "severity_mode": "full_double_count",
+    "risk_factor": "ochiai"
+  },
+  "blended_grid": {
+    "blend": [0.25, 0.50, 0.75],
+    "midpoint": [1.5, 2.5, 3.5],
+    "steepness": [0.5, 1.0, 2.0]
+  },
+  "severity_only_grid": {
+    "blend": 1.0,
+    "midpoint": [1.5, 2.5, 3.5],
+    "steepness": [0.5, 1.0, 2.0]
+  },
+  "selection_metric": {
+    "population": "single_root_tuning_cases",
+    "primary": "mean_worst_case_recall_at_1_across_noise_levels",
+    "tie_breaker": "lowest_mean_worst_case_mar_across_noise_levels",
+    "note": "blend=1.0 ignores detector_label and is reported separately as 'severity only'; report clearly if severity only wins."
+  },
+  "ablations_only": [
+    "severity_once",
+    "authors_evidence",
+    "paper_ranking"
+  ]
+}

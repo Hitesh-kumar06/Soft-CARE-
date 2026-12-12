@@ -1,0 +1,22 @@
+Area,The final project should,Status,Priority,How to check,What to improve
+Data,Load the TraceRCA cases correctly,Done,Must,Compare one case with the raw file,
+Data,Run on your 8 GB laptop without crashing,Done,Must,Record peak memory for the largest case,
+Baseline,Rank services with plain SBFL,Done,Must,Match a hand calculation,
+Baseline,Reproduce CARE and explain any gaps,In progress,Must,Compare with Tables IV and V,"Table IV reproduced for Stages 2-4 with dataset_label (85.1%/89.9%) and Dense HTTP 400-599 (67%/86%/94%), while unpublished NewLabeld_alpha_final prevents Stage 1 reproduction (4.3% vs 89%); Table V uses China Mobile dataset unavailable locally."
+Soft-CARE,Give the same ranking as CARE when blend = 0,Done,Must,Automated test on all cases,
+Soft-CARE,Be tested under noisy detector labels,Not started,Must,"0 to 30% flipped labels, several seeds",
+Evaluation,"Report Recall@1, @3, @5 and MAR",In progress,Must,One script creates every table,"Recall@1/@3/@5 and MAR exist for SBFL and CARE, but one unified script generating every final table including Soft-CARE and ablations is pending Part 7."
+Evaluation,Tune and report on separate cases,In progress,Must,Saved split with a fixed seed,Saved 30/70 fixed-seed split in configs/dataset_split.json and verified disjointness; earlier Parts 3-4 diagnostics ran on all 200 cases; Part 6 tuning and Part 7 evaluation not yet run.
+Evaluation,Show whether differences could be chance,Not started,Must,Confidence intervals and a paired test,
+Evaluation,Show where Soft-CARE fails,Not started,Should,Results by fault type,
+Dashboard,Show the incident and service map,Not started,Must,A classmate understands it in two minutes,
+Dashboard,Compare CARE and Soft-CARE rankings with evidence,Not started,Must,Numbers match the saved results,
+Dashboard,Keep the true root cause hidden until Reveal,Not started,Should,Try several cases,
+AI agent,Explain the top three suspects using evidence,Not started,Should,Score 20 test incidents,
+AI agent,Say when evidence is weak and invent nothing,Not started,Should,Count unsupported claims,
+AI agent,Never receive the true root cause,Not started,Must,Inspect the text sent to the model,
+AI agent,Change no system and wait for approval,Not started,Must,Review the code and buttons,
+Quality,Run from a fresh clone using the README,Not started,Must,Try it in a new folder,
+Quality,Use readable names and pass its tests,In progress,Should,Code review and test run,"Current SBFL, CARE, and Soft-CARE tests pass; full project code review and tests for Parts 6-9 remain."
+Quality,Keep API keys out of Git,In progress,Must,Search the repository history,Repository history secret scan clean across Parts 1-5; must re-verify after AI agent API integration.
+Viva,Let you explain one incident end to end,Not started,Must,Practise aloud without notes,

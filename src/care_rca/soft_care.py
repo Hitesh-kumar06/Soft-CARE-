@@ -13,7 +13,7 @@ from care_rca.anomaly_detection import detect_and_score_invocations
 from care_rca.call_graph import NormalEdgeWeightMode, ServiceCallGraphs
 from care_rca.community_detection import detect_communities_heuristic
 from care_rca.config import CareProfile, get_profile
-from care_rca.data_loader import LoadedFaultCase
+from care_rca.data_loader import FaultCaseSummary, LoadedFaultCase
 from care_rca.feature_selection import select_affected_metrics
 from care_rca.history_cache import EdgeMetricStats
 from care_rca.node_ranking import rank_nodes_with_communities
@@ -74,6 +74,17 @@ class SoftCareCaseResult:
     normal_graph_empty: bool
     trace_abnormal_weights: dict[str, float]
     edge_threshold_stats: FractionalGraphEdgeStats
+
+
+@dataclass(frozen=True)
+class PreparedSoftCareCase:
+    """Precomputed Stage 1 annotations and severities reusable across noise/grid runs."""
+
+    summary: FaultCaseSummary
+    annotated_by_profile: dict[str, pd.DataFrame]
+    mean_severity_by_source: dict[str, dict[str, float]]
+    dataset_labels_by_trace: dict[str, int]
+    detector_labels_by_profile: dict[str, dict[str, int]]
 
 
 def compute_logistic_evidence(
@@ -272,9 +283,54 @@ def _compute_stage1_invocations(
     return detection_result.annotated_invocations
 
 
-def run_soft_care_case(
+def prepare_soft_care_case(
     loaded_case: LoadedFaultCase,
     history_stats: dict[tuple[str, str], dict[str, EdgeMetricStats]],
+    ranking_profiles: tuple[CareProfile, ...],
+    evidence_sources: tuple[SeveritySource, ...] = ("paper",),
+) -> PreparedSoftCareCase:
+    """Run Stage 1 once per needed profile/evidence source for fast tuning sweeps."""
+    annotated_by_profile: dict[str, pd.DataFrame] = {}
+    mean_severity_by_source: dict[str, dict[str, float]] = {}
+    detector_labels_by_profile: dict[str, dict[str, int]] = {}
+
+    for prof in ranking_profiles:
+        ann = _compute_stage1_invocations(loaded_case, history_stats, prof)
+        ann = ann.copy()
+        ann["trace_id"] = ann["trace_id"].astype(str)
+        annotated_by_profile[prof.name] = ann
+        detector_labels_by_profile[prof.name] = {
+            tid: int(lbl)
+            for tid, lbl in ann[["trace_id", "trace_detector_label"]].itertuples(
+                index=False, name=None
+            )
+        }
+        if prof.name in evidence_sources:
+            mean_severity_by_source[prof.name] = compute_trace_average_alpha(ann)
+
+    for ev_source in evidence_sources:
+        if ev_source not in mean_severity_by_source:
+            ev_prof = get_profile(ev_source)
+            ev_ann = _compute_stage1_invocations(loaded_case, history_stats, ev_prof)
+            mean_severity_by_source[ev_source] = compute_trace_average_alpha(ev_ann)
+
+    first_ann = next(iter(annotated_by_profile.values()))
+    dataset_labels_by_trace = {
+        tid: int(lbl)
+        for tid, lbl in first_ann[["trace_id", "dataset_label"]].itertuples(index=False, name=None)
+    }
+
+    return PreparedSoftCareCase(
+        summary=loaded_case.summary,
+        annotated_by_profile=annotated_by_profile,
+        mean_severity_by_source=mean_severity_by_source,
+        dataset_labels_by_trace=dataset_labels_by_trace,
+        detector_labels_by_profile=detector_labels_by_profile,
+    )
+
+
+def run_soft_care_from_prepared(
+    prepared: PreparedSoftCareCase,
     ranking_profile: CareProfile,
     params: SoftCareParams,
     risk_factor: RiskFactor = "ochiai",
@@ -282,38 +338,24 @@ def run_soft_care_case(
     custom_trace_labels: dict[str, int] | None = None,
     tie_tolerance: float = DEFAULT_TIE_TOLERANCE,
 ) -> SoftCareCaseResult:
-    """Run Soft-CARE on one fault case while leaving the baseline CARE path untouched."""
+    """Run Stages 2-4 of Soft-CARE using precomputed Stage 1 annotations."""
     if params.severity_mode not in ("full_double_count", "severity_once"):
         raise ValueError(f"Unsupported severity_mode: {params.severity_mode}")
 
-    annotated = _compute_stage1_invocations(loaded_case, history_stats, ranking_profile)
-
+    annotated = prepared.annotated_by_profile[ranking_profile.name]
     if custom_trace_labels is not None:
         detector_labels_by_trace = dict(custom_trace_labels)
     elif trace_label_source == "dataset_label":
-        detector_labels_by_trace = {
-            str(tid): int(lbl)
-            for tid, lbl in annotated[["trace_id", "dataset_label"]].itertuples(index=False, name=None)
-        }
+        detector_labels_by_trace = prepared.dataset_labels_by_trace
     elif trace_label_source == "detector":
-        detector_labels_by_trace = {
-            str(tid): int(lbl)
-            for tid, lbl in annotated[["trace_id", "trace_detector_label"]].itertuples(
-                index=False, name=None
-            )
-        }
+        detector_labels_by_trace = prepared.detector_labels_by_profile[ranking_profile.name]
     else:
         raise ValueError(f"Unsupported trace_label_source: {trace_label_source}")
 
-    # Only compute separate Stage 1 severity when blend > 0 and source differs from ranking_profile.
     if params.blend == 0.0:
         evidence_mean_severity: dict[str, float] = {}
-    elif params.evidence_severity_source == ranking_profile.name:
-        evidence_mean_severity = compute_trace_average_alpha(annotated)
     else:
-        evidence_profile = get_profile(params.evidence_severity_source)
-        evidence_annotated = _compute_stage1_invocations(loaded_case, history_stats, evidence_profile)
-        evidence_mean_severity = compute_trace_average_alpha(evidence_annotated)
+        evidence_mean_severity = prepared.mean_severity_by_source[params.evidence_severity_source]
 
     abn_weights = compute_trace_soft_weights(
         detector_labels_by_trace, evidence_mean_severity, params
@@ -323,7 +365,7 @@ def run_soft_care_case(
     abn_keep_ids = {tid for tid, w in abn_weights.items() if w > 0.0}
     norm_keep_ids = {tid for tid, w in norm_weights.items() if w > 0.0}
 
-    trace_id_series = annotated["trace_id"].astype(str)
+    trace_id_series = annotated["trace_id"]
     abn_invocations = annotated.loc[trace_id_series.isin(abn_keep_ids)]
     norm_invocations = annotated.loc[trace_id_series.isin(norm_keep_ids)]
 
@@ -402,11 +444,42 @@ def run_soft_care_case(
     )
 
     return SoftCareCaseResult(
-        case_id=loaded_case.summary.case_id,
+        case_id=prepared.summary.case_id,
         ranked_services=ranked_services,
         weighted_spectrum=weighted_spec,
         abnormal_graph_empty=graphs.abnormal_scg.number_of_nodes() == 0,
         normal_graph_empty=graphs.normal_scg.number_of_nodes() == 0,
         trace_abnormal_weights=abn_weights,
         edge_threshold_stats=edge_stats,
+    )
+
+
+def run_soft_care_case(
+    loaded_case: LoadedFaultCase,
+    history_stats: dict[tuple[str, str], dict[str, EdgeMetricStats]],
+    ranking_profile: CareProfile,
+    params: SoftCareParams,
+    risk_factor: RiskFactor = "ochiai",
+    trace_label_source: TraceLabelSource = "dataset_label",
+    custom_trace_labels: dict[str, int] | None = None,
+    tie_tolerance: float = DEFAULT_TIE_TOLERANCE,
+) -> SoftCareCaseResult:
+    """Run Soft-CARE on one fault case while leaving the baseline CARE path untouched."""
+    evidence_sources: tuple[SeveritySource, ...] = (
+        () if params.blend == 0.0 else (params.evidence_severity_source,)
+    )
+    prepared = prepare_soft_care_case(
+        loaded_case,
+        history_stats,
+        ranking_profiles=(ranking_profile,),
+        evidence_sources=evidence_sources,
+    )
+    return run_soft_care_from_prepared(
+        prepared=prepared,
+        ranking_profile=ranking_profile,
+        params=params,
+        risk_factor=risk_factor,
+        trace_label_source=trace_label_source,
+        custom_trace_labels=custom_trace_labels,
+        tie_tolerance=tie_tolerance,
     )
