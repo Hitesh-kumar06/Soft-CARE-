@@ -457,3 +457,45 @@ Observed outputs:
    Changing the feature set alters the paper's multi-metric formulation (`9` metrics on TrainTicket). Keeping it as `diagnostic_lat_http` makes the drift analysis reproducible while keeping `authors` and `paper` faithful.
 3. **Why does `paper` use `project_unified` for its `std` floor?**
    Because the paper's equations do not specify a numerical floor when $\sigma_{\text{metric}} = 0$ (such as constant `http_status = 200`), so `project_unified` (`max(std, 0.01 * abs(mean) + 0.01)`) is an explicit, documented engineering choice rather than an unstated paper rule.
+
+---
+
+## Task 13 (Part 4 Stage 2): Heuristic Community Detection & Eq. (4) PageRank
+
+### 1. What you built and which files changed
+- Updated [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml), [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py), and [tests/test_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_config.py) with Stage 2 parameters (`community_heuristic_traversal`, `community_heuristic_sort`, `community_weight_threshold=1.0`, `pagerank_alpha=0.85`, `node_score_weight=0.2`, `community_score_weight=0.8`).
+- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Sections 1 & 2) with exact quotes and page numbers confirming: (a) the heuristic algorithm (`Algorithm 2`, Section III-C1-IV p. 7 & Section V-C p. 15) is the community method used for CARE's main results; (b) sort order uses descending (`highest weight first`) to resolve Algorithm 2 line 2 vs. p. 7 prose contradiction; and (c) Section III-C2 p. 7 does not state community supergraph directionality, so both `authors` and `paper` keep `community_graph` undirected (`nx.Graph()`).
+- Created [src/care_rca/community_detection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/community_detection.py) (`detect_communities_heuristic`) and [src/care_rca/node_ranking.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/node_ranking.py) (`build_community_supergraph`, `rank_nodes_with_communities`), with explicit `is_empty=True` / `empty_reason="empty_graph"` handling (no crashes, no silent skips).
+- Created [tests/test_care_stage2.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage2.py) testing the hand-worked graph (`authors` vs. `paper`), tied outgoing weights under both insertion orders, empty/isolated graphs, and AST-extracted upstream comparison against `find_weighted_groups` and `global_combinational_Page_rank2` on hand-worked + tied + 6 real cases (`12` real SCGs).
+- Created [scripts/run_care_stage2.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage2.py) and generated [results/care_stage2_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage2_summary.json).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Extracting `find_weighted_groups` and `global_combinational_Page_rank2` via `ast.parse` lets the comparison test verify bit-exact agreement (`1e-12` tolerance) against `reference_care` without triggering top-level `TkAgg`/`infomap`/`adjustText` imports and skips cleanly when `reference_care/` is absent. Keeping Python's stable sort on `-outgoing_weight_sum` preserves exact tie behavior with `reference_care`.
+- **Rejected alternative**: Importing `reference_care/CARE/weightedSpectrumAnalysis.py` directly (which triggers GUI/optional imports) or forcing alphabetical tie-breaking on node sort (which would diverge from `find_weighted_groups` on tied real graphs).
+
+### 3. How the data flows, in simple English
+For each case, Stage 1 builds `abnormal_scg` and `normal_scg`. `detect_communities_heuristic()` sums outgoing edge weights per node, sorts descending, and groups connected nodes across edges with `weight > 1.0` (`outgoing_only` for `authors`, `bidirectional` for `paper`). `rank_nodes_with_communities()` runs weighted PageRank on the SCG, builds an undirected community supergraph summing inter-community edge weights, runs weighted PageRank on the communities, and combines them via `(0.2 * PR(node) + 0.8 * PR(community)) / 2`. Empty graphs return `is_empty=True` and `{}` scores cleanly.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/run_care_stage2.py
+```
+Observed outputs:
+- `pytest -v`: `25 passed in 10.47s` (`0` skipped; `3/3` hand-worked/tied comparisons and `12/12` real SCGs across `6` cases matched `reference_care` within `1e-12`).
+- `run_care_stage2.py`:
+  - `authors` (`outgoing_only`, `descending`, undirected `community_graph`): `empty_abn=0, empty_norm=0, mean_abn_comm=3.34, mean_norm_comm=4.78`
+  - `paper` (`bidirectional`, `descending`, undirected `community_graph`): `empty_abn=0, empty_norm=33, mean_abn_comm=1.20, mean_norm_comm=2.50`
+  - `Peak process memory (peak_wset): 140.17 MB`
+
+### 5. What could break
+- In `paper` mode, bidirectional traversal over high-weight historical edges merges most nodes into ~1.20 abnormal communities on average (vs. 3.34 under `authors`), and `33/200` cases still have empty `normal_scg` (`normal_scg_empty=True`) which Stage 4 spectrum analysis must handle explicitly.
+- In `authors` mode, tied outgoing weights depend on `graph.nodes()` insertion order; changing invocation iteration order would alter community assignment on ties.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did we keep `community_graph` undirected (`nx.Graph()`) in both `authors` and `paper` profiles?**
+   Paper Section III-C2 (p. 7) states *"edges between communities defined as the sum of the weights of edges between their constituent nodes"* without specifying directed vs. undirected. Following our rule, since the paper is silent, we matched `global_combinational_Page_rank2`'s undirected `nx.Graph()` in both profiles and documented it.
+2. **Why does node insertion order affect `find_weighted_groups` when two nodes tie on outgoing edge weight?**
+   Python's `sorted(..., key=lambda x: -x[1])` is stable, so tied nodes stay in `graph.nodes()` insertion order. Whichever tied node is popped first claims shared neighbors (`weight > 1.0`) into its community before the second tied node runs.
+3. **Why did `bidirectional` traversal in `paper` produce fewer, larger communities (`mean = 1.20`) than `authors`' `outgoing_only` (`mean = 3.34`)?**
+   Expanding across both `out_edges` and `in_edges` with `weight > 1.0` allows paths to climb upstream to shared callers and back down to other branches, merging separate downstream chains into a single connected component.

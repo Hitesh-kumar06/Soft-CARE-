@@ -8,22 +8,26 @@ This document records every place where the CARE paper (`IEEE Transactions on So
 
 ## 1. Community Function Called & Heuristic Community Detection (Algorithm 2)
 
-### Which community function the main script actually calls
+### Which community function the paper and main script use
+- **Paper**:
+  - **Section III-C1-IV (p. 7)**: *"To accomplish this, we propose a heuristic community detection method outlined in Algorithm 2."*
+  - **Section V-C (p. 15)**: *"Considering both accuracy and overhead, the heuristic algorithm emerges as the best choice for our context-aware root cause localization approach."* (Table XII on p. 16 shows `Heuristic` with Ochiai achieves `72%`, `84%`, `84%`, matching Table V's main CARE results on p. 13.)
 - **Code**:
   - `reference_care/CARE/weightedSpectrumAnalysis.py` lines 66–67 calls `find_weighted_groups(at_graph)` and `find_weighted_groups(nt_graph)`.
   - `reference_care/CARE/weighted SpectrumAnalysis-doubleRoots.py` lines 60–62, `CARE/Alpha_graph_SpectrumAnalysis-HITS.py` lines 60–62, `CARE/Alpha_graph_SpectrumAnalysis-Betweenness Centrality.py` lines 61–63, and `Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` lines 72–74 all likewise call `find_weighted_groups(...)`.
   - `apply_Louvian` (line 230) and `apply_infomap` (line 193) are defined in `weightedSpectrumAnalysis.py` but never called in `process_file`.
   - `GNNCummunity(...)` is only called in `CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py` lines 68–70 and `Second-Dataset/GNN-based/GNN_SpectrumAnalysis.py` lines 78–80.
+  - Thus our heuristic community detector is the exact method used for both the paper's main results and the authors' main scripts.
 
 ### Discrepancy 1A: Node sort order inside `find_weighted_groups`
 - **Paper** (Section III-C1-IV & Algorithm 2 line 2, p. 7): Algorithm 2 pseudocode states `N <- nodes in SCG sorted in ascending order based on their w`, whereas the prose on p. 7 states *"Starting with the highest-weight node"*.
 - **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` line 250; `Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` line 273): Sorts in **descending** order (`sorted(outgoing_weight_sums.items(), key=lambda x: -x[1])`), matching the paper's prose rather than Algorithm 2 line 2.
-- **Proposed flag (PENDING USER DECISION)**: `community_heuristic_sort: "descending" | "ascending"`
+- **Settled Stage 2 flag**: `community_heuristic_sort: "descending"` in both `authors` and `paper` profiles (resolving the paper's internal contradiction in favor of highest-weight-first as written in the prose).
 
 ### Discrepancy 1B: Traversal direction inside `find_weighted_groups`
 - **Paper** (Section III-C1, p. 6; Section III-C1-IV & Algorithm 2 lines 13–17, p. 7): States *"we explicitly control the traversal of the SCG to include both incoming and outgoing edges"* and *"traverses both successors and predecessors of each node to capture bidirectional anomaly propagation."*
 - **Code** (`reference_care/CARE/weightedSpectrumAnalysis.py` lines 264–273; `Second-Dataset/weightedSpectrumAnalysis/Alpha_graph_SpectrumAnalysis.py` lines 288–297): Iterates **only over `graph.out_edges(current_node, data=True)`**. The bidirectional `successors` / `predecessors` loop is **commented out** on lines 269–273 (and lines 293–297 in `Second-Dataset`).
-- **Proposed flag (PENDING USER DECISION)**: `community_heuristic_traversal: "bidirectional" | "outgoing_only"`
+- **Settled Stage 2 flag**: `community_heuristic_traversal: "outgoing_only"` (`authors`) | `"bidirectional"` (`paper`).
 
 ---
 
@@ -39,13 +43,11 @@ This document records every place where the CARE paper (`IEEE Transactions on So
   - Line 342 computes `((0.2 * pagerank_scores[node]) + (0.8 * group_score)) / 2` — **this formula matches Equation (4)**.
 
 ### Discrepancy 2: Community super-graph directionality & alternative functions
-- **Paper** (Section III-C2, p. 7): Describes communities as supervertices with edges defined as the sum of weights between constituent nodes (without specifying undirected vs. directed), and uses Eq. (4) across ranking variants.
+- **Paper** (Section III-C2, p. 7): *"In an SCG, each community is treated as a supervertex, with edges between communities defined as the sum of the weights of edges between their constituent nodes."* The paper **does not state** whether the community supergraph is directed or undirected.
 - **Code**:
   - `global_combinational_Page_rank2` (`weightedSpectrumAnalysis.py` line 301) builds `community_graph` as an **undirected** `nx.Graph()`, whereas `Alpha_graph_SpectrumAnalysis-HITS.py` (line 314) and `Alpha_graph_SpectrumAnalysis-Betweenness Centrality.py` (line 307) build `community_graph` as a **directed** `nx.DiGraph()`.
   - By contrast, `global_combinational_Page_rank` (line 435), `global_combinational_Page_rank_louvan` (line 470), and `GNN_SpectrumAnalysis.py`'s `global_combinational_Page_rank_Louvain_GNN` (lines 544–551) **multiply** `rank * community_rankings[community]` instead of Eq. (4), and call `nx.pagerank(graph, alpha=0.85, weight='modified_weight')` where `'modified_weight'` does not exist on edges (falling back to unweighted PageRank).
-- **Proposed flags (PENDING USER DECISION)**:
-  - `community_graph_directed: true | false`
-  - `node_community_combination: "weighted_avg" | "product"`
+- **Settled Stage 2 decision**: Because the paper says nothing about community supergraph directionality, **both `authors` and `paper` keep `community_graph` undirected (`nx.Graph()`)** and combine scores via Equation (4) (`0.2` node + `0.8` community, divided by `2`).
 
 ---
 

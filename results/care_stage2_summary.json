@@ -1,0 +1,3699 @@
+{
+  "metadata": {
+    "stage": "CARE Stage 2 (Algorithm 2 heuristic communities + Eq. 4 PageRank)",
+    "main_reproduction_profile": "authors",
+    "community_graph_directed": false,
+    "empty_graph_policy": "Empty SCGs return is_empty=True with empty communities/scores and explicit empty_abnormal_scg / empty_normal_scg counts (no crashes, no silent skips).",
+    "peak_memory_mb": 140.17
+  },
+  "authors": {
+    "profile": "authors",
+    "traversal": "outgoing_only",
+    "sort_order": "descending",
+    "community_graph_directed": false,
+    "by_set": {
+      "microservice": {
+        "cases": 165,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 0,
+        "mean_abnormal_communities": 3.103030303030303,
+        "mean_normal_communities": 4.86060606060606
+      },
+      "overall": {
+        "cases": 200,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 0,
+        "mean_abnormal_communities": 3.34,
+        "mean_normal_communities": 4.775
+      },
+      "double_roots": {
+        "cases": 11,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 0,
+        "mean_abnormal_communities": 4.909090909090909,
+        "mean_normal_communities": 6.636363636363637
+      },
+      "api": {
+        "cases": 14,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 0,
+        "mean_abnormal_communities": 4.428571428571429,
+        "mean_normal_communities": 3.0714285714285716
+      },
+      "container": {
+        "cases": 10,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 0,
+        "mean_abnormal_communities": 4.0,
+        "mean_normal_communities": 3.7
+      }
+    },
+    "cases": [
+      {
+        "case_id": "admin-order_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "admin-order_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "admin-order_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "admin-order_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-contacts-service"
+      },
+      {
+        "case_id": "assurance_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 10,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "auth_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "basic_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "basic_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "basic_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "cancel_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "cancel_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "cancel_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 7,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "config_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "contacts_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 10,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "food-map_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 10,
+        "normal_communities": 14,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "food-map_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 10,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 7,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-config-service"
+      },
+      {
+        "case_id": "food-map_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "food_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 10,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "inside-payment_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 10,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "notification_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-config-service"
+      },
+      {
+        "case_id": "notification_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "notification_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "notification_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "notification_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "notification_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "order-other_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 13,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 11,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 7,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "order_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 8,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-config-service"
+      },
+      {
+        "case_id": "payment_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "preserve_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 11,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "preserve_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "price_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "price_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "route-plan_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route-plan_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 7,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 7,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "security_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "security_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "station_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "station_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "station_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-travel-service"
+      },
+      {
+        "case_id": "station_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "station_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "station_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "ticketinfo_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "ticketinfo_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-travel-service"
+      },
+      {
+        "case_id": "ticketinfo_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "ticketinfo_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "ticketinfo_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "ticketinfo_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "train_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "travel-plan_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "travel-plan_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "travel_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "travel_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "user_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "verification-code_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance+seat_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic+train_cpu_1017",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic+train_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic+train_delay_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "food+seat_cpu_1017",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "order+train_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other+assurance_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 9,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price+admin-order_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "station+basic_delay_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 8,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train+order_delay_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user+verification-code_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 3,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "basic_delay_0420",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "order-other_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 8,
+        "normal_communities": 4,
+        "top_abnormal_node": "order"
+      },
+      {
+        "case_id": "order-other_delay_0420",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "order"
+      },
+      {
+        "case_id": "route_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 4,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "route_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "travel"
+      },
+      {
+        "case_id": "security_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 5,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "station_delay_0402",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 3,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "station_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 5,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "station_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 5,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "ticketinfo_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "ticketinfo_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "train_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 2,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "user_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 2,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "basic_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 4,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "route_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 3,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "ticketinfo_delay_0402",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 3,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "ticketinfo_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 6,
+        "normal_communities": 5,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "train_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 5,
+        "normal_communities": 6,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "train_delay_0429",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 3,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "train_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "travel-plan_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 4,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "travel_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 4,
+        "top_abnormal_node": "ticketinfo"
+      },
+      {
+        "case_id": "user_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 3,
+        "top_abnormal_node": "station"
+      }
+    ]
+  },
+  "paper": {
+    "profile": "paper",
+    "traversal": "bidirectional",
+    "sort_order": "descending",
+    "community_graph_directed": false,
+    "by_set": {
+      "microservice": {
+        "cases": 165,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 32,
+        "mean_abnormal_communities": 1.1454545454545455,
+        "mean_normal_communities": 2.6090225563909772
+      },
+      "overall": {
+        "cases": 200,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 33,
+        "mean_abnormal_communities": 1.2,
+        "mean_normal_communities": 2.502994011976048
+      },
+      "double_roots": {
+        "cases": 11,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 1,
+        "mean_abnormal_communities": 1.9090909090909092,
+        "mean_normal_communities": 3.0
+      },
+      "api": {
+        "cases": 14,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 0,
+        "mean_abnormal_communities": 1.3571428571428572,
+        "mean_normal_communities": 1.2857142857142858
+      },
+      "container": {
+        "cases": 10,
+        "empty_abnormal_scg_cases": 0,
+        "empty_normal_scg_cases": 0,
+        "mean_abnormal_communities": 1.1,
+        "mean_normal_communities": 2.3
+      }
+    },
+    "cases": [
+      {
+        "case_id": "admin-order_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "admin-order_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "admin-order_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "admin-order_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 2,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "assurance_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "assurance_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-assurance-service"
+      },
+      {
+        "case_id": "assurance_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "auth_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "auth_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "auth_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "auth_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-plan-service"
+      },
+      {
+        "case_id": "basic_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "basic_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-plan-service"
+      },
+      {
+        "case_id": "basic_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-basic-service"
+      },
+      {
+        "case_id": "basic_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-basic-service"
+      },
+      {
+        "case_id": "basic_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "cancel_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-config-service"
+      },
+      {
+        "case_id": "config_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "config_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "contacts_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 8,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "contacts_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "food-map_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food-map_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-basic-service"
+      },
+      {
+        "case_id": "food-map_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "food-map_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "food_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-food-service"
+      },
+      {
+        "case_id": "food_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "food_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "inside-payment_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "inside-payment_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "notification_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "notification_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "notification_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "notification_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "notification_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "notification_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "order-other_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order-other_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "order-other_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "order-other_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "order-other_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "order_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "order_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "order_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "order_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "order_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "payment_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "preserve_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-travel-plan-service"
+      },
+      {
+        "case_id": "price_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "price_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 6,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "price_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route-plan_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route-plan_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "route_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "route_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "route_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "seat_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "seat_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-seat-service"
+      },
+      {
+        "case_id": "seat_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-seat-service"
+      },
+      {
+        "case_id": "seat_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "seat_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 3,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "security_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 4,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "station_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "station_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "station_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "station_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "station_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "station_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "ticketinfo_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "ticketinfo_abort_1024",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "ticketinfo_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "ticketinfo_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "ticketinfo_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "ticketinfo_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-basic-service"
+      },
+      {
+        "case_id": "train_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "train_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "train_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "train_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "train_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "travel-plan_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel-plan_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "travel_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "travel_cpu_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "travel_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 7,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "user_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "user_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-user-service"
+      },
+      {
+        "case_id": "user_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "user_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "verification-code_abort_1011",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-route-service"
+      },
+      {
+        "case_id": "verification-code_abort_1015",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "verification-code_abort_1023",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-ticketinfo-service"
+      },
+      {
+        "case_id": "verification-code_cpu_1012",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_cpu_1016",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_delay_1010",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 2,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-verification-code-service"
+      },
+      {
+        "case_id": "verification-code_delay_1014",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 1,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "verification-code_delay_1025",
+        "category": "microservice",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "assurance+seat_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "basic+train_cpu_1017",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "basic+train_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "basic+train_delay_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": true,
+        "abnormal_communities": 2,
+        "normal_communities": 0,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "food+seat_cpu_1017",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-food-service"
+      },
+      {
+        "case_id": "order+train_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 3,
+        "top_abnormal_node": "ts-order-service"
+      },
+      {
+        "case_id": "order-other+assurance_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-order-other-service"
+      },
+      {
+        "case_id": "price+admin-order_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 4,
+        "top_abnormal_node": "ts-price-service"
+      },
+      {
+        "case_id": "station+basic_delay_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-station-service"
+      },
+      {
+        "case_id": "train+order_delay_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 2,
+        "top_abnormal_node": "ts-train-service"
+      },
+      {
+        "case_id": "user+verification-code_cpu_1021",
+        "category": "double_roots",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 5,
+        "top_abnormal_node": "ts-user-service"
+      },
+      {
+        "case_id": "basic_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "basic_delay_0420",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "order-other_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 3,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "order-other_delay_0420",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "route_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "route"
+      },
+      {
+        "case_id": "route_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "travel"
+      },
+      {
+        "case_id": "security_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "station_delay_0402",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "station_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "station_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "ticketinfo_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "basic"
+      },
+      {
+        "case_id": "ticketinfo_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "train_delay_0414",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "train"
+      },
+      {
+        "case_id": "user_delay_0421",
+        "category": "api",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "basic_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "basic"
+      },
+      {
+        "case_id": "route_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "route"
+      },
+      {
+        "case_id": "ticketinfo_delay_0402",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "ticketinfo_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "train_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 7,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "train_delay_0429",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "train_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 2,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "travel-plan_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "travel_delay_0415",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 1,
+        "normal_communities": 6,
+        "top_abnormal_node": "station"
+      },
+      {
+        "case_id": "user_delay_0430",
+        "category": "container",
+        "abnormal_scg_empty": false,
+        "normal_scg_empty": false,
+        "abnormal_communities": 2,
+        "normal_communities": 1,
+        "top_abnormal_node": "station"
+      }
+    ]
+  }
+}

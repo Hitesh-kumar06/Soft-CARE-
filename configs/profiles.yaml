@@ -5,19 +5,31 @@ default_profile: authors
 
 profiles:
   authors:
-    description: "Main reproduction profile matching reference_care Stage 1 behavior."
+    description: "Main reproduction profile matching reference_care Stage 1 and Stage 2 behavior."
     baseline_mode: empirical
     std_floor_mode: authors_code
     normal_edge_weight_mode: sum_alpha
+    community_heuristic_traversal: outgoing_only
+    community_heuristic_sort: descending
+    community_weight_threshold: 1.0
+    pagerank_alpha: 0.85
+    node_score_weight: 0.2
+    community_score_weight: 0.8
     allowed_metrics: null
     th1: 0.1
     th2: 1.0
 
   paper:
-    description: "Paper-text profile (historical baseline, frequency normal weights, project_unified floor since paper specifies no floor)."
+    description: "Paper-text profile (historical baseline, frequency normal weights, project_unified floor since paper specifies no floor, bidirectional heuristic communities)."
     baseline_mode: historical
     std_floor_mode: project_unified
     normal_edge_weight_mode: frequency
+    community_heuristic_traversal: bidirectional
+    community_heuristic_sort: descending
+    community_weight_threshold: 1.0
+    pagerank_alpha: 0.85
+    node_score_weight: 0.2
+    community_score_weight: 0.8
     allowed_metrics: null
     th1: 0.1
     th2: 1.0
@@ -27,6 +39,12 @@ profiles:
     baseline_mode: historical
     std_floor_mode: project_unified
     normal_edge_weight_mode: frequency
+    community_heuristic_traversal: bidirectional
+    community_heuristic_sort: descending
+    community_weight_threshold: 1.0
+    pagerank_alpha: 0.85
+    node_score_weight: 0.2
+    community_score_weight: 0.8
     allowed_metrics:
       - latency
       - http_status
