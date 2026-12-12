@@ -574,7 +574,7 @@ Observed outputs (`200` cases, `188/189` single-root observable, `11` double-roo
 - Plain SBFL baselines (Single-Worst / Single-Dense): `authors` detector `0.032 / 0.048` R@1; `paper` detector `0.043 / 0.053` R@1; `http_400_599` `0.160 / 0.670` R@1 (`Dense R@1=0.670, R@3=0.856, R@5=0.941, MAR=2.10, ASP=16.47`, matching Paper Table IV Regular Ochiai `67%, 86%, 94%, MAR=2.10` under dense ranking!); `dataset_label` (Part 3) `0.878 / 0.952` R@1.
 
 ### 5. What could break
-- Because `reference_care`'s `AnomalyDetection_alphacomputation.py` shipped with `cache = ""`, empirical Stage 1 flags noisy normal metrics (`plain_sbfl_authors_detector` R@1 = `3.2%`), bottlenecking end-to-end `authors` CARE localization at `4.3%` R@1 compared to Paper Table IV's `89%`.
+- End-to-end `authors` (`4.3%` R@1) and `paper` (`15.4%` R@1) remain far below `reference_care/CARE/final/ochiai/all.xlsx` (`88.8%` R@1 over `188` single-root cases); see Task 16 below for diagnostics isolating Stage 1 detection from Stage 2–4 ranking.
 - Under exact `==` float equality in `weightedSpectrumAnalysis.py` L142 vs. our `1e-12` tie tolerance, services whose Stage 2 weights cancel (leaving ~1e-16 trace-sum rounding jitter) differ by 1 dense rank; tests comparing `dense_rank` directly with `reference_care` pass `tie_tolerance=0.0`.
 
 ### 6. Three viva questions about this part, with answers
@@ -583,4 +583,47 @@ Observed outputs (`200` cases, `188/189` single-root observable, `11` double-roo
 2. **Why did `plain_sbfl_http_400_599` jump from `16.0%` Worst-Case R@1 (`MAR = 18.93`) to `67.0%` Dense R@1 (`MAR = 2.10`), matching Paper Table IV's `Regular` Ochiai?**
    For non-HTTP-error faults (such as latency or CPU faults), zero traces have `http_status` in `400..599`, so every service gets Ochiai `0.0`. Under dense ranking (`1, 1, 2`), all ~38–40 services tie at rank `1`, whereas under worst-case ranking every tied service gets rank `~38`, inflating ASP to `16.47`.
 3. **Why did switching `authors` from `invocation_else` (`weighted_count_services`) to Paper Eq. (11) `trace_exclusion` barely move accuracy (`4.3%` vs `2.7%` R@1, both `29.8%` R@5)?**
-   When Stage 1 labels are noisy, adding every multi-span trace to both `O_ef` and `O_nf` shifts `(O_ef + O_nf)` upward across services in a largely order-preserving way, whereas upstream Stage 1 detection accuracy (`dataset_label` SBFL `87.8%` vs `authors` detector `3.2%`) dominates overall localization performance.
+   When Stage 1 detector labels flag `52.0%` of traces with low precision (`0.136`), adding multi-span traces to both `O_ef` and `O_nf` shifts `(O_ef + O_nf)` similarly across services without overcoming the noisy trace partition.
+
+---
+
+## Task 16 (Part 4 Stage 4 Investigation): Isolating Stage 1 vs. Stage 2–4 & `+ 1.0` Feature Rule
+
+### 1. What you built and which files changed
+- Added optional, default-unchanged diagnostic kwargs: `threshold_offset: float = 0.0` in [src/care_rca/feature_selection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/feature_selection.py), `label_column: str = "trace_detector_label"` in [src/care_rca/call_graph.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/call_graph.py), and `feature_threshold_offset`, `trace_label_source`, `affected_metrics_by_edge` (plus direct `o_nf`/`o_np` summation avoiding negative subtraction jitter under `trace_exclusion`) in [src/care_rca/weighted_spectrum.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/weighted_spectrum.py).
+- Added unit coverage for `trace_label_source="dataset_label"` and `feature_threshold_offset=1.0` in [tests/test_care_stage4.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage4.py).
+- Created [scripts/run_stage4_investigation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_stage4_investigation.py) and generated [results/care_stage4_investigation.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage4_investigation.json). Kept `authors` and `paper` main profiles unchanged.
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Splitting traces by `dataset_label` cleanly separates Stage 2–4 ranking correctness from Stage 1 anomaly detection; testing `threshold_offset=1.0` directly measures the commented `(emp_ratio - ref_ratio) > threshold * ref_ratio + 1.0` rule in [run_selecting_features.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/run_selecting_features.py) line 51 (referenced by `D:\features2` in [AnomalyDetection_alphacomputation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/AnomalyDetection_alphacomputation.py) line 157).
+- **Rejected alternative**: Guessing or fitting Stage 1 thresholds to close the gap with `all.xlsx` without empirical evidence.
+
+### 3. How the data flows, in simple English
+For each fault case, `run_stage4_investigation.py` runs four diagnostic CARE configurations (`authors` and `paper` with `dataset_label` trace splits; `authors` and `paper` with `+ 1.0` feature selection), records selected edge-metric counts and trace-level detector precision/recall against `dataset_label`, compares all `188` single-root cases case by case against [all.xlsx](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/final/ochiai/all.xlsx) (`R@1=0.888`) and [Noise/0/Ochiai.xlsx](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/final/Noise/0/Ochiai.xlsx), and records full stage-by-stage details on `assurance_abort_1011` and `auth_abort_1011`.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/run_stage4_investigation.py
+```
+Observed outputs (`200` cases, `peak_wset = 151.92 MB`):
+- **Wiring audit**: Zero swapped abnormal/normal inputs or misaligned traces found across Stages 1–4.
+- **Diagnostic 1 (`dataset_label` trace split)**:
+  - `diagnostic_authors_dataset_label`: Single-Worst `R@1=0.851, R@3=0.947, R@5=0.963, MAR=1.47, ASP=0.09`; Single-Dense `R@1=0.899, R@3=0.952, R@5=0.973, MAR=1.34`; Double-Worst `R@1=0.818, R@5=1.000, FR@2=0.545, FR@5=1.000, MAR=2.09`. Matches `Noise/0/Ochiai.xlsx` on `175/188` (`93.1%`) exact ranks (`MAE=0.0087`) and `all.xlsx` on `170/188` (`90.4%`) exact ranks (`MAE=0.0991`).
+  - `diagnostic_paper_dataset_label`: Single-Worst `R@1=0.894, R@3=0.968, R@5=0.984, MAR=1.28, ASP=0.09`; Single-Dense `R@1=0.947, R@3=0.979, R@5=0.989, MAR=1.17`; Double-Worst `R@1=0.909, R@5=0.909, FR@2=0.091, FR@5=0.727, MAR=2.95`.
+- **Diagnostic 2 (`+ 1.0` feature selection rule)**:
+  - Selected edge-metrics drop from `44,732` to `11,636` across `16,322` edges (`mem_use_amount: 4247`, `mem_use_percent: 2745`, `latency: 1792`, `http_status: 828`, `cpu_use: 654`, `net_receive_rate: 554`, `net_send_rate: 553`, `file_read_rate: 263`).
+  - `diagnostic_authors_plus1`: `flagged=17.2%` (`P=0.273, R=0.473`, `empty_norm=0`), Single-Worst `R@1=0.197, R@3=0.426, R@5=0.548, MAR=7.52`; Single-Dense `R@1=0.202`; vs. `all.xlsx` `45/188` (`23.9%`).
+  - `diagnostic_paper_plus1`: `flagged=37.9%` (`P=0.239, R=0.912`, `empty_norm=4`), Single-Worst `R@1=0.207, R@3=0.596, R@5=0.755, MAR=4.98`; Single-Dense `R@1=0.213`; vs. `all.xlsx` `46/188` (`24.5%`).
+  - On `assurance_abort_1011` and `auth_abort_1011`: baseline `authors` ranked them `10` (`0.23571`) and `4` (`0.24209`); `+ 1.0` lifted **both** to **Rank 1** (`0.45694` and `0.80641`, vs. `all.xlsx` `0.72567` and `0.88624`); `dataset_label` also ranked both **Rank 1** (`1.00000`, matching `Noise/0/Ochiai.xlsx` `1.0`).
+
+### 5. What could break
+- Neither `+ 0.0` (`4.3%`) nor `+ 1.0` (`19.7%` under `authors`, `20.7%` under `paper`) reproduces the Stage 1 trace labels stored in the authors' missing precomputed `D:\NewLabeld_alpha_final` pickles (`all.xlsx` `88.8%` R@1). The Stage 1 detector divergence remains open because `NewLabeld_alpha_final` is not in `reference_care/` or `A.zip`.
+
+### 6. Three viva questions about this part, with answers
+1. **What did running CARE with `dataset_label` trace splits prove?**
+   It isolated the gap to Stage 1: Stages 2–4 (`authors_dataset_label`) reached `85.1%` Worst / `89.9%` Dense R@1 (`175/188` exact rank match, `MAE = 0.0087` vs. `Noise/0/Ochiai.xlsx`), showing our community detection, PageRank, trace prioritization, and weighted Ochiai code are wired correctly.
+2. **How did the commented `+ 1.0` feature rule in `run_selecting_features.py` change Stage 1 and Stage 4?**
+   Requiring `(alpha_empirical - alpha_reference) > 0.1 * alpha_reference + 1.0` cut selected edge-metrics by `74%` (`44,732` to `11,636`), lowered flagged traces (`52.0% -> 17.2%` in `authors`, `79.5% -> 37.9%` in `paper`), lifted `assurance_abort_1011` (`10 -> 1`) and `auth_abort_1011` (`4 -> 1`), and improved Single-Worst R@1 from `4.3%` to `19.7%` (`authors`) and `15.4%` to `20.7%` (`paper`), though still far short of `88.8%`.
+3. **Why did `Noise/0/Ochiai.xlsx` match `diagnostic_authors_dataset_label` at `MAE = 0.0087` (`1.0` on `assurance_abort_1011` and `auth_abort_1011`) while `all.xlsx` had `0.72567` and `0.88624`?**
+   With `0%` noise (`dataset_label`), no normal traces contain the injected abort root cause (`O_ep = 0`, `O_nf = 0`), yielding Ochiai `= 1.0`; `all.xlsx` (`NewLabeld_alpha_final`) came from an imperfect Stage 1 detector where some normal/abnormal misclassifications gave non-zero `O_ep` and `O_nf`.

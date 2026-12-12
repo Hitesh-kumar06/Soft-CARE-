@@ -46,15 +46,16 @@ def _build_directed_graph(
 def build_service_call_graphs(
     annotated_invocations: pd.DataFrame,
     normal_edge_weight_mode: NormalEdgeWeightMode = "frequency",
+    label_column: str = "trace_detector_label",
 ) -> ServiceCallGraphs:
-    """Construct abnormal and normal weighted SCGs partitioned by trace_detector_label."""
+    """Construct abnormal and normal weighted SCGs partitioned by label_column."""
     if normal_edge_weight_mode not in ("frequency", "sum_alpha"):
         raise ValueError(f"Unsupported normal_edge_weight_mode: {normal_edge_weight_mode}")
 
     if annotated_invocations.empty:
         return ServiceCallGraphs(abnormal_scg=nx.DiGraph(), normal_scg=nx.DiGraph())
 
-    abnormal_mask = annotated_invocations["trace_detector_label"] == 1
+    abnormal_mask = annotated_invocations[label_column] == 1
     abnormal_invocations = annotated_invocations.loc[abnormal_mask]
     normal_invocations = annotated_invocations.loc[~abnormal_mask]
 

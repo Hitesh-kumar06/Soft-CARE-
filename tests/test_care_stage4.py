@@ -533,3 +533,8 @@ def test_uniform_node_scores_diagnostic_runs_cleanly_on_real_case() -> None:
     assert len(res_uniform.ranked_services) > 0
     for entry in res_uniform.ranked_services:
         assert math.isfinite(entry.suspiciousness_score)
+
+    res_ds = run_care_case(loaded_case, history, authors, trace_label_source="dataset_label")
+    assert len(res_ds.ranked_services) > 0
+    res_plus1 = run_care_case(loaded_case, history, authors, feature_threshold_offset=1.0)
+    assert len(res_plus1.ranked_services) > 0

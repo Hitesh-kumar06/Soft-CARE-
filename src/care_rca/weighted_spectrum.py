@@ -24,6 +24,9 @@ from care_rca.trace_prioritization import prioritize_traces
 RiskFactor = Literal["ochiai", "m2_standard"]
 
 
+TraceLabelSource = Literal["detector", "dataset_label"]
+
+
 @dataclass(frozen=True)
 class WeightedServiceSpectrum:
     """Weighted spectrum statistics and cancellation metadata for one service."""
@@ -56,6 +59,7 @@ class CareCaseResult:
     detector_abnormal_trace_count: int
     detector_normal_trace_count: int
     detector_abnormal_trace_ids: frozenset[str]
+    affected_metrics_by_edge: dict[tuple[str, str], tuple[str, ...]]
 
 
 def _collect_trace_services(invocations: pd.DataFrame) -> dict[str, set[str]]:
@@ -114,17 +118,18 @@ def compute_graph_weighted_counts(
 
     if non_coverage_mode == "trace_exclusion":
         trace_services = _collect_trace_services(invocations)
-        all_trace_ids = set(trace_services.keys())
-        total_trace_score = sum(trace_scores.get(tid, 0.0) for tid in all_trace_ids)
         for node_raw in graph.nodes():
             service = str(node_raw)
-            executed_sum = sum(
-                trace_scores.get(tid, 0.0)
-                for tid, services in trace_services.items()
-                if service in services
-            )
+            executed_sum = 0.0
+            non_executed_sum = 0.0
+            for tid, services in trace_services.items():
+                score = trace_scores.get(tid, 0.0)
+                if service in services:
+                    executed_sum += score
+                else:
+                    non_executed_sum += score
             s_executed[service] = float(executed_sum)
-            s_non_executed[service] = float(total_trace_score - executed_sum)
+            s_non_executed[service] = float(non_executed_sum)
         return s_executed, s_non_executed
 
     raise ValueError(f"Unsupported spectrum_non_coverage_mode: {non_coverage_mode}")
@@ -257,6 +262,8 @@ def run_care_case(
     risk_factor: RiskFactor = "ochiai",
     non_coverage_mode_override: SpectrumNonCoverageMode | None = None,
     uniform_node_scores: bool = False,
+    feature_threshold_offset: float = 0.0,
+    trace_label_source: TraceLabelSource = "detector",
     tie_tolerance: float = DEFAULT_TIE_TOLERANCE,
 ) -> CareCaseResult:
     """Run CARE Stages 1 through 4 on one loaded fault case."""
@@ -270,6 +277,7 @@ def run_care_case(
         active_metrics,
         history_stats,
         th1=profile.th1,
+        threshold_offset=feature_threshold_offset,
     )
     detection_result = detect_and_score_invocations(
         loaded_case.invocations,
@@ -280,9 +288,14 @@ def run_care_case(
         std_floor_mode=profile.std_floor_mode,
     )
     annotated = detection_result.annotated_invocations
+    if trace_label_source not in ("detector", "dataset_label"):
+        raise ValueError(f"Unsupported trace_label_source: {trace_label_source}")
+    split_column = "dataset_label" if trace_label_source == "dataset_label" else "trace_detector_label"
+
     graphs = build_service_call_graphs(
         annotated,
         normal_edge_weight_mode=profile.normal_edge_weight_mode,
+        label_column=split_column,
     )
 
     abn_comm = detect_communities_heuristic(
@@ -323,8 +336,8 @@ def run_care_case(
         else norm_rank.node_scores
     )
 
-    abn_invocations = annotated.loc[annotated["trace_detector_label"] == 1]
-    norm_invocations = annotated.loc[annotated["trace_detector_label"] == 0]
+    abn_invocations = annotated.loc[annotated[split_column] == 1]
+    norm_invocations = annotated.loc[annotated[split_column] == 0]
 
     abn_prioritization = prioritize_traces(abn_invocations, graphs.abnormal_scg, abn_node_scores)
     norm_prioritization = prioritize_traces(norm_invocations, graphs.normal_scg, norm_node_scores)
@@ -347,8 +360,8 @@ def run_care_case(
         tie_tolerance=tie_tolerance,
     )
 
-    detector_abn_ids = frozenset(abn_invocations["trace_id"].astype(str).unique())
-    detector_norm_count = int(norm_invocations["trace_id"].nunique())
+    detector_abn_ids = detection_result.abnormal_trace_ids
+    detector_norm_count = loaded_case.summary.trace_count - len(detector_abn_ids)
     return CareCaseResult(
         case_id=loaded_case.summary.case_id,
         ranked_services=ranked_services,
@@ -359,4 +372,5 @@ def run_care_case(
         detector_abnormal_trace_count=len(detector_abn_ids),
         detector_normal_trace_count=detector_norm_count,
         detector_abnormal_trace_ids=detector_abn_ids,
+        affected_metrics_by_edge=feature_result.affected_metrics_by_edge,
     )

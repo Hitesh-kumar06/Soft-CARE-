@@ -25,6 +25,7 @@ def select_affected_metrics(
     metric_columns: tuple[str, ...],
     history_stats: dict[tuple[str, str], dict[str, EdgeMetricStats]],
     th1: float = DEFAULT_FEATURE_THRESHOLD,
+    threshold_offset: float = 0.0,
 ) -> FeatureSelectionResult:
     """Identify metrics whose empirical anomaly severity exceeds historical alpha_reference."""
     if invocations.empty:
@@ -57,7 +58,7 @@ def select_affected_metrics(
                 np.mean(np.abs(observed_values - metric_stats.mean)) / metric_stats.floored_std
             )
             alpha_reference = metric_stats.alpha_reference
-            if (alpha_empirical - alpha_reference) > (th1 * alpha_reference):
+            if (alpha_empirical - alpha_reference) > (th1 * alpha_reference + threshold_offset):
                 selected_metrics.append(metric_name)
 
         affected_metrics_by_edge[edge_key] = tuple(selected_metrics)

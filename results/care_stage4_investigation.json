@@ -1,0 +1,2111 @@
+{
+  "metadata": {
+    "purpose": "Diagnose CARE Stage 4 gap using dataset_label split and commented +1.0 feature rule",
+    "total_cases": 200,
+    "peak_memory_mb": 151.92
+  },
+  "summaries": {
+    "diagnostic_authors_dataset_label": {
+      "single_root": {
+        "worst_case": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.8465608465608465,
+            "recall_at_3": 0.9417989417989417,
+            "recall_at_5": 0.9576719576719577
+          },
+          "observable_only": {
+            "recall_at_1": 0.851063829787234,
+            "recall_at_3": 0.9468085106382979,
+            "recall_at_5": 0.9627659574468085,
+            "mar": 1.4734042553191489,
+            "asp": 0.0851063829787234
+          }
+        },
+        "dense": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.8941798941798942,
+            "recall_at_3": 0.9470899470899471,
+            "recall_at_5": 0.9682539682539683
+          },
+          "observable_only": {
+            "recall_at_1": 0.898936170212766,
+            "recall_at_3": 0.9521276595744681,
+            "recall_at_5": 0.973404255319149,
+            "mar": 1.3404255319148937,
+            "asp": 0.0851063829787234
+          }
+        },
+        "by_category": {
+          "api": {
+            "worst_case": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.42857142857142855,
+                "recall_at_3": 0.6428571428571429,
+                "recall_at_5": 0.6428571428571429
+              },
+              "observable_only": {
+                "recall_at_1": 0.42857142857142855,
+                "recall_at_3": 0.6428571428571429,
+                "recall_at_5": 0.6428571428571429,
+                "mar": 4.714285714285714,
+                "asp": 0.6428571428571429
+              }
+            },
+            "dense": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.7142857142857143,
+                "recall_at_3": 0.7142857142857143,
+                "recall_at_5": 0.7142857142857143
+              },
+              "observable_only": {
+                "recall_at_1": 0.7142857142857143,
+                "recall_at_3": 0.7142857142857143,
+                "recall_at_5": 0.7142857142857143,
+                "mar": 3.4285714285714284,
+                "asp": 0.6428571428571429
+              }
+            }
+          },
+          "container": {
+            "worst_case": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.2,
+                "recall_at_3": 0.5,
+                "recall_at_5": 0.8
+              },
+              "observable_only": {
+                "recall_at_1": 0.2222222222222222,
+                "recall_at_3": 0.5555555555555556,
+                "recall_at_5": 0.8888888888888888,
+                "mar": 3.111111111111111,
+                "asp": 0.1111111111111111
+              }
+            },
+            "dense": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.3,
+                "recall_at_3": 0.5,
+                "recall_at_5": 0.8
+              },
+              "observable_only": {
+                "recall_at_1": 0.3333333333333333,
+                "recall_at_3": 0.5555555555555556,
+                "recall_at_5": 0.8888888888888888,
+                "mar": 3.0,
+                "asp": 0.1111111111111111
+              }
+            }
+          },
+          "microservice": {
+            "worst_case": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.9212121212121213,
+                "recall_at_3": 0.9939393939393939,
+                "recall_at_5": 0.9939393939393939
+              },
+              "observable_only": {
+                "recall_at_1": 0.9212121212121213,
+                "recall_at_3": 0.9939393939393939,
+                "recall_at_5": 0.9939393939393939,
+                "mar": 1.1090909090909091,
+                "asp": 0.03636363636363636
+              }
+            },
+            "dense": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.9454545454545454,
+                "recall_at_3": 0.9939393939393939,
+                "recall_at_5": 1.0
+              },
+              "observable_only": {
+                "recall_at_1": 0.9454545454545454,
+                "recall_at_3": 0.9939393939393939,
+                "recall_at_5": 1.0,
+                "mar": 1.0727272727272728,
+                "asp": 0.03636363636363636
+              }
+            }
+          }
+        }
+      },
+      "double_root": {
+        "worst_case": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.8181818181818182,
+            "recall_at_3": 1.0,
+            "recall_at_5": 1.0
+          },
+          "both_found": {
+            "full_recall_at_2": 0.5454545454545454,
+            "full_recall_at_3": 0.7272727272727273,
+            "full_recall_at_5": 1.0
+          },
+          "mar": 2.090909090909091,
+          "asp": 0.0
+        },
+        "dense": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.8181818181818182,
+            "recall_at_3": 1.0,
+            "recall_at_5": 1.0
+          },
+          "both_found": {
+            "full_recall_at_2": 0.5454545454545454,
+            "full_recall_at_3": 0.7272727272727273,
+            "full_recall_at_5": 1.0
+          },
+          "mar": 2.090909090909091,
+          "asp": 0.0
+        }
+      }
+    },
+    "diagnostic_paper_dataset_label": {
+      "single_root": {
+        "worst_case": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.8888888888888888,
+            "recall_at_3": 0.9629629629629629,
+            "recall_at_5": 0.9788359788359788
+          },
+          "observable_only": {
+            "recall_at_1": 0.8936170212765957,
+            "recall_at_3": 0.9680851063829787,
+            "recall_at_5": 0.9840425531914894,
+            "mar": 1.2819148936170213,
+            "asp": 0.09042553191489362
+          }
+        },
+        "dense": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.9417989417989417,
+            "recall_at_3": 0.9735449735449735,
+            "recall_at_5": 0.9841269841269841
+          },
+          "observable_only": {
+            "recall_at_1": 0.9468085106382979,
+            "recall_at_3": 0.9787234042553191,
+            "recall_at_5": 0.9893617021276596,
+            "mar": 1.1702127659574468,
+            "asp": 0.09042553191489362
+          }
+        },
+        "by_category": {
+          "api": {
+            "worst_case": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.42857142857142855,
+                "recall_at_3": 0.7142857142857143,
+                "recall_at_5": 0.8571428571428571
+              },
+              "observable_only": {
+                "recall_at_1": 0.42857142857142855,
+                "recall_at_3": 0.7142857142857143,
+                "recall_at_5": 0.8571428571428571,
+                "mar": 2.9285714285714284,
+                "asp": 0.6428571428571429
+              }
+            },
+            "dense": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.7142857142857143,
+                "recall_at_3": 0.8571428571428571,
+                "recall_at_5": 0.9285714285714286
+              },
+              "observable_only": {
+                "recall_at_1": 0.7142857142857143,
+                "recall_at_3": 0.8571428571428571,
+                "recall_at_5": 0.9285714285714286,
+                "mar": 2.0,
+                "asp": 0.6428571428571429
+              }
+            }
+          },
+          "container": {
+            "worst_case": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.3,
+                "recall_at_3": 0.7,
+                "recall_at_5": 0.8
+              },
+              "observable_only": {
+                "recall_at_1": 0.3333333333333333,
+                "recall_at_3": 0.7777777777777778,
+                "recall_at_5": 0.8888888888888888,
+                "mar": 3.0,
+                "asp": 0.1111111111111111
+              }
+            },
+            "dense": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.4,
+                "recall_at_3": 0.7,
+                "recall_at_5": 0.8
+              },
+              "observable_only": {
+                "recall_at_1": 0.4444444444444444,
+                "recall_at_3": 0.7777777777777778,
+                "recall_at_5": 0.8888888888888888,
+                "mar": 2.888888888888889,
+                "asp": 0.1111111111111111
+              }
+            }
+          },
+          "microservice": {
+            "worst_case": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.9636363636363636,
+                "recall_at_3": 1.0,
+                "recall_at_5": 1.0
+              },
+              "observable_only": {
+                "recall_at_1": 0.9636363636363636,
+                "recall_at_3": 1.0,
+                "recall_at_5": 1.0,
+                "mar": 1.0484848484848486,
+                "asp": 0.04242424242424243
+              }
+            },
+            "dense": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.9939393939393939,
+                "recall_at_3": 1.0,
+                "recall_at_5": 1.0
+              },
+              "observable_only": {
+                "recall_at_1": 0.9939393939393939,
+                "recall_at_3": 1.0,
+                "recall_at_5": 1.0,
+                "mar": 1.006060606060606,
+                "asp": 0.04242424242424243
+              }
+            }
+          }
+        }
+      },
+      "double_root": {
+        "worst_case": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.9090909090909091,
+            "recall_at_3": 0.9090909090909091,
+            "recall_at_5": 0.9090909090909091
+          },
+          "both_found": {
+            "full_recall_at_2": 0.09090909090909091,
+            "full_recall_at_3": 0.45454545454545453,
+            "full_recall_at_5": 0.7272727272727273
+          },
+          "mar": 2.9545454545454546,
+          "asp": 0.0
+        },
+        "dense": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.9090909090909091,
+            "recall_at_3": 0.9090909090909091,
+            "recall_at_5": 0.9090909090909091
+          },
+          "both_found": {
+            "full_recall_at_2": 0.09090909090909091,
+            "full_recall_at_3": 0.45454545454545453,
+            "full_recall_at_5": 0.7272727272727273
+          },
+          "mar": 2.9545454545454546,
+          "asp": 0.0
+        }
+      }
+    },
+    "diagnostic_authors_plus1": {
+      "single_root": {
+        "worst_case": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.19576719576719576,
+            "recall_at_3": 0.42328042328042326,
+            "recall_at_5": 0.544973544973545
+          },
+          "observable_only": {
+            "recall_at_1": 0.19680851063829788,
+            "recall_at_3": 0.425531914893617,
+            "recall_at_5": 0.5478723404255319,
+            "mar": 7.51595744680851,
+            "asp": 0.3617021276595745
+          }
+        },
+        "dense": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.20105820105820105,
+            "recall_at_3": 0.42857142857142855,
+            "recall_at_5": 0.5661375661375662
+          },
+          "observable_only": {
+            "recall_at_1": 0.20212765957446807,
+            "recall_at_3": 0.4308510638297872,
+            "recall_at_5": 0.5691489361702128,
+            "mar": 7.058510638297872,
+            "asp": 0.3617021276595745
+          }
+        },
+        "by_category": {
+          "api": {
+            "worst_case": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.21428571428571427,
+                "recall_at_3": 0.42857142857142855,
+                "recall_at_5": 0.7142857142857143
+              },
+              "observable_only": {
+                "recall_at_1": 0.21428571428571427,
+                "recall_at_3": 0.42857142857142855,
+                "recall_at_5": 0.7142857142857143,
+                "mar": 8.142857142857142,
+                "asp": 2.7857142857142856
+              }
+            },
+            "dense": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.2857142857142857,
+                "recall_at_3": 0.5,
+                "recall_at_5": 0.7857142857142857
+              },
+              "observable_only": {
+                "recall_at_1": 0.2857142857142857,
+                "recall_at_3": 0.5,
+                "recall_at_5": 0.7857142857142857,
+                "mar": 5.357142857142857,
+                "asp": 2.7857142857142856
+              }
+            }
+          },
+          "container": {
+            "worst_case": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.1,
+                "recall_at_3": 0.4,
+                "recall_at_5": 0.5
+              },
+              "observable_only": {
+                "recall_at_1": 0.1111111111111111,
+                "recall_at_3": 0.4444444444444444,
+                "recall_at_5": 0.5555555555555556,
+                "mar": 8.11111111111111,
+                "asp": 2.6666666666666665
+              }
+            },
+            "dense": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.1,
+                "recall_at_3": 0.4,
+                "recall_at_5": 0.5
+              },
+              "observable_only": {
+                "recall_at_1": 0.1111111111111111,
+                "recall_at_3": 0.4444444444444444,
+                "recall_at_5": 0.5555555555555556,
+                "mar": 5.333333333333333,
+                "asp": 2.6666666666666665
+              }
+            }
+          },
+          "microservice": {
+            "worst_case": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.2,
+                "recall_at_3": 0.42424242424242425,
+                "recall_at_5": 0.5333333333333333
+              },
+              "observable_only": {
+                "recall_at_1": 0.2,
+                "recall_at_3": 0.42424242424242425,
+                "recall_at_5": 0.5333333333333333,
+                "mar": 7.430303030303031,
+                "asp": 0.030303030303030304
+              }
+            },
+            "dense": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.2,
+                "recall_at_3": 0.42424242424242425,
+                "recall_at_5": 0.5515151515151515
+              },
+              "observable_only": {
+                "recall_at_1": 0.2,
+                "recall_at_3": 0.42424242424242425,
+                "recall_at_5": 0.5515151515151515,
+                "mar": 7.296969696969697,
+                "asp": 0.030303030303030304
+              }
+            }
+          }
+        }
+      },
+      "double_root": {
+        "worst_case": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.36363636363636365,
+            "recall_at_3": 0.8181818181818182,
+            "recall_at_5": 0.9090909090909091
+          },
+          "both_found": {
+            "full_recall_at_2": 0.0,
+            "full_recall_at_3": 0.0,
+            "full_recall_at_5": 0.18181818181818182
+          },
+          "mar": 5.2272727272727275,
+          "asp": 0.0
+        },
+        "dense": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.36363636363636365,
+            "recall_at_3": 0.8181818181818182,
+            "recall_at_5": 0.9090909090909091
+          },
+          "both_found": {
+            "full_recall_at_2": 0.0,
+            "full_recall_at_3": 0.0,
+            "full_recall_at_5": 0.18181818181818182
+          },
+          "mar": 5.2272727272727275,
+          "asp": 0.0
+        }
+      }
+    },
+    "diagnostic_paper_plus1": {
+      "single_root": {
+        "worst_case": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.20634920634920634,
+            "recall_at_3": 0.5925925925925926,
+            "recall_at_5": 0.7513227513227513
+          },
+          "observable_only": {
+            "recall_at_1": 0.2074468085106383,
+            "recall_at_3": 0.5957446808510638,
+            "recall_at_5": 0.7553191489361702,
+            "mar": 4.98404255319149,
+            "asp": 0.0797872340425532
+          }
+        },
+        "dense": {
+          "total_cases": 189,
+          "observable_cases": 188,
+          "unranked_cases": [
+            "user_delay_0430"
+          ],
+          "all_cases": {
+            "recall_at_1": 0.21164021164021163,
+            "recall_at_3": 0.6084656084656085,
+            "recall_at_5": 0.7724867724867724
+          },
+          "observable_only": {
+            "recall_at_1": 0.2127659574468085,
+            "recall_at_3": 0.6117021276595744,
+            "recall_at_5": 0.776595744680851,
+            "mar": 4.696808510638298,
+            "asp": 0.0797872340425532
+          }
+        },
+        "by_category": {
+          "api": {
+            "worst_case": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.21428571428571427,
+                "recall_at_3": 0.2857142857142857,
+                "recall_at_5": 0.7142857142857143
+              },
+              "observable_only": {
+                "recall_at_1": 0.21428571428571427,
+                "recall_at_3": 0.2857142857142857,
+                "recall_at_5": 0.7142857142857143,
+                "mar": 5.785714285714286,
+                "asp": 0.14285714285714285
+              }
+            },
+            "dense": {
+              "total_cases": 14,
+              "observable_cases": 14,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.21428571428571427,
+                "recall_at_3": 0.2857142857142857,
+                "recall_at_5": 0.7857142857142857
+              },
+              "observable_only": {
+                "recall_at_1": 0.21428571428571427,
+                "recall_at_3": 0.2857142857142857,
+                "recall_at_5": 0.7857142857142857,
+                "mar": 5.571428571428571,
+                "asp": 0.14285714285714285
+              }
+            }
+          },
+          "container": {
+            "worst_case": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.1,
+                "recall_at_3": 0.3,
+                "recall_at_5": 0.4
+              },
+              "observable_only": {
+                "recall_at_1": 0.1111111111111111,
+                "recall_at_3": 0.3333333333333333,
+                "recall_at_5": 0.4444444444444444,
+                "mar": 9.11111111111111,
+                "asp": 0.6666666666666666
+              }
+            },
+            "dense": {
+              "total_cases": 10,
+              "observable_cases": 9,
+              "unranked_cases": [
+                "user_delay_0430"
+              ],
+              "all_cases": {
+                "recall_at_1": 0.1,
+                "recall_at_3": 0.3,
+                "recall_at_5": 0.4
+              },
+              "observable_only": {
+                "recall_at_1": 0.1111111111111111,
+                "recall_at_3": 0.3333333333333333,
+                "recall_at_5": 0.4444444444444444,
+                "mar": 8.444444444444445,
+                "asp": 0.6666666666666666
+              }
+            }
+          },
+          "microservice": {
+            "worst_case": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.21212121212121213,
+                "recall_at_3": 0.6363636363636364,
+                "recall_at_5": 0.7757575757575758
+              },
+              "observable_only": {
+                "recall_at_1": 0.21212121212121213,
+                "recall_at_3": 0.6363636363636364,
+                "recall_at_5": 0.7757575757575758,
+                "mar": 4.6909090909090905,
+                "asp": 0.04242424242424243
+              }
+            },
+            "dense": {
+              "total_cases": 165,
+              "observable_cases": 165,
+              "unranked_cases": [],
+              "all_cases": {
+                "recall_at_1": 0.21818181818181817,
+                "recall_at_3": 0.6545454545454545,
+                "recall_at_5": 0.793939393939394
+              },
+              "observable_only": {
+                "recall_at_1": 0.21818181818181817,
+                "recall_at_3": 0.6545454545454545,
+                "recall_at_5": 0.793939393939394,
+                "mar": 4.418181818181818,
+                "asp": 0.04242424242424243
+              }
+            }
+          }
+        }
+      },
+      "double_root": {
+        "worst_case": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.5454545454545454,
+            "recall_at_3": 0.8181818181818182,
+            "recall_at_5": 0.9090909090909091
+          },
+          "both_found": {
+            "full_recall_at_2": 0.0,
+            "full_recall_at_3": 0.18181818181818182,
+            "full_recall_at_5": 0.36363636363636365
+          },
+          "mar": 4.045454545454546,
+          "asp": 0.0
+        },
+        "dense": {
+          "total_cases": 11,
+          "observable_cases": 11,
+          "unranked_cases": [],
+          "at_least_one_found": {
+            "recall_at_1": 0.5454545454545454,
+            "recall_at_3": 0.8181818181818182,
+            "recall_at_5": 0.9090909090909091
+          },
+          "both_found": {
+            "full_recall_at_2": 0.0,
+            "full_recall_at_3": 0.18181818181818182,
+            "full_recall_at_5": 0.36363636363636365
+          },
+          "mar": 4.045454545454546,
+          "asp": 0.0
+        }
+      }
+    }
+  },
+  "double_root_m2_summaries": {
+    "diagnostic_authors_dataset_label": {
+      "worst_case": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.9090909090909091,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "both_found": {
+          "full_recall_at_2": 0.8181818181818182,
+          "full_recall_at_3": 0.9090909090909091,
+          "full_recall_at_5": 0.9090909090909091
+        },
+        "mar": 1.9090909090909092,
+        "asp": 0.0
+      },
+      "dense": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.9090909090909091,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0
+        },
+        "both_found": {
+          "full_recall_at_2": 0.8181818181818182,
+          "full_recall_at_3": 0.9090909090909091,
+          "full_recall_at_5": 0.9090909090909091
+        },
+        "mar": 1.9090909090909092,
+        "asp": 0.0
+      }
+    },
+    "diagnostic_paper_dataset_label": {
+      "worst_case": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.9090909090909091,
+          "recall_at_3": 0.9090909090909091,
+          "recall_at_5": 1.0
+        },
+        "both_found": {
+          "full_recall_at_2": 0.2727272727272727,
+          "full_recall_at_3": 0.5454545454545454,
+          "full_recall_at_5": 0.7272727272727273
+        },
+        "mar": 2.8636363636363638,
+        "asp": 0.0
+      },
+      "dense": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.9090909090909091,
+          "recall_at_3": 0.9090909090909091,
+          "recall_at_5": 1.0
+        },
+        "both_found": {
+          "full_recall_at_2": 0.2727272727272727,
+          "full_recall_at_3": 0.5454545454545454,
+          "full_recall_at_5": 0.7272727272727273
+        },
+        "mar": 2.8636363636363638,
+        "asp": 0.0
+      }
+    },
+    "diagnostic_authors_plus1": {
+      "worst_case": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.18181818181818182,
+          "recall_at_3": 0.5454545454545454,
+          "recall_at_5": 0.7272727272727273
+        },
+        "both_found": {
+          "full_recall_at_2": 0.0,
+          "full_recall_at_3": 0.0,
+          "full_recall_at_5": 0.2727272727272727
+        },
+        "mar": 7.0,
+        "asp": 0.0
+      },
+      "dense": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.18181818181818182,
+          "recall_at_3": 0.5454545454545454,
+          "recall_at_5": 0.7272727272727273
+        },
+        "both_found": {
+          "full_recall_at_2": 0.0,
+          "full_recall_at_3": 0.0,
+          "full_recall_at_5": 0.2727272727272727
+        },
+        "mar": 7.0,
+        "asp": 0.0
+      }
+    },
+    "diagnostic_paper_plus1": {
+      "worst_case": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.5454545454545454,
+          "recall_at_3": 0.9090909090909091,
+          "recall_at_5": 0.9090909090909091
+        },
+        "both_found": {
+          "full_recall_at_2": 0.0,
+          "full_recall_at_3": 0.18181818181818182,
+          "full_recall_at_5": 0.36363636363636365
+        },
+        "mar": 4.090909090909091,
+        "asp": 0.0
+      },
+      "dense": {
+        "total_cases": 11,
+        "observable_cases": 11,
+        "unranked_cases": [],
+        "at_least_one_found": {
+          "recall_at_1": 0.5454545454545454,
+          "recall_at_3": 0.9090909090909091,
+          "recall_at_5": 0.9090909090909091
+        },
+        "both_found": {
+          "full_recall_at_2": 0.0,
+          "full_recall_at_3": 0.18181818181818182,
+          "full_recall_at_5": 0.36363636363636365
+        },
+        "mar": 4.090909090909091,
+        "asp": 0.0
+      }
+    }
+  },
+  "detector_and_feature_stats": {
+    "diagnostic_authors_dataset_label": {
+      "cases": 200,
+      "abnormal_empty": 1,
+      "normal_empty": 0,
+      "total_edges": 16322,
+      "edges_with_at_least_one_metric": 14110,
+      "total_selected_edge_metrics": 44732,
+      "metric_selection_counts": {
+        "mem_use_percent": 8087,
+        "mem_use_amount": 8016,
+        "net_receive_rate": 7545,
+        "net_send_rate": 6908,
+        "cpu_use": 6771,
+        "latency": 6020,
+        "http_status": 1070,
+        "file_read_rate": 315
+      },
+      "total_traces": 242259,
+      "true_abnormal_fraction": 0.09925327851596845,
+      "flagged_fraction": 0.5202118393950277,
+      "precision": 0.1362814022503293,
+      "recall": 0.7142857142857143,
+      "tp": 17175,
+      "fp": 108851,
+      "fn": 6870
+    },
+    "diagnostic_paper_dataset_label": {
+      "cases": 200,
+      "abnormal_empty": 1,
+      "normal_empty": 0,
+      "total_edges": 16322,
+      "edges_with_at_least_one_metric": 14110,
+      "total_selected_edge_metrics": 44732,
+      "metric_selection_counts": {
+        "mem_use_percent": 8087,
+        "mem_use_amount": 8016,
+        "net_receive_rate": 7545,
+        "net_send_rate": 6908,
+        "cpu_use": 6771,
+        "latency": 6020,
+        "http_status": 1070,
+        "file_read_rate": 315
+      },
+      "total_traces": 242259,
+      "true_abnormal_fraction": 0.09925327851596845,
+      "flagged_fraction": 0.7946660392389963,
+      "precision": 0.12091005895644495,
+      "recall": 0.9680598877105427,
+      "tp": 23277,
+      "fp": 169238,
+      "fn": 768
+    },
+    "diagnostic_authors_plus1": {
+      "cases": 200,
+      "abnormal_empty": 1,
+      "normal_empty": 0,
+      "total_edges": 16322,
+      "edges_with_at_least_one_metric": 6397,
+      "total_selected_edge_metrics": 11636,
+      "metric_selection_counts": {
+        "mem_use_amount": 4247,
+        "mem_use_percent": 2745,
+        "latency": 1792,
+        "http_status": 828,
+        "cpu_use": 654,
+        "net_receive_rate": 554,
+        "net_send_rate": 553,
+        "file_read_rate": 263
+      },
+      "total_traces": 242259,
+      "true_abnormal_fraction": 0.09925327851596845,
+      "flagged_fraction": 0.17162623473224936,
+      "precision": 0.2733897734378758,
+      "recall": 0.4727386150966937,
+      "tp": 11367,
+      "fp": 30211,
+      "fn": 12678
+    },
+    "diagnostic_paper_plus1": {
+      "cases": 200,
+      "abnormal_empty": 0,
+      "normal_empty": 4,
+      "total_edges": 16322,
+      "edges_with_at_least_one_metric": 6397,
+      "total_selected_edge_metrics": 11636,
+      "metric_selection_counts": {
+        "mem_use_amount": 4247,
+        "mem_use_percent": 2745,
+        "latency": 1792,
+        "http_status": 828,
+        "cpu_use": 654,
+        "net_receive_rate": 554,
+        "net_send_rate": 553,
+        "file_read_rate": 263
+      },
+      "total_traces": 242259,
+      "true_abnormal_fraction": 0.09925327851596845,
+      "flagged_fraction": 0.37859893750077395,
+      "precision": 0.2390344421548425,
+      "recall": 0.9117903930131004,
+      "tp": 21924,
+      "fp": 69795,
+      "fn": 2121
+    }
+  },
+  "excel_comparisons": {
+    "vs_all_xlsx": {
+      "diagnostic_authors_dataset_label": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 170,
+        "exact_rank_match_fraction": 0.9042553191489362,
+        "both_rank_1_count": 163,
+        "mean_abs_score_diff": 0.09913916763966356,
+        "sample_mismatches": [
+          {
+            "case_id": "admin-order_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 3,
+            "our_score": 1.0,
+            "ref_score": 0.13146
+          },
+          {
+            "case_id": "payment_abort_1015",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.70711,
+            "ref_score": 0.64623
+          },
+          {
+            "case_id": "route-plan_abort_1015",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.72138,
+            "ref_score": 0.43999
+          },
+          {
+            "case_id": "station_delay_1025",
+            "our_rank": 5,
+            "ref_rank": 2,
+            "our_score": 0.69514,
+            "ref_score": 0.67602
+          },
+          {
+            "case_id": "basic_delay_0414",
+            "our_rank": 8,
+            "ref_rank": 4,
+            "our_score": 0.49723,
+            "ref_score": 0.63254
+          },
+          {
+            "case_id": "basic_delay_0420",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 0.70711,
+            "ref_score": 0.65493
+          },
+          {
+            "case_id": "order-other_delay_0420",
+            "our_rank": 16,
+            "ref_rank": 5,
+            "our_score": 0.22541,
+            "ref_score": 0.31055
+          },
+          {
+            "case_id": "route_delay_0421",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 0.70711,
+            "ref_score": 0.66453
+          },
+          {
+            "case_id": "station_delay_0402",
+            "our_rank": 6,
+            "ref_rank": 3,
+            "our_score": 0.64927,
+            "ref_score": 0.6358
+          },
+          {
+            "case_id": "station_delay_0421",
+            "our_rank": 8,
+            "ref_rank": 3,
+            "our_score": 0.46615,
+            "ref_score": 0.62361
+          }
+        ]
+      },
+      "diagnostic_paper_dataset_label": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 169,
+        "exact_rank_match_fraction": 0.898936170212766,
+        "both_rank_1_count": 166,
+        "mean_abs_score_diff": 0.32246051551354277,
+        "sample_mismatches": [
+          {
+            "case_id": "admin-order_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 3,
+            "our_score": 1.0,
+            "ref_score": 0.13146
+          },
+          {
+            "case_id": "food-map_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.68524
+          },
+          {
+            "case_id": "food-map_abort_1015",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.63011
+          },
+          {
+            "case_id": "food-map_abort_1023",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.64676
+          },
+          {
+            "case_id": "route-plan_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.5221
+          },
+          {
+            "case_id": "ticketinfo_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.64267
+          },
+          {
+            "case_id": "ticketinfo_abort_1024",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.70639
+          },
+          {
+            "case_id": "basic_delay_0414",
+            "our_rank": 8,
+            "ref_rank": 4,
+            "our_score": 0.49869,
+            "ref_score": 0.63254
+          },
+          {
+            "case_id": "basic_delay_0420",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.65493
+          },
+          {
+            "case_id": "order-other_delay_0420",
+            "our_rank": 3,
+            "ref_rank": 5,
+            "our_score": 0.48223,
+            "ref_score": 0.31055
+          }
+        ]
+      },
+      "diagnostic_authors_plus1": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 45,
+        "exact_rank_match_fraction": 0.2393617021276596,
+        "both_rank_1_count": 37,
+        "mean_abs_score_diff": 0.2980010191954011,
+        "sample_mismatches": [
+          {
+            "case_id": "admin-order_abort_1015",
+            "our_rank": 30,
+            "ref_rank": 1,
+            "our_score": 0.0,
+            "ref_score": 0.89842
+          },
+          {
+            "case_id": "admin-order_cpu_1014",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.29696,
+            "ref_score": 0.60379
+          },
+          {
+            "case_id": "admin-order_cpu_1016",
+            "our_rank": 5,
+            "ref_rank": 1,
+            "our_score": 0.29478,
+            "ref_score": 0.68692
+          },
+          {
+            "case_id": "assurance_abort_1015",
+            "our_rank": 17,
+            "ref_rank": 1,
+            "our_score": 0.14831,
+            "ref_score": 0.76613
+          },
+          {
+            "case_id": "assurance_cpu_1012",
+            "our_rank": 21,
+            "ref_rank": 1,
+            "our_score": 0.19407,
+            "ref_score": 0.7972
+          },
+          {
+            "case_id": "assurance_cpu_1016",
+            "our_rank": 13,
+            "ref_rank": 1,
+            "our_score": 0.19464,
+            "ref_score": 0.82187
+          },
+          {
+            "case_id": "assurance_delay_1010",
+            "our_rank": 11,
+            "ref_rank": 1,
+            "our_score": 0.24009,
+            "ref_score": 0.79314
+          },
+          {
+            "case_id": "assurance_delay_1014",
+            "our_rank": 12,
+            "ref_rank": 1,
+            "our_score": 0.21894,
+            "ref_score": 0.76386
+          },
+          {
+            "case_id": "auth_abort_1015",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.31832,
+            "ref_score": 0.86518
+          },
+          {
+            "case_id": "auth_cpu_1012",
+            "our_rank": 7,
+            "ref_rank": 1,
+            "our_score": 0.30214,
+            "ref_score": 0.71275
+          }
+        ]
+      },
+      "diagnostic_paper_plus1": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 46,
+        "exact_rank_match_fraction": 0.24468085106382978,
+        "both_rank_1_count": 39,
+        "mean_abs_score_diff": 0.26110300327451824,
+        "sample_mismatches": [
+          {
+            "case_id": "admin-order_abort_1011",
+            "our_rank": 20,
+            "ref_rank": 3,
+            "our_score": 0.03107,
+            "ref_score": 0.13146
+          },
+          {
+            "case_id": "admin-order_abort_1015",
+            "our_rank": 28,
+            "ref_rank": 1,
+            "our_score": 0.01979,
+            "ref_score": 0.89842
+          },
+          {
+            "case_id": "assurance_abort_1011",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.96134,
+            "ref_score": 0.72567
+          },
+          {
+            "case_id": "assurance_abort_1015",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.8432,
+            "ref_score": 0.76613
+          },
+          {
+            "case_id": "assurance_delay_1010",
+            "our_rank": 6,
+            "ref_rank": 1,
+            "our_score": 0.044,
+            "ref_score": 0.79314
+          },
+          {
+            "case_id": "assurance_delay_1014",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.97253,
+            "ref_score": 0.76386
+          },
+          {
+            "case_id": "auth_abort_1011",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.96719,
+            "ref_score": 0.88624
+          },
+          {
+            "case_id": "auth_abort_1015",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.41018,
+            "ref_score": 0.86518
+          },
+          {
+            "case_id": "auth_cpu_1012",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.62193,
+            "ref_score": 0.71275
+          },
+          {
+            "case_id": "auth_delay_1010",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.00566,
+            "ref_score": 0.75588
+          }
+        ]
+      }
+    },
+    "vs_noise0_xlsx": {
+      "diagnostic_authors_dataset_label": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 175,
+        "exact_rank_match_fraction": 0.9308510638297872,
+        "both_rank_1_count": 164,
+        "mean_abs_score_diff": 0.008746258268719071,
+        "sample_mismatches": [
+          {
+            "case_id": "basic_delay_1025",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 0.70711,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "config_delay_1014",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 0.70711,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "station_delay_1025",
+            "our_rank": 5,
+            "ref_rank": 2,
+            "our_score": 0.69514,
+            "ref_score": 0.70406
+          },
+          {
+            "case_id": "basic_delay_0414",
+            "our_rank": 8,
+            "ref_rank": 5,
+            "our_score": 0.49723,
+            "ref_score": 0.60437
+          },
+          {
+            "case_id": "basic_delay_0420",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 0.70711,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "route_delay_0421",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 0.70711,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "station_delay_0402",
+            "our_rank": 6,
+            "ref_rank": 8,
+            "our_score": 0.64927,
+            "ref_score": 0.62078
+          },
+          {
+            "case_id": "station_delay_0421",
+            "our_rank": 8,
+            "ref_rank": 11,
+            "our_score": 0.46615,
+            "ref_score": 0.4731
+          },
+          {
+            "case_id": "user_delay_0421",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 0.70711,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "ticketinfo_delay_0430",
+            "our_rank": 4,
+            "ref_rank": 6,
+            "our_score": 0.17774,
+            "ref_score": 0.14272
+          }
+        ]
+      },
+      "diagnostic_paper_dataset_label": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 167,
+        "exact_rank_match_fraction": 0.8882978723404256,
+        "both_rank_1_count": 164,
+        "mean_abs_score_diff": 0.23009071385206084,
+        "sample_mismatches": [
+          {
+            "case_id": "basic_delay_1025",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "config_delay_1014",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "food-map_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.71391
+          },
+          {
+            "case_id": "food-map_abort_1015",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.7121
+          },
+          {
+            "case_id": "food-map_abort_1023",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.72155
+          },
+          {
+            "case_id": "payment_abort_1015",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "route-plan_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "route-plan_abort_1015",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.71577
+          },
+          {
+            "case_id": "ticketinfo_abort_1011",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.70711
+          },
+          {
+            "case_id": "ticketinfo_abort_1024",
+            "our_rank": 1,
+            "ref_rank": 2,
+            "our_score": 1.0,
+            "ref_score": 0.70757
+          }
+        ]
+      },
+      "diagnostic_authors_plus1": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 43,
+        "exact_rank_match_fraction": 0.22872340425531915,
+        "both_rank_1_count": 36,
+        "mean_abs_score_diff": 0.3903076180308797,
+        "sample_mismatches": [
+          {
+            "case_id": "admin-order_abort_1011",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.24712,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "admin-order_abort_1015",
+            "our_rank": 30,
+            "ref_rank": 1,
+            "our_score": 0.0,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "admin-order_cpu_1014",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.29696,
+            "ref_score": 0.81053
+          },
+          {
+            "case_id": "admin-order_cpu_1016",
+            "our_rank": 5,
+            "ref_rank": 1,
+            "our_score": 0.29478,
+            "ref_score": 0.71503
+          },
+          {
+            "case_id": "assurance_abort_1015",
+            "our_rank": 17,
+            "ref_rank": 1,
+            "our_score": 0.14831,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "assurance_cpu_1012",
+            "our_rank": 21,
+            "ref_rank": 1,
+            "our_score": 0.19407,
+            "ref_score": 0.8686
+          },
+          {
+            "case_id": "assurance_cpu_1016",
+            "our_rank": 13,
+            "ref_rank": 1,
+            "our_score": 0.19464,
+            "ref_score": 0.87816
+          },
+          {
+            "case_id": "assurance_delay_1010",
+            "our_rank": 11,
+            "ref_rank": 1,
+            "our_score": 0.24009,
+            "ref_score": 0.92225
+          },
+          {
+            "case_id": "assurance_delay_1014",
+            "our_rank": 12,
+            "ref_rank": 1,
+            "our_score": 0.21894,
+            "ref_score": 0.86433
+          },
+          {
+            "case_id": "auth_abort_1015",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.31832,
+            "ref_score": 1.0
+          }
+        ]
+      },
+      "diagnostic_paper_plus1": {
+        "available": true,
+        "compared_cases": 188,
+        "exact_rank_matches": 47,
+        "exact_rank_match_fraction": 0.25,
+        "both_rank_1_count": 39,
+        "mean_abs_score_diff": 0.2407483154567107,
+        "sample_mismatches": [
+          {
+            "case_id": "admin-order_abort_1011",
+            "our_rank": 20,
+            "ref_rank": 1,
+            "our_score": 0.03107,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "admin-order_abort_1015",
+            "our_rank": 28,
+            "ref_rank": 1,
+            "our_score": 0.01979,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "assurance_abort_1011",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.96134,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "assurance_abort_1015",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.8432,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "assurance_delay_1010",
+            "our_rank": 6,
+            "ref_rank": 1,
+            "our_score": 0.044,
+            "ref_score": 0.92225
+          },
+          {
+            "case_id": "assurance_delay_1014",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.97253,
+            "ref_score": 0.86433
+          },
+          {
+            "case_id": "auth_abort_1011",
+            "our_rank": 2,
+            "ref_rank": 1,
+            "our_score": 0.96719,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "auth_abort_1015",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.41018,
+            "ref_score": 1.0
+          },
+          {
+            "case_id": "auth_cpu_1012",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.62193,
+            "ref_score": 0.79874
+          },
+          {
+            "case_id": "auth_delay_1010",
+            "our_rank": 3,
+            "ref_rank": 1,
+            "our_score": 0.00566,
+            "ref_score": 1.0
+          }
+        ]
+      }
+    }
+  },
+  "case_stage_inspections": {
+    "assurance_abort_1011": {
+      "case_id": "assurance_abort_1011",
+      "true_root_cause": "ts-assurance-service",
+      "trace_count": 415,
+      "true_abnormal_traces": 51,
+      "reference_all_xlsx": {
+        "rank": 1,
+        "score": 0.7256688277596235,
+        "equal_ranks": 0
+      },
+      "variants": {
+        "authors_baseline": {
+          "selected_edge_metrics_total": 210,
+          "edges_with_selected": 55,
+          "total_edges": 55,
+          "detector_abnormal_traces": 244,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 10,
+          "rc_dense_rank": 10,
+          "rc_score": 0.23570931140242582,
+          "rc_weighted_spectrum": {
+            "o_ef": 9.376765943410282,
+            "o_nf": 131.8723292993745,
+            "o_ep": 1.8270766392516677,
+            "o_np": 80.62943598175055,
+            "cancelled_in_ochiai": false
+          },
+          "top3": [
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.5751166645324665,
+              "dense_rank": 1
+            },
+            {
+              "service": "ts-verification-code-service",
+              "score": 0.517086485803491,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-auth-service",
+              "score": 0.36484142295996724,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "authors_plus1": {
+          "selected_edge_metrics_total": 30,
+          "edges_with_selected": 21,
+          "total_edges": 55,
+          "detector_abnormal_traces": 57,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 1,
+          "rc_dense_rank": 1,
+          "rc_score": 0.4569364375516349,
+          "rc_weighted_spectrum": {
+            "o_ef": 5.0639969873760675,
+            "o_nf": 19.189918265909387,
+            "o_ep": 0.0,
+            "o_np": 123.56269404967523,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "ts-assurance-service",
+              "score": 0.4569364375516349,
+              "dense_rank": 1
+            },
+            {
+              "service": "ts-contacts-service",
+              "score": 0.35828694223849555,
+              "dense_rank": 2
+            },
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.3175765668084352,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "authors_dataset_label": {
+          "selected_edge_metrics_total": 210,
+          "edges_with_selected": 55,
+          "total_edges": 55,
+          "detector_abnormal_traces": 244,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 1,
+          "rc_dense_rank": 1,
+          "rc_score": 1.0,
+          "rc_weighted_spectrum": {
+            "o_ef": 69.95108798379444,
+            "o_nf": 0.0,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "ts-assurance-service",
+              "score": 1.0,
+              "dense_rank": 1
+            },
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.5440293836820079,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-auth-service",
+              "score": 0.0,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "paper_baseline": {
+          "selected_edge_metrics_total": 210,
+          "edges_with_selected": 55,
+          "total_edges": 55,
+          "detector_abnormal_traces": 415,
+          "normal_graph_empty": true,
+          "rc_worst_rank": 2,
+          "rc_dense_rank": 2,
+          "rc_score": 0.8626823306969029,
+          "rc_weighted_spectrum": {
+            "o_ef": 1606.8978002003987,
+            "o_nf": 552.2702749444111,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.9906953325658356,
+              "dense_rank": 1
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.8626823306969029,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-contacts-service",
+              "score": 0.35984498770860346,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "paper_plus1": {
+          "selected_edge_metrics_total": 30,
+          "edges_with_selected": 21,
+          "total_edges": 55,
+          "detector_abnormal_traces": 195,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 2,
+          "rc_dense_rank": 2,
+          "rc_score": 0.9613394636592728,
+          "rc_weighted_spectrum": {
+            "o_ef": 1241.2715075013973,
+            "o_nf": 101.84363377885128,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.9748070219872887,
+              "dense_rank": 1
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.9613394636592728,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-contacts-service",
+              "score": 0.18771797444841729,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "paper_dataset_label": {
+          "selected_edge_metrics_total": 210,
+          "edges_with_selected": 55,
+          "total_edges": 55,
+          "detector_abnormal_traces": 415,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 1,
+          "rc_dense_rank": 1,
+          "rc_score": 1.0,
+          "rc_weighted_spectrum": {
+            "o_ef": 3749.9076436085797,
+            "o_nf": 0.0,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "ts-assurance-service",
+              "score": 1.0,
+              "dense_rank": 1
+            },
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.9352691855486667,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-auth-service",
+              "score": 0.0,
+              "dense_rank": 3
+            }
+          ]
+        }
+      }
+    },
+    "auth_abort_1011": {
+      "case_id": "auth_abort_1011",
+      "true_root_cause": "ts-auth-service",
+      "trace_count": 741,
+      "true_abnormal_traces": 82,
+      "reference_all_xlsx": {
+        "rank": 1,
+        "score": 0.886242208613172,
+        "equal_ranks": 0
+      },
+      "variants": {
+        "authors_baseline": {
+          "selected_edge_metrics_total": 101,
+          "edges_with_selected": 32,
+          "total_edges": 45,
+          "detector_abnormal_traces": 573,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 4,
+          "rc_dense_rank": 4,
+          "rc_score": 0.24209127220989377,
+          "rc_weighted_spectrum": {
+            "o_ef": 32.47553579494244,
+            "o_nf": 490.86984901722565,
+            "o_ep": 1.9092232982217356,
+            "o_np": 9.951381606612431,
+            "cancelled_in_ochiai": false
+          },
+          "top3": [
+            {
+              "service": "ts-verification-code-service",
+              "score": 0.8905831614817526,
+              "dense_rank": 1
+            },
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.7078421939693113,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.3285509107098712,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "authors_plus1": {
+          "selected_edge_metrics_total": 22,
+          "edges_with_selected": 15,
+          "total_edges": 45,
+          "detector_abnormal_traces": 48,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 1,
+          "rc_dense_rank": 1,
+          "rc_score": 0.8064061396059555,
+          "rc_weighted_spectrum": {
+            "o_ef": 9.337599982728195,
+            "o_nf": 5.021513036473001,
+            "o_ep": 0.0,
+            "o_np": 273.29992140127973,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "ts-auth-service",
+              "score": 0.8064061396059555,
+              "dense_rank": 1
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.19432382464497794,
+              "dense_rank": 2
+            },
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.1918793578669261,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "authors_dataset_label": {
+          "selected_edge_metrics_total": 101,
+          "edges_with_selected": 32,
+          "total_edges": 45,
+          "detector_abnormal_traces": 573,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 1,
+          "rc_dense_rank": 1,
+          "rc_score": 1.0,
+          "rc_weighted_spectrum": {
+            "o_ef": 126.69111429708882,
+            "o_nf": 0.0,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "ts-auth-service",
+              "score": 1.0,
+              "dense_rank": 1
+            },
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.4699870220039847,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.0,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "paper_baseline": {
+          "selected_edge_metrics_total": 101,
+          "edges_with_selected": 32,
+          "total_edges": 45,
+          "detector_abnormal_traces": 740,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 2,
+          "rc_dense_rank": 2,
+          "rc_score": 0.9093989928792782,
+          "rc_weighted_spectrum": {
+            "o_ef": 16567.014792893508,
+            "o_nf": 3465.493085796996,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.9735959740023324,
+              "dense_rank": 1
+            },
+            {
+              "service": "ts-auth-service",
+              "score": 0.9093989928792782,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.2976278347741725,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "paper_plus1": {
+          "selected_edge_metrics_total": 22,
+          "edges_with_selected": 15,
+          "total_edges": 45,
+          "detector_abnormal_traces": 202,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 2,
+          "rc_dense_rank": 2,
+          "rc_score": 0.9671867152003721,
+          "rc_weighted_spectrum": {
+            "o_ef": 13880.531287624068,
+            "o_nf": 957.8130169219845,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.9877541664988151,
+              "dense_rank": 1
+            },
+            {
+              "service": "ts-auth-service",
+              "score": 0.9671867152003721,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.25258261711741115,
+              "dense_rank": 3
+            }
+          ]
+        },
+        "paper_dataset_label": {
+          "selected_edge_metrics_total": 101,
+          "edges_with_selected": 32,
+          "total_edges": 45,
+          "detector_abnormal_traces": 740,
+          "normal_graph_empty": false,
+          "rc_worst_rank": 1,
+          "rc_dense_rank": 1,
+          "rc_score": 1.0,
+          "rc_weighted_spectrum": {
+            "o_ef": 19255.955156884935,
+            "o_nf": 0.0,
+            "o_ep": 0.0,
+            "o_np": 0.0,
+            "cancelled_in_ochiai": true
+          },
+          "top3": [
+            {
+              "service": "ts-auth-service",
+              "score": 1.0,
+              "dense_rank": 1
+            },
+            {
+              "service": "istio-ingressgateway",
+              "score": 0.9519091095722202,
+              "dense_rank": 2
+            },
+            {
+              "service": "ts-assurance-service",
+              "score": 0.0,
+              "dense_rank": 3
+            }
+          ]
+        }
+      }
+    }
+  }
+}
