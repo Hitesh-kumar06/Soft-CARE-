@@ -1139,3 +1139,44 @@ When `audit_explanation` scans an output, each matched overclaim (`is confirmed`
    Splitting the prefix before each match on punctuation and contrastive conjunctions (`but`, `however`, `though`, `yet`) restricts negation scope strictly to the local subclause containing the phrase.
 3. **Why freeze the prompt and `EXPLAINER_SYSTEM_INSTRUCTION` right before the 20-incident run?**
    Changing prompts midway across the 20 evaluation cases would make human scores (`correct`, `unsupported_claim`, `useful_next_step`) non-comparable across early and later incidents.
+
+
+## Task 29 (Part 8 Live Evaluation): 20-Incident `gemini-3.5-flash-lite` Run Completed
+
+### 1. What was built and which files changed
+- [results/part8_explainer_live_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_explainer_live_eval.json): Executed the frozen 20-incident live evaluation using `gemini-3.5-flash-lite` (`--mode gemini --allow-live-api`). All `20/20` calls succeeded with `0` API/empty failures (`2m29s` total, including rate-limit retries handled automatically on `INC-073` `34.785s` and `INC-023` `61.626s`). No answers were deleted or regenerated.
+- [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv): Updated only `auto_audit_status` and `auto_unsupported_claims`; left all four human grading columns (`correct`, `unsupported_claim`, `useful_next_step`, `notes`) completely blank for manual scoring against [docs/part8_scoring_rules.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/part8_scoring_rules.md).
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `14`, `15`, `16`, and `20` to reflect the completed 20-incident live outputs pending human grading.
+
+### 2. Audit breakdown & why `5/20` triggered automated audit warnings
+- **Summary counts**: `20/20` succeeded, `0` failed, `15/20` passed the automated audit (`PASS`), `5/20` (`INC-136`, `INC-029`, `INC-131`, `INC-123`, `INC-052`) flagged `FAIL` in `auto_audit_status`.
+- **Cause of all 5 automated `FAIL` flags (audit false positives, preserved unedited)**:
+  1. On `INC-136`, `INC-029`, `INC-131`, `INC-123`, and `INC-052` (`#2`/`#3` bullets), the model placed bullets like `**CARE Rank Agreement:** Disagreement (Soft-CARE ranks it #3, while CARE ranks it #8)` or `Disagreement exists` on their own indented line without repeating the service name on that line. Because `audit_explanation` splits per line, `not mentioned_diff` caused it to misread a #2/#3 disagreement bullet as a false #1 disagreement.
+  2. On `INC-052` suspect `#1` (`station`), the model wrote `(no rank disagreement)`, where `"rank "` sat between `"no "` and `"disagreement"`.
+  - **Overclaims (`0/20`), blinding violations (`0/20`), missing caveats (`0/20`), ungrounded large numbers (`0/20`):** zero flagged across all `20` live outputs.
+
+### 3. How the data flows, in simple English
+Before calling the API, `docs/part8_scoring_rules.md` was committed and pushed. `evaluate_part8_explainer.py --mode gemini --allow-live-api` then sent each of the 20 blinded prompts (from `suspect_evidence.json`) to `gemini-3.5-flash-lite`, retried rate-limited calls, audited each output, saved each finished result incrementally to `part8_explainer_live_eval.json`, and updated `auto_audit_status` in `part8_human_scoring_sheet.csv` while keeping human scoring columns blank.
+
+### 4. Commands to run and observed output
+- Run live 20-incident evaluation (outside sandbox for HTTPS API access):
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode gemini --allow-live-api
+  ```
+  Observed: `20/20` succeeded (`0` failures), `15/20` audit `PASS`, `5/20` audit `FAIL`; saved to [results/part8_explainer_live_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_explainer_live_eval.json).
+- Verify `.env` ignore/untracked status (without reading `.env`):
+  ```powershell
+  git check-ignore -v .env; git ls-files .env
+  ```
+  Observed: `.gitignore:3:.env	.env` and empty `git ls-files .env`.
+
+### 5. What could break / next human action
+- Automated `audit_explanation` does not carry Markdown suspect heading context across indented child bullet lines, causing false disagreement flags on multi-line suspect bullets; human review in `results/part8_human_scoring_sheet.csv` provides the authoritative verdict without modifying the frozen live outputs.
+
+### 6. Three viva questions about this part, with answers
+1. **Why freeze `docs/part8_scoring_rules.md`, prompts, system instruction, and the 20 IDs *before* running the live API calls?**
+   Pre-registering evaluation items and scoring definitions avoids post-hoc metric or prompt cherry-picking after seeing live model outputs.
+2. **Why did `INC-073` take `34.8s` and `INC-023` take `61.6s` while other incidents took `~2.5-3.4s`?**
+   Free-tier rate limits (`429`) triggered the script's backoff/retry handler cleanly without failing the run or losing prior incidents.
+3. **Why did `correct` in the human scoring sheet measure Soft-CARE more than the LLM?**
+   The model is strictly constrained never to reorder suspects and only explain Soft-CARE's top-3 ranking; therefore whether #1 matches the true root cause depends primarily on Soft-CARE's ranking accuracy, while `unsupported_claim` and `useful_next_step` measure the LLM's faithfulness and usefulness.
