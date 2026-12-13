@@ -673,3 +673,50 @@ Observed outputs:
    `mean_severity` shapes `p(T)` via logistic evidence and also multiplies `p(T)` on abnormal SCG edges (`p * alpha_I`) and Stage 4 trace sums (`p * (order_value + average_alpha)`). Setting `severity_mode="severity_once"` fixes edge increments to `p * 1.0` and Stage 3 severity to `1.0`, isolating soft membership routing from multiplicative amplification.
 3. **Why does `evidence_severity_source` need to be selectable independently of `ranking_profile`?**
    On the `60` tuning cases, `paper` historical severity separates classes (`median log = 5.97` abnormal vs. `0.78` normal) much better than `authors` empirical severity (`0.10` vs. `0.02`), whereas `authors` avoids the `33/200` empty normal graphs caused by `paper`'s historical detection threshold. Decoupling lets Part 6 test `authors` ranking with `paper` evidence cleanly.
+
+---
+
+## Task 18 (Part 6): 5-Seed Soft-CARE Tuning (`60` Tuning Cases Only)
+
+### 1. What you built and which files changed
+- Locked and committed [configs/part6_tuning_protocol.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part6_tuning_protocol.json) (`60` tuning cases only, `5` seeds `[101, 202, 303, 404, 505]`, noise levels `[0, 5, 10, 15, 20, 30%]`, selection metric `mean worst-case R@1` broken by lowest `MAR`).
+- Created [src/care_rca/noise.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/noise.py) (`extract_trace_ground_truth_labels`, `flip_trace_labels` using SHA-256 `(seed, noise_rate, case_id)` seeds) and refactored [src/care_rca/soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/soft_care.py) (`PreparedSoftCareCase`, `prepare_soft_care_case`, `run_soft_care_from_prepared`) so Stage 1 runs once per case without changing `run_soft_care_case` or CARE's baseline path.
+- Created [tests/test_part6_noise.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part6_noise.py) and updated [scripts/run_part6_tuning.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_part6_tuning.py) with atomic per-setting checkpoints (`results/part6_checkpoints/`), `flush=True`, `--benchmark-only`, and `2`-worker verification, producing [results/part6_tuning_results.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_tuning_results.json) (`158,185` bytes).
+
+### 2. Why you did it this way, and one alternative you rejected
+- **Why**: Precomputing Stage 1 once per tuning case and running `2` worker processes with per-setting JSON checkpoints kept peak RAM at `382.79 MB` per worker (`85.63 MB` parent) and completed the full 5-seed grid in `1h54m13s` while verifying `<= 1e-12` single- vs. two-worker equivalence. Evaluating `blend = 1.0` separately as `"severity only"` prevents a pure-severity model from silently replacing blended `Soft-CARE`.
+- **Rejected alternative**: Repeating Stage 1 on every `(grid_point, noise, seed)` evaluation (`> 5 hours`) or changing the frozen chosen parameters after checking ablations.
+
+### 3. How the data flows, in simple English
+For each of the `60` tuning cases (`57` single-root, `3` double-root; `140` held-out cases untouched), `run_part6_tuning.py` computes Stage 1 annotations and severities once, generates deterministic trace-label flips shared identically by `Plain SBFL`, `CARE (blend = 0)`, and the `27` blended Soft-CARE configs across all `5` seeds and `6` noise levels, evaluates the `9` noise-invariant `"severity only"` (`blend = 1.0`) configs separately, and then evaluates the `3` ablations (`severity_once`, `authors_evidence`, `paper_ranking`) at the frozen winner `(blend = 0.25, midpoint = 3.5, steepness = 2.0)`.
+
+### 4. The command to test it and the expected output
+```powershell
+.\.venv\Scripts\python.exe scripts/run_part6_tuning.py --benchmark-only
+.\.venv\Scripts\python.exe scripts/run_part6_tuning.py --workers 2
+```
+Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_peak = 85.63 MB`, `worker_peak = 382.79 MB`):
+- **Chosen Blended Soft-CARE** (`blend = 0.25, midpoint = 3.5, steepness = 2.0`, `evidence = paper`, `ranking = authors`, `severity_mode = full_double_count`):
+  - Single-root overall mean (`57` cases): **`R@1 = 0.7491`, `R@3 = 0.9281`, `R@5 = 0.9579`, `MAR = 1.689`** (Double-root `3` cases: `R@1 = 0.9222, FR@2 = 0.4889, FR@5 = 0.9333`).
+  - By noise (`0 / 5 / 10 / 15 / 20 / 30%` `R@1`): `0.8596 / 0.8596 / 0.8316 / 0.8000 / 0.7263 / 0.4175` (at `30%`: `R@5 = 0.8877, MAR = 2.846`).
+- **Baselines on identical flips**:
+  - `CARE (blend = 0.0)`: overall **`R@1 = 0.7427`, `R@3 = 0.9070`, `R@5 = 0.9491`, `MAR = 1.778`** (by noise `R@1`: `0.8947 / 0.8912 / 0.8667 / 0.7860 / 0.7123 / 0.3053`; at `30%`: `MAR = 3.663`).
+  - `Plain SBFL`: overall **`R@1 = 0.7082`, `R@3 = 0.8860`, `R@5 = 0.9333`, `MAR = 1.984`** (by noise `R@1`: `0.9474 / 0.9228 / 0.9228 / 0.8421 / 0.5088 / 0.1053`; at `30%`: `MAR = 4.411`).
+- **Separate `"severity only"` (`blend = 1.0`)**:
+  - Best (`midpoint = 3.5, steepness = 2.0`): **`R@1 = 0.5789`, `R@3 = 0.7895`, `R@5 = 0.8596`, `MAR = 2.719`** — **`beats_chosen_blended = False`** (severity alone does NOT win).
+- **Separate ablations at `(0.25, 3.5, 2.0)`**:
+  - `ablation_severity_once`: `R@1 = 0.7181, R@5 = 0.9316, MAR = 2.187` (double-root `FR@2 = 0.5111`).
+  - `ablation_authors_evidence`: `R@1 = 0.7029, R@5 = 0.9491, MAR = 1.868`.
+  - `ablation_paper_ranking`: `R@1 = 0.7164, R@5 = 0.9199, MAR = 2.284` (`30%` noise `R@1 = 0.5228`).
+
+### 5. What could break
+- At `0%–10%` clean/low noise, `blend = 0.25` trades `~3.5%` single-root `R@1` (`0.8596` vs `0.8947` at `0%`) in exchange for `+11.2%` `R@1` at `30%` noise (`0.4175` vs `0.3053`).
+- Generalization of `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` to the `140` held-out evaluation cases (including `user_delay_0430` and real Stage 1 detectors) is still untested until Part 7.
+
+### 6. Three viva questions about this part, with answers
+1. **Why is `blend = 1.0` evaluated once as a separate `"severity only"` method rather than averaged over `5` seeds × `6` noise levels?**
+   Because `p = (1 - 1.0) * detector_label + 1.0 * evidence = evidence`, discarding `detector_label` completely, so flipped trace labels have zero effect on `p`. It lost to blended Soft-CARE (`0.5789` vs. `0.7491` `R@1`), proving trace labels remain valuable alongside severity.
+2. **Why did `Soft-CARE` improve over `CARE` starting at `15%` noise (`0.8000` vs `0.7860`) and by `+11.2%` at `30%` noise (`0.4175` vs `0.3053`), while dipping slightly at `0%` noise (`0.8596` vs `0.8947`)?**
+   At `0%` noise, every label is already exact, so `0.25 * evidence` shifts crisp abnormal/normal boundaries slightly; at `15–30%` noise, corrupted trace labels pull `CARE` hard into the wrong SCG, whereas `0.25 * evidence` damps high-severity false negatives and low-severity false positives.
+3. **What did the three ablations show?**
+   `severity_once` dropped single-root `R@1` from `0.7491` to `0.7181` (confirming CARE's raw edge/trace severity weighting complements `p`), `authors_evidence` dropped `R@1` to `0.7029` (confirming empirical severity separates classes poorly), and `paper_ranking` dropped overall `R@1` to `0.7164` due to empty normal graphs at low noise despite helping at `30%` noise (`0.5228`).

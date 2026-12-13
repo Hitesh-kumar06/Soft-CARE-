@@ -1,0 +1,26 @@
+{
+  "setting_id": "sev_only_m3.5_s2.0",
+  "kind": "severity_only",
+  "blend": 1.0,
+  "midpoint": 3.5,
+  "steepness": 2.0,
+  "ranking_profile": "authors",
+  "evidence_source": "paper",
+  "severity_mode": "full_double_count",
+  "metrics": {
+    "single_worst_r1": 0.5789473684210527,
+    "single_worst_r3": 0.7894736842105263,
+    "single_worst_r5": 0.8596491228070176,
+    "single_worst_mar": 2.719298245614035,
+    "single_worst_asp": 0.0,
+    "single_dense_r1": 0.5789473684210527,
+    "single_dense_mar": 2.719298245614035,
+    "double_worst_r1": 0.6666666666666666,
+    "double_worst_r5": 1.0,
+    "double_worst_fr2": 0.3333333333333333,
+    "double_worst_fr5": 1.0,
+    "double_worst_mar": 2.5
+  },
+  "elapsed_seconds": 11.29,
+  "worker_peak_memory_mb": 380.62
+}
