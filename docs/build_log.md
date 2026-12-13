@@ -720,3 +720,56 @@ Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_p
    At `0%` noise, every label is already exact, so `0.25 * evidence` shifts crisp abnormal/normal boundaries slightly; at `15–30%` noise, corrupted trace labels pull `CARE` hard into the wrong SCG, whereas `0.25 * evidence` damps high-severity false negatives and low-severity false positives.
 3. **What did the three ablations show?**
    `severity_once` dropped single-root `R@1` from `0.7491` to `0.7181` (confirming CARE's raw edge/trace severity weighting complements `p`), `authors_evidence` dropped `R@1` to `0.7029` (confirming empirical severity separates classes poorly), and `paper_ranking` dropped overall `R@1` to `0.7164` due to empty normal graphs at low noise despite helping at `30%` noise (`0.5228`).
+
+
+---
+
+## Task 19 (Part 6): Held-Out Evaluation on `140` Untouched Cases
+
+### 1. What was built and which files changed
+- [configs/part6_heldout_protocol.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part6_heldout_protocol.json): Froze `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` (`ranking_profile = "authors"`, `evidence_severity_source = "paper"`, `severity_mode = "full_double_count"`, `risk_factor = "ochiai"`), designated `single_root R@1 (Soft-CARE vs CARE)` over all `132` cases (`user_delay_0430` as miss; `131` observable for `MAR`) as primary, and committed before running held-out cases (`892a542`).
+- [src/care_rca/statistics.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/statistics.py): Added batched paired percentile bootstrap CIs (`10,000` resamples, `seed = 2026`), two-sided paired sign-flip permutation test (`100,000` draws, `seed = 2026`), and 12-test Holm–Bonferroni correction (`apply_holm_bonferroni`).
+- [src/care_rca/heldout_eval.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/heldout_eval.py) and [scripts/run_part6_heldout.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_part6_heldout.py): Implemented slice-checkpointed (`113` slices) 2-worker execution over the `140` held-out cases, generating [results/part6_heldout_results.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_heldout_results.json) and [results/part6_heldout_tables.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_heldout_tables.md) (checkpoints saved under `results/part6_heldout_checkpoints/`).
+- [tests/test_part6_heldout.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part6_heldout.py): Added `3` unit tests verifying frozen protocol invariants, permutation/Holm math, and `132`-vs-`131` handling of `user_delay_0430`.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Freezing the exact parameters and statistical protocol in Git (`892a542`) before reading any held-out `.pkl` eliminates post-hoc tuning bias. Computing per-case seed-averaged differences once per noise level preserves pairing across `132` (`R@K`) or `131` (`MAR`) independent cases rather than treating `5` seeds as `660` independent observations.
+- **Alternative rejected**: Running Wilcoxon signed-rank alongside permutation tests or correcting across smaller subgroups separately. Wilcoxon relies on rank-magnitude symmetry assumptions that are awkward for discrete `{0, 0.2, ..., 1}` seed-averaged indicator differences; one paired sign-flip permutation test with a single 12-test Holm family per metric avoids cherry-picking tests.
+
+### 3. How the data flows, in simple English
+1. Each of the `2` worker processes loads only the `140` `evaluation` cases from [configs/dataset_split.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/dataset_split.json) once, runs Stage 1 (`authors` + `paper`), and builds identical deterministic flipped labels for `[0, 5, 10, 15, 20, 30%]` across `5` seeds (`101..505`).
+2. `113` independent slices (`Plain SBFL`, `CARE (blend=0)`, `Soft-CARE`, `Severity only`, `Severity-once`, plus `authors`/`paper` real Stage 1 detectors) execute across `2` workers (`24m 47s` wall clock, max worker peak `649.38 MB`), saving compact per-slice rank JSON checkpoints immediately.
+3. `summarize_heldout_checkpoints` aggregates per-case seed-averaged vectors, `10,000`-resample `95%` bootstrap CIs, `100,000`-draw sign-flip permutation p-values, 12-test Holm adjusted p-values, fault/category breakdowns, double-root metrics (`8` cases), and real-detector metrics.
+
+### 4. Commands to test and run, and observed output
+- Protocol/statistics/held-out unit tests (with slow 200-case equivalence test deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`45 passed, 1 deselected in 5.24s`**.
+- Full held-out evaluation (`113` slices across `2` workers):
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/run_part6_heldout.py --workers 2
+  ```
+  Observed (`24m 47s`, `worker_peak <= 649.38 MB`):
+  - **Primary result (`Single-root R@1`, `132` cases, `Soft-CARE` vs `CARE`)**:
+    - `0%`: `0.8258` vs `0.8258` (`Δ = +0.0000`, `Holm p = 1.00000`)
+    - `5%`: `0.8076` vs `0.8364` (`Δ = -0.0288`, `Holm p = 0.69124`)
+    - `10%`: `0.7667` vs `0.8061` (`Δ = -0.0394`, `raw p = 0.01443`, `Holm p = 0.12987`)
+    - `15%`: `0.6879` vs `0.6758` (`Δ = +0.0121`, `Holm p = 1.00000`)
+    - `20%`: `0.5742` vs `0.5273` (`Δ = +0.0470 [+0.0061, +0.0894]`, `raw p = 0.03404`, `Holm p = 0.27232`)
+    - `30%`: **`0.3364` vs `0.2424` (`Δ = +0.0939 [+0.0530, +0.1364]`, `raw p = 0.00003`, `Holm p = 0.00030`)**
+    - Overall average (6 levels): `0.6664 [0.6109, 0.7192]` vs `0.6523 [0.6051, 0.6975]` (`Δ = +0.0141`, `raw p = 0.21706`)
+  - **Where Soft-CARE wins vs struggles**: Strong gains on `cpu` faults (`R@1` avg `0.8030` vs `0.7323`, `30%` noise `0.5030` vs `0.2788`) and at `30%` noise (`R@1 +0.0939`, `R@3 +0.1076`, `R@5 +0.1076`, `MAR -1.002`, all `Holm p <= 0.00030`), plus on `8` double-root cases (`Avg R@1 0.7542` vs `0.6917`) and noisy real Stage 1 detectors (`authors` detector `R@1 0.1061` vs `0.0379`). Trails slightly on `abort` faults (`Avg R@1 0.6508` vs `0.6667`, `Severity only = 0.3750`) and `container` cases (`0.1381` vs `0.1952`).
+
+### 5. What could break
+- Soft-CARE's gain depends on continuous severity (`alpha`) separating true from noisy traces: for `abort` faults whose signal is primarily HTTP error status rather than numeric metric magnitude shifts (`Severity only R@1 = 0.3750` on `abort` vs `0.8485` on `cpu`), `blend = 0.25` introduces slight low-noise dilution (`-3.9%` at `10%` noise) before helping at `20%–30%` noise.
+- Under our uncalibrated Stage 1 real detectors (`52%` / `79%` flagged traces), all methods remain severely degraded (`<= 0.1061 R@1`), showing that Stage 1 calibration remains the main end-to-end bottleneck.
+
+### 6. Three viva questions about this part, with answers
+1. **Why do we compute bootstrap CIs and permutation tests on `132` (or `131`) per-case seed-averaged values instead of treating `5` noise seeds × `132` cases = `660` data points as independent?**
+   The `5` seeds resample label noise on the *same* `132` fault cases, so those `5` outcomes per case are positively correlated. Treating `660` rows as independent would artificially shrink CIs and overstate statistical significance; averaging over seeds per case keeps the fault case as the true independent statistical unit.
+2. **Why did `Soft-CARE` gain the most on `cpu` faults (`0.8030` vs `0.7323`) and `double_roots` (`0.7542` vs `0.6917`), while trailing slightly on `abort` faults (`0.6508` vs `0.6667`)?**
+   CPU stress induces strong multi-metric continuous deviations relative to `uninjection` history (`Severity only` gets `0.8485` R@1 on `cpu`), giving logistic `evidence(T)` high signal even under `30%` label flips. Many `abort` injections fail cleanly without large latency/resource inflation (`Severity only = 0.3750`), so soft routing adds little extra discriminative signal when detector labels are mostly clean (`0%–10%`).
+3. **Why did we keep `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` even though `severity_once` scored slightly higher on single-root average (`0.6773` vs `0.6664`), especially on `cpu` (`0.8404` vs `0.8030`)?**
+   The protocol froze `(0.25, 3.5, 2.0, full_double_count)` strictly from the `60` tuning cases *before* seeing held-out outputs (`severity_once` actually lost on tuning: `0.7181` vs `0.7491`), and changing parameters after looking at held-out results would invalidate our out-of-sample evaluation. Instead, we report `severity_once` honestly as an ablation finding (`R@1 0.6773`, `R@5 0.9028 vs 0.9154`).
