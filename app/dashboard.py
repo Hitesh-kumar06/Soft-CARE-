@@ -1,7 +1,8 @@
-"""Part 7: Calm, read-only Streamlit dashboard for CARE vs Soft-CARE root-cause analysis."""
+"""Part 7: Calm, light-themed, read-only Streamlit dashboard for CARE vs Soft-CARE."""
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from care_rca.dashboard_data import (
     build_real_detector_dataframe,
     build_service_map_svg,
     build_subgroup_dataframe,
+    compute_top_k_agreement,
     load_dashboard_index,
     load_heldout_results,
     load_incident_payload,
@@ -26,28 +28,53 @@ from care_rca.dashboard_data import (
 DASHBOARD_DIR = Path("results/dashboard")
 HELDOUT_RESULTS_PATH = Path("results/part6_heldout_results.json")
 
+CONDITION_SELECT_LABELS = {
+    "clean_0": "0% noise (clean labels)",
+    "noise_10": "10% noise (1 test run)",
+    "noise_20": "20% noise (1 test run)",
+    "noise_30": "30% noise (1 test run)",
+    "real_authors": "Real detector (Stage 1)",
+}
+
+CONDITION_PLAIN_LABELS = {
+    "clean_0": "0% added label errors (clean benchmark labels)",
+    "noise_10": "10% random label errors (1 test run)",
+    "noise_20": "20% random label errors (1 test run)",
+    "noise_30": "30% random label errors (1 test run)",
+    "real_authors": "Automatic threshold detector (real Stage 1 output)",
+}
+
 
 def _apply_calm_theme() -> None:
-    """Apply calm colors and generous spacing using lightweight CSS."""
+    """Apply calm spacing and explicit high-contrast light styling."""
     st.markdown(
         """
         <style>
-        .stApp { background-color: #F8FAFC; color: #1E293B; }
         .calm-card {
             background-color: #FFFFFF;
-            border: 1px solid #E2E8F0;
+            border: 1px solid #CBD5E1;
             border-radius: 10px;
             padding: 16px 20px;
             margin-bottom: 14px;
+            color: #1E293B;
+        }
+        .check-first-banner {
+            background-color: #CCFBF1;
+            border-left: 5px solid #0F766E;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            font-size: 1.02rem;
+            color: #0F172A;
         }
         .provenance-bar {
             background-color: #F1F5F9;
-            border-left: 4px solid #0F766E;
+            border-left: 4px solid #475569;
             border-radius: 6px;
             padding: 10px 14px;
             margin-bottom: 12px;
             font-size: 0.92rem;
-            color: #334155;
+            color: #1E293B;
         }
         .reveal-box {
             background-color: #FEF2F2;
@@ -58,8 +85,58 @@ def _apply_calm_theme() -> None:
             margin-bottom: 14px;
             color: #7F1D1D;
         }
+        table.calm-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            color: #1E293B;
+            margin-bottom: 10px;
+        }
+        table.calm-table th {
+            background-color: #F1F5F9;
+            color: #334155;
+            font-weight: 600;
+            text-align: left;
+            padding: 6px 7px;
+            border-bottom: 1px solid #CBD5E1;
+            font-size: 0.84rem;
+        }
+        table.calm-table td {
+            padding: 5px 7px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 0.84rem;
+        }
+        table.calm-table tr:last-child td {
+            border-bottom: none;
+        }
         </style>
         """,
+        unsafe_allow_html=True,
+    )
+
+
+def _render_clean_table(df: pd.DataFrame, right_align_cols: set[str] | None = None) -> None:
+    """Render a compact responsive HTML table that fits cleanly without clipping or scrollbars."""
+    align_right = right_align_cols or set()
+    headers = "".join(
+        f'<th style="text-align:{"right" if col in align_right else "left"};">{escape(str(col))}</th>'
+        for col in df.columns
+    )
+    rows_html: list[str] = []
+    for _, row in df.iterrows():
+        cells = "".join(
+            f'<td style="text-align:{"right" if col in align_right else "left"};'
+            f'{"white-space:nowrap;" if col in {"#", "Move", "Score"} else ""}'
+            f'font-variant-numeric:tabular-nums;">{escape(str(row[col]))}</td>'
+            for col in df.columns
+        )
+        rows_html.append(f"<tr>{cells}</tr>")
+    st.markdown(
+        f'<div style="width:100%;overflow-x:auto;"><table class="calm-table"><thead><tr>{headers}</tr></thead>'
+        f'<tbody>{"".join(rows_html)}</tbody></table></div>',
         unsafe_allow_html=True,
     )
 
@@ -80,21 +157,21 @@ def _cached_heldout() -> dict[str, Any]:
 
 
 def _render_provenance_banner(cond_data: dict[str, Any]) -> None:
-    """Display exact label source, single-seed caveat, and dataset_label warning."""
-    label_desc = cond_data["label_description"]
+    """Display exact label source, single-run caveat, and synthetic dataset warning in plain words."""
+    cid = cond_data["condition_id"]
+    plain_title = CONDITION_PLAIN_LABELS.get(cid, cond_data["title"])
     if cond_data["is_real_detector"]:
-        seed_note = (
-            "Uses Stage 1 detector_label output directly (no synthetic flips). "
-            "Results screen includes separate held-out evaluation for both real detectors."
+        note = (
+            "Uses this project's automatic threshold detector labels with no added synthetic noise. "
+            "Compare overall detector accuracy on the Results tab."
         )
     else:
-        seed_note = (
-            "Per-incident rankings and service maps show one seed (seed 101), "
-            "while the Results screen averages 5 seeds (101, 202, 303, 404, 505). "
-            "Dataset labels (dataset_label) are synthetic benchmark annotations, not a real detector."
+        note = (
+            "Incident views show one noise test run (seed 101); the Results tab averages 5 runs. "
+            "These benchmark fault labels come from dataset recordings, not a real runtime detector."
         )
     st.markdown(
-        f'<div class="provenance-bar"><strong>Active labels:</strong> {label_desc}<br/>{seed_note}</div>',
+        f'<div class="provenance-bar"><strong>Active label input:</strong> {escape(plain_title)}<br/>{escape(note)}</div>',
         unsafe_allow_html=True,
     )
 
@@ -134,10 +211,10 @@ def _render_reveal_panel(incident_id: str, cond_data: dict[str, Any]) -> set[str
     st.markdown(
         f"""
         <div class="reveal-box">
-          <strong>True root cause(s):</strong> {', '.join(roots)}<br/>
-          <strong>Ranking outcome:</strong> {' ; '.join(rank_notes)}<br/>
-          <strong>Case metadata:</strong> <code>{secret['case_id']}</code> |
-          category: {secret['category']} | fault: {secret['fault_type']} |
+          <strong>True root cause(s):</strong> {escape(', '.join(roots))}<br/>
+          <strong>Ranking outcome:</strong> {escape(' ; '.join(rank_notes))}<br/>
+          <strong>Case metadata:</strong> <code>{escape(secret['case_id'])}</code> |
+          category: {escape(secret['category'])} | fault: {escape(secret['fault_type'])} |
           observable: {'yes' if secret['is_observable'] else 'no (absent from observed traces)'}
         </div>
         """,
@@ -147,112 +224,147 @@ def _render_reveal_panel(incident_id: str, cond_data: dict[str, Any]) -> set[str
 
 
 def _render_incident_screen(incident_id: str, cond_data: dict[str, Any]) -> None:
-    """Screen 1: Plain-English incident summary, top-3 suspects, and closed trace details."""
+    """Screen 1: Check-first callout, plain summary, top-3 suspects, and closed technical details."""
     _render_provenance_banner(cond_data)
     overview = cond_data["overview"]
-    agreement = cond_data["agreement"]
+    agreement = compute_top_k_agreement(
+        cond_data["ranking_care"], cond_data["ranking_soft_care"], cutoff=3
+    )
+
+    care_top3 = cond_data["ranking_care"][:3]
+    soft_top3 = cond_data["ranking_soft_care"][:3]
+    soft_first = soft_top3[0]["service"] if soft_top3 else "none ranked"
+    care_first = care_top3[0]["service"] if care_top3 else "none ranked"
+
+    if soft_first == care_first:
+        check_first_msg = f"Check first: {soft_first} (a suspect, not confirmed)."
+    else:
+        check_first_msg = (
+            f"Check first: {soft_first} (Soft-CARE #1) or {care_first} (CARE #1) "
+            "— both are suspects, not confirmed."
+        )
+
+    st.markdown(
+        f'<div class="check-first-banner"><strong>{escape(check_first_msg)}</strong></div>',
+        unsafe_allow_html=True,
+    )
 
     flagged = overview["flagged_traces"]
     total = overview["total_traces"]
-    metrics_text = (
-        ", ".join(overview["dominant_metrics"])
-        if overview["dominant_metrics"]
-        else "no strong metric shift separated flagged vs unflagged traces"
-    )
-    top_link = overview["top_anomalous_link"]
-    link_text = (
-        f"{top_link['source']} -> {top_link['target']} (peak severity {top_link['max_severity']:.2f})"
-        if top_link and top_link["max_severity"] > 1.0
-        else "no elevated edge severity above baseline"
-    )
+    hist_bins = overview["evidence_histogram"]
+    strongly_abnormal_count = sum(hist_bins[7:])
 
     if flagged == 0:
         what_wrong = (
-            f"0 of {total} traces were flagged under the active label setting across "
-            f"{overview['observed_service_count']} observed services."
+            f"No failing or slow requests were marked across all {total} requests in this incident."
         )
     else:
-        what_wrong = (
-            f"{flagged} of {total} traces were flagged across {overview['observed_service_count']} services "
-            f"({overview['observed_edge_count']} call links). Strongest shifted telemetry: {metrics_text}. "
-            f"Highest single link severity: {link_text}."
+        metric_count = len(overview["dominant_metrics"])
+        shift_sentence = (
+            f"{metric_count} performance measurements shifted noticeably between normal and failing requests."
+            if metric_count > 0
+            else "No single measurement stood out strongly across all requests."
         )
+        what_wrong = (
+            f"{flagged} of {total} requests were marked as failing or slow across "
+            f"{overview['observed_service_count']} services. {shift_sentence}"
+        )
+
+    evidence_sentence = (
+        f"{strongly_abnormal_count} of {total} requests look strongly abnormal based on how far "
+        "their measurements sit from normal history (severity score 0.7 or higher out of 1.0)."
+    )
 
     st.markdown(
         f"""
         <div class="calm-card">
-          <h4 style="margin-top:0;color:#0F172A;">Plain Summary ({incident_id})</h4>
-          <p style="margin-bottom:8px;"><strong>What looks wrong:</strong> {what_wrong}</p>
-          <p style="margin-bottom:0;"><strong>Method agreement:</strong> {agreement['summary']}</p>
+          <h4 style="margin-top:0;margin-bottom:8px;color:#0F172A;">Incident Summary ({escape(incident_id)})</h4>
+          <p style="margin-bottom:6px;"><strong>What looks wrong:</strong> {escape(what_wrong)}</p>
+          <p style="margin-bottom:6px;"><strong>How many requests look strongly abnormal:</strong> {escape(evidence_sentence)}</p>
+          <p style="margin-bottom:0;"><strong>Do CARE and Soft-CARE agree?</strong> {escape(agreement['summary'])}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    col_care, col_soft = st.columns(2)
-    with col_care:
-        st.markdown("**Top 3 suspects — CARE (blend = 0)**")
-        care_top3 = [
-            {
-                "Rank": row["worst_case_rank"],
-                "Service": row["service"],
-                "Suspiciousness score": round(row["score"], 4),
-            }
-            for row in cond_data["ranking_care"][:3]
-        ]
-        st.dataframe(pd.DataFrame(care_top3), hide_index=True, width="stretch")
-
+    col_soft, col_care = st.columns([1.22, 1.0])
     with col_soft:
         st.markdown("**Top 3 suspects — Soft-CARE**")
-        soft_top3 = [
-            {
-                "Rank": row["worst_case_rank"],
-                "Rank change vs CARE": row["rank_change_vs_care"],
-                "Service": row["service"],
-                "Suspiciousness score": round(row["score"], 4),
-            }
-            for row in cond_data["ranking_soft_care"][:3]
-        ]
-        st.dataframe(pd.DataFrame(soft_top3), hide_index=True, width="stretch")
-
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Traces", overview["total_traces"])
-    k2.metric("Flagged traces", overview["flagged_traces"])
-    k3.metric("Observed services", overview["observed_service_count"])
-    k4.metric("Peak trace severity", f"{overview['max_severity']:.2f}")
-
-    st.markdown("**Trace evidence score distribution (0 = normal-like, 1 = anomalous)**")
-    bin_labels = [f"{i/10:.1f}–{(i+1)/10:.1f}" for i in range(10)]
-    hist_df = pd.DataFrame(
-        {"Evidence bin": bin_labels, "Traces": overview["evidence_histogram"]}
-    )
-    hist_chart = (
-        alt.Chart(hist_df)
-        .mark_bar(color="#0F766E", cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
-        .encode(
-            x=alt.X("Evidence bin:N", sort=bin_labels, title="Logistic evidence score"),
-            y=alt.Y("Traces:Q", title="Trace count"),
-            tooltip=["Evidence bin", "Traces"],
+        soft_df = pd.DataFrame(
+            [
+                {
+                    "#": row["worst_case_rank"],
+                    "Move": row["rank_change_vs_care"],
+                    "Service": row["service"],
+                    "Score": f"{row['score']:.4f}",
+                }
+                for row in soft_top3
+            ]
         )
-        .properties(height=220)
-    )
-    st.altair_chart(hist_chart, width="stretch")
+        _render_clean_table(soft_df, right_align_cols={"#", "Score"})
 
-    with st.expander("Show details (sample traces and severity percentiles)", expanded=False):
-        st.write(
-            f"Median trace severity: `{overview['median_severity']}` | "
-            f"90th percentile severity: `{overview['p90_severity']}` | "
-            f"Total invocations: `{overview['invocation_count']}`"
+    with col_care:
+        st.markdown("**Top 3 suspects — CARE**")
+        care_df = pd.DataFrame(
+            [
+                {
+                    "#": row["worst_case_rank"],
+                    "Service": row["service"],
+                    "Score": f"{row['score']:.4f}",
+                }
+                for row in care_top3
+            ]
         )
+        _render_clean_table(care_df, right_align_cols={"#", "Score"})
+
+    k1, k2, k3 = st.columns(3)
+    k1.metric("Total requests (traces)", overview["total_traces"])
+    k2.metric("Flagged requests", overview["flagged_traces"])
+    k3.metric("Strongly abnormal requests", strongly_abnormal_count)
+
+    with st.expander("Show details (evidence chart, sample requests, and raw severity numbers)", expanded=False):
+        top_link = overview["top_anomalous_link"]
+        link_text = (
+            f"{top_link['source']} -> {top_link['target']} ({top_link['max_severity']:.2f})"
+            if top_link
+            else "none"
+        )
+        shifted_list = (
+            ", ".join(overview["dominant_metrics"])
+            if overview["dominant_metrics"]
+            else "none above threshold"
+        )
+        st.markdown(
+            f"""
+            - **Most shifted telemetry columns:** `{escape(shifted_list)}`
+            - **Peak trace severity (historical uninjection baseline, before log compression):** `{overview['max_severity']:,}` (median `{overview['median_severity']}`, 90th pct `{overview['p90_severity']}`)
+            - **Peak call-link severity (current incident window baseline):** `{escape(link_text)}`
+            """
+        )
+
+        bin_labels = [f"{i/10:.1f}–{(i+1)/10:.1f}" for i in range(10)]
+        hist_df = pd.DataFrame({"Evidence bin": bin_labels, "Requests": hist_bins})
+        hist_chart = (
+            alt.Chart(hist_df)
+            .mark_bar(color="#0F766E", cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+            .encode(
+                x=alt.X("Evidence bin:N", sort=bin_labels, title="Abnormality evidence score (0 = normal, 1 = strong anomaly)"),
+                y=alt.Y("Requests:Q", title="Request count"),
+                tooltip=["Evidence bin", "Requests"],
+            )
+            .properties(height=220)
+        )
+        st.altair_chart(hist_chart, width="stretch")
+
         sample_df = pd.DataFrame(cond_data["trace_samples"]).rename(
             columns={
-                "trace_label": "Trace",
-                "hop_count": "Hops",
+                "trace_label": "Request",
+                "hop_count": "Service hops",
                 "input_label": "Input label",
-                "mean_severity": "Mean severity",
+                "mean_severity": "Raw trace severity",
                 "evidence_score": "Evidence (0-1)",
                 "soft_weight": "Soft-CARE weight",
-                "top_edge": "Most severe call link",
+                "top_edge": "Most abnormal link",
             }
         )
         st.dataframe(sample_df, hide_index=True, width="stretch")
@@ -262,13 +374,13 @@ def _render_service_map_screen(
     cond_data: dict[str, Any],
     revealed_roots: set[str],
 ) -> None:
-    """Screen 2: Focused service call map (top suspects + neighbors by default)."""
+    """Screen 2: Focused top-5 suspects and strongest links without scrolling."""
     _render_provenance_banner(cond_data)
     c1, c2 = st.columns([2, 1])
     with c1:
         view_mode = st.radio(
             "Map scope",
-            ["Top suspects and neighbours (default)", "Show all services"],
+            ["Top 5 suspects and strongest links (default)", "Show all services"],
             horizontal=True,
         )
     with c2:
@@ -281,23 +393,21 @@ def _render_service_map_screen(
     show_all = view_mode == "Show all services"
     active_key = "soft_care" if map_method == "Soft-CARE" else "care"
 
-    top_suspects = {
-        row["service"] for row in cond_data["ranking_care"][:3]
-    } | {row["service"] for row in cond_data["ranking_soft_care"][:3]}
-    top_suspects |= revealed_roots
-
     graph_data = cond_data["graph"]
     nodes, edges = select_focused_graph_elements(
         graph_data["nodes"],
         graph_data["edges"],
-        focus_roots=top_suspects,
+        focus_roots=revealed_roots,
         show_all=show_all,
+        top_n_suspects=5,
+        max_edges=12,
+        active_method=active_key,
     )
 
     st.caption(
         f"Showing {len(nodes)} of {len(graph_data['nodes'])} services and "
         f"{len(edges)} of {len(graph_data['edges'])} call links. "
-        "Legend: Teal = top 3 suspect | Amber = rank 4–5 | Slate = neighbour/other"
+        "Teal = top 3 suspect | Amber = rank 4–5 | Slate = other service"
         + (" | Red = revealed root cause" if revealed_roots else "")
     )
     svg_html = build_service_map_svg(
@@ -305,13 +415,15 @@ def _render_service_map_screen(
         edges=edges,
         active_method=active_key,
         revealed_roots=revealed_roots,
+        width=800,
+        height=360,
     )
     st.iframe(
-        f'<html><body style="margin:0;padding:0;background:transparent;">{svg_html}</body></html>',
-        height=540,
+        f'<html><body style="margin:0;padding:0;overflow:hidden;background:#F8FAFC;">{svg_html}</body></html>',
+        height=375,
     )
 
-    with st.expander("Show details (call link weights and PageRank scores)", expanded=False):
+    with st.expander("Show details (call link weights and call counts)", expanded=False):
         edge_df = pd.DataFrame(edges).rename(
             columns={
                 "source": "Caller",
@@ -321,7 +433,7 @@ def _render_service_map_screen(
                 "soft_abn_weight": "Soft-CARE abnormal weight",
                 "care_norm_weight": "CARE normal weight",
                 "soft_norm_weight": "Soft-CARE normal weight",
-                "max_severity": "Peak severity",
+                "max_severity": "Peak link severity",
             }
         )
         st.dataframe(edge_df, hide_index=True, width="stretch")
@@ -331,44 +443,57 @@ def _render_ranking_screen(
     cond_data: dict[str, Any],
     revealed_roots: set[str],
 ) -> None:
-    """Screen 3: Side-by-side CARE and Soft-CARE rankings with technical details closed."""
+    """Screen 3: Side-by-side top-10 (by default) CARE and Soft-CARE rankings."""
     _render_provenance_banner(cond_data)
+    show_all_ranks = st.checkbox("Show all services", value=False, key="ranking_show_all")
+
+    care_rows = cond_data["ranking_care"]
+    soft_rows = cond_data["ranking_soft_care"]
+    if not show_all_ranks:
+        care_rows = care_rows[:10]
+        soft_rows = soft_rows[:10]
+
     st.caption(
-        "Plain view shows ranks, score, and word/arrow rank movement (`↑ up`, `↓ down`, `— same`). "
-        "Open `Show details` below for weighted coverage counts and PageRank importance."
+        "Showing top 10 suspects by default (use Show all services to expand). "
+        "Open Show details below for algorithm settings, weighted coverage counts, and PageRank importance."
     )
 
     care_df = pd.DataFrame(
         [
             {
-                "Rank": row["worst_case_rank"],
+                "#": row["worst_case_rank"],
                 "Service": f"* {row['service']}" if row["service"] in revealed_roots else row["service"],
-                "Suspiciousness score": round(row["score"], 4),
+                "Score": f"{row['score']:.4f}",
             }
-            for row in cond_data["ranking_care"]
+            for row in care_rows
         ]
     )
     soft_df = pd.DataFrame(
         [
             {
-                "Rank": row["worst_case_rank"],
-                "Rank change": row["rank_change_vs_care"],
+                "#": row["worst_case_rank"],
+                "Move": row["rank_change_vs_care"],
                 "Service": f"* {row['service']}" if row["service"] in revealed_roots else row["service"],
-                "Suspiciousness score": round(row["score"], 4),
+                "Score": f"{row['score']:.4f}",
             }
-            for row in cond_data["ranking_soft_care"]
+            for row in soft_rows
         ]
     )
 
-    col_left, col_right = st.columns(2)
+    col_left, col_right = st.columns([1.0, 1.25])
     with col_left:
-        st.subheader("CARE (blend = 0)")
-        st.dataframe(care_df, hide_index=True, width="stretch")
+        st.subheader("CARE")
+        _render_clean_table(care_df, right_align_cols={"#", "Score"})
     with col_right:
-        st.subheader("Soft-CARE (frozen: b=0.25, m=3.5, s=2.0)")
-        st.dataframe(soft_df, hide_index=True, width="stretch")
+        st.subheader("Soft-CARE")
+        _render_clean_table(soft_df, right_align_cols={"#", "Score"})
 
-    with st.expander("Show details (Oef, Onf, Oep, Onp and PageRank node importance)", expanded=False):
+    with st.expander("Show details (Soft-CARE settings, Oef/Onf/Oep/Onp, and PageRank importance)", expanded=False):
+        st.markdown(
+            "- **Frozen Soft-CARE settings:** `blend = 0.25`, `midpoint = 3.5`, `steepness = 2.0`, "
+            "`ranking profile = authors`, `evidence profile = paper`, `full_double_count`.\n"
+            "- **CARE baseline:** `blend = 0.0`."
+        )
         detail_tab1, detail_tab2 = st.tabs(["Soft-CARE details", "CARE details"])
         rename_map = {
             "worst_case_rank": "Rank",
@@ -401,29 +526,77 @@ def _render_ranking_screen(
 
 
 def _render_results_screen(heldout_summary: dict[str, Any]) -> None:
-    """Screen 4: Saved Part 6 held-out accuracy, noise, subgroup, and real-detector charts."""
+    """Screen 4: Held-out evaluation results with What this shows box, percentages, and clean charts."""
+    main = heldout_summary["single_root_main"]
+    by_noise = main["by_noise"]
+    r1_tests = {
+        (row["noise_rate"], row["baseline"]): row
+        for row in main["paired_tests_12_holm"]["r1"]
+    }
+    ov_soft = main["overall_average"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+    ov_care = main["overall_average"]["care_blend_0"]["r1"]["mean"] * 100.0
+    ov_diff = main["overall_paired_differences"]["r1"]["care_blend_0"]
+    det_res = heldout_summary["real_detector"]["results"]
+    auth_r1_vals = [
+        res["single_root"]["r1"] * 100.0 for res in det_res.get("authors", {}).values()
+    ]
+    paper_r1_vals = [
+        res["single_root"]["r1"] * 100.0 for res in det_res.get("paper", {}).values()
+    ]
+    all_real_r1 = auth_r1_vals + paper_r1_vals
+    real_min = min(all_real_r1) if all_real_r1 else 0.0
+    real_max = max(all_real_r1) if all_real_r1 else 0.0
+
+    r1_0_soft = by_noise["0.00"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+    r1_0_care = by_noise["0.00"]["care_blend_0"]["r1"]["mean"] * 100.0
+    r1_5_soft = by_noise["0.05"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+    r1_5_care = by_noise["0.05"]["care_blend_0"]["r1"]["mean"] * 100.0
+    r1_10_soft = by_noise["0.10"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+    r1_10_care = by_noise["0.10"]["care_blend_0"]["r1"]["mean"] * 100.0
+    r1_20_soft = by_noise["0.20"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+    r1_20_care = by_noise["0.20"]["care_blend_0"]["r1"]["mean"] * 100.0
+    r1_30_soft = by_noise["0.30"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+    r1_30_care = by_noise["0.30"]["care_blend_0"]["r1"]["mean"] * 100.0
+    p10 = r1_tests[("0.10", "care_blend_0")]["holm_p_value"]
+    p20 = r1_tests[("0.20", "care_blend_0")]["holm_p_value"]
+    p30 = r1_tests[("0.30", "care_blend_0")]["holm_p_value"]
+
     st.markdown(
-        '<div class="provenance-bar"><strong>Held-out evaluation (140 unseen cases):</strong> '
-        "Noisy label curves average 5 random seeds (101, 202, 303, 404, 505) per noise level. "
-        "R@K uses all 132 single-root cases (<code>user_delay_0430</code> counts as a miss); "
-        "MAR uses the 131 observable cases.</div>",
+        f"""
+        <div class="calm-card">
+          <h4 style="margin-top:0;margin-bottom:8px;color:#0F172A;">What this shows (140 unseen cases)</h4>
+          <ul style="margin-bottom:0;padding-left:20px;">
+            <li><strong>Primary single-root R@1 (Soft-CARE vs CARE):</strong> Equal at 0% noise ({r1_0_soft:.1f}% vs {r1_0_care:.1f}%), slightly lower for Soft-CARE at 5–10% ({r1_5_soft:.1f}% vs {r1_5_care:.1f}% at 5%; {r1_10_soft:.1f}% vs {r1_10_care:.1f}% at 10%, Holm p={p10:.3f}), and higher at 20–30% ({r1_20_soft:.1f}% vs {r1_20_care:.1f}% at 20%, Holm p={p20:.3f}; {r1_30_soft:.1f}% vs {r1_30_care:.1f}% at 30%, <strong>statistically significant</strong>, Holm p={p30:.4f}).</li>
+            <li><strong>Overall average across 6 noise levels:</strong> {ov_soft:.1f}% vs {ov_care:.1f}% ({ov_diff['mean_difference']*100:+.1f} percentage points, raw p={ov_diff['p_value']:.3f}) — the average gain is <strong>not statistically significant</strong>.</li>
+            <li><strong>Real-detector runs:</strong> Results using this project's uncalibrated Stage 1 detectors are poor for every method ({real_min:.1f}% to {real_max:.1f}% single-root R@1).</li>
+          </ul>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
-    st.subheader("Primary result: Single-root R@1 — Soft-CARE vs CARE (95% bootstrap CIs)")
+    st.markdown(
+        '<div class="provenance-bar"><strong>Counting rule:</strong> '
+        "Noisy label curves average 5 random seeds (101, 202, 303, 404, 505) per noise level. "
+        "Recall@K covers all 132 single-root cases (one unobservable case counts as a miss); "
+        "MAR (lower is better) averages over the 131 observable cases.</div>",
+        unsafe_allow_html=True,
+    )
+
+    st.subheader("Primary result: Single-root R@1 (%) — Soft-CARE vs CARE (95% bootstrap CIs)")
     primary_df = build_primary_r1_dataframe(heldout_summary)
     color_scale = alt.Scale(
-        domain=["CARE (blend = 0)", "Soft-CARE (frozen)"],
+        domain=["CARE", "Soft-CARE"],
         range=["#64748B", "#0F766E"],
     )
     band = (
         alt.Chart(primary_df)
         .mark_errorband()
         .encode(
-            x=alt.X("noise_pct:Q", title="Label flip noise (%)"),
-            y=alt.Y("ci_low:Q", title="Recall@1"),
-            y2="ci_high:Q",
-            color=alt.Color("method:N", scale=color_scale, title="Method"),
+            x=alt.X("noise_pct:Q", title="Added label errors (%)"),
+            y=alt.Y("ci_low_pct:Q", title="Recall@1 (%)", scale=alt.Scale(domain=[0, 100])),
+            y2="ci_high_pct:Q",
+            color=alt.Color("method:N", scale=color_scale, title="Method", legend=alt.Legend(orient="bottom")),
         )
     )
     line = (
@@ -431,97 +604,140 @@ def _render_results_screen(heldout_summary: dict[str, Any]) -> None:
         .mark_line(point=True, strokeWidth=2.5)
         .encode(
             x="noise_pct:Q",
-            y="r1:Q",
-            color=alt.Color("method:N", scale=color_scale, title="Method"),
-            tooltip=["noise_label", "method", alt.Tooltip("r1:Q", format=".4f"), alt.Tooltip("holm_p_vs_care:Q", format=".5f")],
+            y="r1_pct:Q",
+            color=alt.Color("method:N", scale=color_scale, title="Method", legend=alt.Legend(orient="bottom")),
+            tooltip=[
+                alt.Tooltip("noise_label:N", title="Noise"),
+                alt.Tooltip("method:N", title="Method"),
+                alt.Tooltip("r1_pct:Q", title="R@1 (%)", format=".1f"),
+                alt.Tooltip("holm_p_vs_care:Q", title="Holm p", format=".5f"),
+            ],
         )
     )
     st.altair_chart((band + line).properties(height=300), width="stretch")
 
-    st.subheader("Noise robustness across all 5 methods")
+    st.subheader("Noise curves across all 5 methods")
     metric_choice = st.radio(
-        "Metric", ["R@1", "R@3", "R@5", "MAR"], horizontal=True, key="results_metric_choice"
+        "Metric",
+        ["R@1 (%)", "R@3 (%)", "R@5 (%)", "MAR (lower is better)"],
+        horizontal=True,
+        key="results_metric_choice",
     )
     curves_df = build_all_methods_curve_dataframe(heldout_summary)
     all_scale = alt.Scale(
-        domain=[
-            "Soft-CARE (frozen)",
-            "CARE (blend = 0)",
-            "Plain SBFL",
-            "Severity only (b = 1)",
-            "Severity-once ablation",
-        ],
+        domain=["Soft-CARE", "CARE", "Plain SBFL", "Severity only", "Severity-once ablation"],
         range=["#0F766E", "#475569", "#94A3B8", "#D97706", "#2563EB"],
+    )
+    y_encoding = (
+        alt.Y(f"{metric_choice}:Q", title=metric_choice, scale=alt.Scale(domain=[0, 100]))
+        if metric_choice != "MAR (lower is better)"
+        else alt.Y(f"{metric_choice}:Q", title="MAR (lower is better)")
     )
     curve_chart = (
         alt.Chart(curves_df)
         .mark_line(point=True, strokeWidth=2.2)
         .encode(
-            x=alt.X("noise_pct:Q", title="Label flip noise (%)"),
-            y=alt.Y(f"{metric_choice}:Q", title=metric_choice),
-            color=alt.Color("method:N", scale=all_scale, title="Method"),
-            tooltip=["noise_pct", "method", alt.Tooltip(f"{metric_choice}:Q", format=".4f")],
+            x=alt.X("noise_pct:Q", title="Added label errors (%)"),
+            y=y_encoding,
+            color=alt.Color("method:N", scale=all_scale, title="Method", legend=alt.Legend(orient="bottom")),
+            tooltip=["noise_pct", "method", alt.Tooltip(f"{metric_choice}:Q", format=".2f")],
         )
         .properties(height=300)
     )
     st.altair_chart(curve_chart, width="stretch")
 
-    col_ft, col_cat = st.columns(2)
-    with col_ft:
-        st.markdown("**Average R@1 by fault type (6 noise levels)**")
-        ft_df = build_subgroup_dataframe(heldout_summary, "by_fault_type")
-        ft_chart = (
-            alt.Chart(ft_df[ft_df["method"].isin(["CARE (blend = 0)", "Soft-CARE (frozen)", "Plain SBFL"])])
-            .mark_bar()
-            .encode(
-                x=alt.X("method:N", title=None, axis=alt.Axis(labels=False)),
-                y=alt.Y("R@1:Q", scale=alt.Scale(domain=[0, 1])),
-                color=alt.Color("method:N", scale=all_scale, title="Method"),
-                column=alt.Column("subgroup:N", title="Fault type"),
-                tooltip=["subgroup", "method", alt.Tooltip("R@1:Q", format=".4f"), alt.Tooltip("MAR:Q", format=".3f")],
-            )
-            .properties(height=210, width=110)
-        )
-        st.altair_chart(ft_chart)
+    st.subheader("Subgroup breakdowns (average R@1 across 6 noise levels)")
+    three_scale = alt.Scale(
+        domain=["Plain SBFL", "CARE", "Soft-CARE"],
+        range=["#94A3B8", "#475569", "#0F766E"],
+    )
 
-    with col_cat:
-        st.markdown("**Average R@1 by category (6 noise levels)**")
-        cat_df = build_subgroup_dataframe(heldout_summary, "by_category")
-        cat_chart = (
-            alt.Chart(cat_df[cat_df["method"].isin(["CARE (blend = 0)", "Soft-CARE (frozen)", "Plain SBFL"])])
-            .mark_bar()
-            .encode(
-                x=alt.X("method:N", title=None, axis=alt.Axis(labels=False)),
-                y=alt.Y("R@1:Q", scale=alt.Scale(domain=[0, 1])),
-                color=alt.Color("method:N", scale=all_scale, title="Method"),
-                column=alt.Column("subgroup:N", title="Category"),
-                tooltip=["subgroup", "method", alt.Tooltip("R@1:Q", format=".4f"), alt.Tooltip("MAR:Q", format=".3f")],
-            )
-            .properties(height=210, width=110)
+    st.markdown("**By fault type**")
+    ft_df = build_subgroup_dataframe(heldout_summary, "by_fault_type")
+    ft_chart = (
+        alt.Chart(ft_df)
+        .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        .encode(
+            x=alt.X("subgroup:N", title="Fault type", axis=alt.Axis(labelAngle=0, labelLimit=240)),
+            xOffset=alt.XOffset("method:N", sort=["Plain SBFL", "CARE", "Soft-CARE"]),
+            y=alt.Y("R@1 (%):Q", title="Average R@1 (%)", scale=alt.Scale(domain=[0, 100])),
+            color=alt.Color("method:N", scale=three_scale, title="Method", legend=alt.Legend(orient="bottom")),
+            tooltip=["subgroup", "method", alt.Tooltip("R@1 (%):Q", format=".1f"), alt.Tooltip("MAR (lower is better):Q", format=".2f")],
         )
-        st.altair_chart(cat_chart)
+        .properties(height=270)
+    )
+    st.altair_chart(ft_chart, width="stretch")
+
+    st.markdown("**By category**")
+    cat_df = build_subgroup_dataframe(heldout_summary, "by_category")
+    cat_chart = (
+        alt.Chart(cat_df)
+        .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        .encode(
+            x=alt.X("subgroup:N", title="Benchmark category", axis=alt.Axis(labelAngle=0, labelLimit=240)),
+            xOffset=alt.XOffset("method:N", sort=["Plain SBFL", "CARE", "Soft-CARE"]),
+            y=alt.Y("R@1 (%):Q", title="Average R@1 (%)", scale=alt.Scale(domain=[0, 100])),
+            color=alt.Color("method:N", scale=three_scale, title="Method", legend=alt.Legend(orient="bottom")),
+            tooltip=["subgroup", "method", alt.Tooltip("R@1 (%):Q", format=".1f"), alt.Tooltip("MAR (lower is better):Q", format=".2f")],
+        )
+        .properties(height=270)
+    )
+    st.altair_chart(cat_chart, width="stretch")
 
     tab_dbl, tab_det = st.tabs(["Double-root (8 cases)", "Real Stage 1 detector"])
     with tab_dbl:
+        dbl_avg = heldout_summary["double_root"]["overall_average"]
+        st.info(
+            f"Note: There are only {heldout_summary['counts']['double_root']} double-root cases (small sample). "
+            f"On these 8 cases, Severity only scores highest "
+            f"({dbl_avg['severity_only']['r1']*100:.1f}% average Any R@1 vs "
+            f"{dbl_avg['soft_care_frozen']['r1']*100:.1f}% Soft-CARE and "
+            f"{dbl_avg['care_blend_0']['r1']*100:.1f}% CARE)."
+        )
         dbl_df = build_double_root_dataframe(heldout_summary)
         dbl_chart = (
             alt.Chart(dbl_df)
             .mark_line(point=True, strokeWidth=2)
             .encode(
-                x=alt.X("noise_pct:Q", title="Label flip noise (%)"),
-                y=alt.Y("Any R@1:Q", title="Any-root R@1"),
-                color=alt.Color("method:N", scale=all_scale, title="Method"),
-                tooltip=["noise_pct", "method", alt.Tooltip("Any R@1:Q", format=".4f"), alt.Tooltip("Both FR@2:Q", format=".4f")],
+                x=alt.X("noise_pct:Q", title="Added label errors (%)"),
+                y=alt.Y("Any R@1 (%):Q", title="Any-root R@1 (%)", scale=alt.Scale(domain=[0, 100])),
+                color=alt.Color("method:N", scale=all_scale, title="Method", legend=alt.Legend(orient="bottom")),
+                tooltip=["noise_pct", "method", alt.Tooltip("Any R@1 (%):Q", format=".1f"), alt.Tooltip("Both FR@2 (%):Q", format=".1f")],
             )
-            .properties(height=260)
+            .properties(height=280)
         )
         st.altair_chart(dbl_chart, width="stretch")
     with tab_det:
         det_stats_df, det_rca_df = build_real_detector_dataframe(heldout_summary)
         st.markdown("**Stage 1 detector quality on 140 held-out cases**")
-        st.dataframe(det_stats_df, hide_index=True, width="stretch")
-        st.markdown("**Downstream localization using real Stage 1 detector labels**")
-        st.dataframe(det_rca_df, hide_index=True, width="stretch")
+        _render_clean_table(
+            det_stats_df,
+            right_align_cols={"Precision (%)", "Recall (%)", "Flagged traces (%)", "Fallback (%)", "All-flagged cases"},
+        )
+        st.markdown("**Downstream localization using real Stage 1 detector labels (MAR: lower is better)**")
+        single_rca_df = det_rca_df[
+            ["Detector", "Method", "Single R@1 (%)", "Single R@3 (%)", "Single R@5 (%)", "Single MAR (lower is better)"]
+        ].rename(
+            columns={
+                "Single R@1 (%)": "R@1%",
+                "Single R@3 (%)": "R@3%",
+                "Single R@5 (%)": "R@5%",
+                "Single MAR (lower is better)": "MAR ↓",
+            }
+        )
+        st.caption("Single-root (132 cases; 131 observable for MAR)")
+        _render_clean_table(single_rca_df, right_align_cols={"R@1%", "R@3%", "R@5%", "MAR ↓"})
+
+        double_rca_df = det_rca_df[
+            ["Detector", "Method", "Double R@1 (%)", "Double MAR (lower is better)"]
+        ].rename(
+            columns={
+                "Double R@1 (%)": "Any R@1%",
+                "Double MAR (lower is better)": "MAR ↓",
+            }
+        )
+        st.caption("Double-root (8 cases)")
+        _render_clean_table(double_rca_df, right_align_cols={"Any R@1%", "MAR ↓"})
 
 
 def main() -> None:
@@ -546,7 +762,6 @@ def main() -> None:
 
     incident_ids = [row["incident_id"] for row in index_data["incidents"]]
     conditions = index_data["conditions"]
-    cond_titles = {c["condition_id"]: c["title"] for c in conditions}
     cond_ids = [c["condition_id"] for c in conditions]
     default_cond_idx = cond_ids.index(index_data.get("default_condition_id", "clean_0"))
 
@@ -557,11 +772,11 @@ def main() -> None:
             "Label / noise condition",
             cond_ids,
             index=default_cond_idx,
-            format_func=lambda cid: cond_titles[cid],
+            format_func=lambda cid: CONDITION_SELECT_LABELS.get(cid, cid),
         )
         st.caption(
-            "Default is 0% noise. Incident rankings use seed 101 for noisy runs; "
-            "the Results screen averages 5 seeds."
+            "Defaults to 0% added errors. Per-incident views use 1 test run; "
+            "the Results tab averages 5 runs."
         )
 
     incident_payload = _cached_incident(selected_incident_id)

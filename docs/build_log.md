@@ -819,3 +819,44 @@ Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_p
    `test_exported_dashboard_blinding_and_exact_match_with_heldout_results` asserts exact equality of CARE and Soft-CARE worst-case ranks across all `140` incidents in `clean_0`, `noise_20`, and `real_authors` against the exact slice checkpoints in `results/part6_heldout_checkpoints/`, and Screen 4 reads `results/part6_heldout_results.json` directly.
 3. **Why does the Service map show only top suspects and 1-hop neighbors by default?**
    TrainTicket cases often contain 25–40 services and over 100 call links. Showing every edge simultaneously creates visual clutter; focusing on CARE + Soft-CARE's top-3 suspects and their direct callers/callees keeps root-cause neighborhoods clear in under two minutes while retaining a `"Show all services"` toggle for full inspection.
+
+
+---
+
+## Task 21 (Part 7 Polish): Light Theme, Plain Summary, Display Fixes, and Visual Verification
+
+### 1. What was built and which files changed
+- [.streamlit/config.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.streamlit/config.toml): Added explicit Streamlit light theme (`base = "light"`, calm `#F8FAFC` / `#F1F5F9` / `#0F766E` / `#1E293B` palette).
+- [src/care_rca/dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/dashboard_data.py): Switched default service map focus to strictly top-5 suspects and up to 12 strongest links, staggered layout rows with curved directional paths and upper/lower label placement to avoid overlap, and converted Results chart columns (`R@K (%)`, `Any R@1 (%)`, `MAR (lower is better)`) to percentages and explicit lower-is-better labels.
+- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py):
+  - **Incident**: Added `"Check first: <suspect> (a suspect, not confirmed)."` banner, shortened condition labels, replaced histogram on main view with 1 plain sentence (moving chart + raw trace/link severity numbers into `Show details`), and rendered top-3 tables via responsive HTML tables (`_render_clean_table`) so zero columns clip.
+  - **Service map**: Staggered non-overlapping 2-row default top-5 view fitting without scrolling (`Show all services` option preserved).
+  - **Ranking**: Defaulted to Top 10 with no inner scrolling (`Show all services` option preserved), kept `Move` (`↑ up`, `↓ down`, `— same`) on one line, and moved `blend/midpoint/steepness` settings into `Show details`.
+  - **Results**: Removed case identifier from banner (`"one unobservable case counts as a miss"`), added dynamic `"What this shows"` box summarizing primary R@1 noise behavior, Holm significance, non-significant overall average (`+1.4%`, `p = 0.217`), and poor real-detector results (`2.3%–10.6%`), switched subgroup bar charts to full-width 3-method grouped charts (`axis.labelLimit=240`, bottom legend), added small-sample note (`8` cases, `Severity only` highest) on Double-root, and split Real Stage 1 detector tables cleanly.
+- [tests/test_part7_dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part7_dashboard.py): Added `test_no_case_names_leak_in_app_code_or_pre_reveal_ui` checking all `200` `case_id`s across UI source files, blind index JSON, and rendered `AppTest` output.
+
+### 2. Why it was done this way (including the `87,318,409` severity finding)
+- Verified in `scripts/export_dashboard_data.py` & `src/care_rca/soft_care.py` (`INC-001` -> `user_abort_1011`, trace `443ad887fe3e41585ab97010572b95a9`, 1 invocation `ts-cancel-service -> ts-cancel-service`): `top_anomalous_link` came from `annotated_by_profile["authors"]` (`empirical` baseline, `istio-ingressgateway -> ts-cancel-service = 37.57`), while `max_severity` (`87,318,409.15`) came from `mean_severity_by_source["paper"]` (`uninjection` history `count = 12,001`). The `87.3M` product arises because `file_read_rate = 6052.55` vs uninjection `mean = 0.0, std = 0.0` (floored to `0.01`, ratio `605,254.61×`), multiplied across `mem_use_percent` (`5.13×`), `mem_use_amount` (`7.36×`), `net_receive_rate` (`2.44×`), and `net_send_rate` (`1.57×`). Not a calculation bug — Soft-CARE takes `log(87,318,409) = 18.285` cleanly before logistic clamping — so moving both raw figures into `Show details` with explicit profile labels eliminates UI confusion without altering any numbers.
+- **Alternative rejected**: Continuing with `st.dataframe` in narrow columns or recalculating severity inside export. Browser screenshots showed `st.dataframe` clipped `Score` and `MAR ↓` columns at `1280x800`, whereas compact CSS HTML tables rendered all columns cleanly with zero horizontal overflow.
+
+### 3. How the data flows, in simple English
+Display-only changes: `app/dashboard.py` and `src/care_rca/dashboard_data.py` read the exact same frozen JSONs (`results/dashboard/` and `results/part6_heldout_results.json`), keeping algorithms, frozen parameters, rankings, and exported result files untouched.
+
+### 4. Commands to test and verify, and observed output
+- Automated suite (with slow 200-case equivalence check deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`49 passed, 1 deselected in 8.07s`**.
+- Live browser screenshot inspection at `1280x800` across all `4` tabs (`http://localhost:8502`, light theme active): Verified clean contrast, non-overlapping SVG labels, no clipped columns or horizontal page scrollbars on `Incident`, `Service map`, `Ranking`, and `Results` (including `By category` and `Real Stage 1 detector` tables).
+
+### 5. What could break
+- Live user review in your browser (`http://localhost:8501`) is still required before marking Checklist Rows 11 and 13 `Done`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did one trace reach raw severity `87,318,409` while Soft-CARE still produced a valid `0..1` weight?**
+   CARE defines `alpha_I` as a product across affected metrics (`Eq. 2`). When `file_read_rate` was `0.0` everywhere in `uninjection` history (`std = 0` -> floor `0.01`), a burst of `6052.55` gave factor `605,254.6×`, which multiplied by other shifted resource metrics yielded `8.73e7`. Soft-CARE applies `log(mean_severity)` inside `logistic(...)`, compressing `8.73e7` to `18.285` and bounding `evidence(T)` cleanly inside `[0, 1]`.
+2. **Why did we keep both `authors` link severity and `paper` trace severity unchanged?**
+   Because Part 6 froze `ranking_profile = "authors"` alongside `evidence_severity_source = "paper"` on the tuning split. Changing either calculation after seeing held-out outputs would violate protocol freeze; moving both raw values into `"Show details"` with clear profile labels resolves the UI ambiguity cleanly.
+3. **Why did we avoid showing `user_delay_0430` or `case_id`s on the Results screen?**
+   Because `case_id` strings follow `<root_cause>_<fault_type>_<date>`, leaking case names anywhere outside `Reveal` weakens blinding checks across the interface and Part 8's prompt audit.

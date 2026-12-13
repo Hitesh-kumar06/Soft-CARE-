@@ -1,4 +1,4 @@
-"""Automated consistency and blinding tests for the Part 7 dashboard."""
+"""Automated consistency, blinding, and UI layout tests for the Part 7 dashboard."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from care_rca.dashboard_data import (
     build_all_methods_curve_dataframe,
     build_primary_r1_dataframe,
     build_service_map_svg,
+    build_subgroup_dataframe,
     compute_top_k_agreement,
     format_rank_change,
     load_dashboard_index,
@@ -23,6 +24,7 @@ from care_rca.dashboard_data import (
 DASHBOARD_DIR = Path("results/dashboard")
 HELDOUT_RESULTS_PATH = Path("results/part6_heldout_results.json")
 CHECKPOINTS_DIR = Path("results/part6_heldout_checkpoints")
+SPLIT_PATH = Path("configs/dataset_split.json")
 
 
 def test_format_rank_change_and_agreement_helpers() -> None:
@@ -48,23 +50,25 @@ def test_format_rank_change_and_agreement_helpers() -> None:
 
 
 def test_focused_service_map_selection_and_svg_render() -> None:
-    """Default service map shows top suspects plus 1-hop neighbors unless show_all=True."""
+    """Default service map shows only top-5 suspects and strongest links unless show_all=True."""
     nodes = [
-        {"service": "s1", "care_rank": 1, "soft_rank": 1, "care_score": 0.9, "soft_score": 0.9},
-        {"service": "s2", "care_rank": 2, "soft_rank": 2, "care_score": 0.6, "soft_score": 0.7},
-        {"service": "far", "care_rank": 9, "soft_rank": 9, "care_score": 0.1, "soft_score": 0.1},
+        {"service": f"s{i}", "care_rank": i, "soft_rank": i, "care_score": 1.0 / i, "soft_score": 1.0 / i}
+        for i in range(1, 9)
     ]
     edges = [
-        {"source": "s1", "target": "s2", "raw_calls": 5, "max_severity": 4.0, "care_abn_weight": 5.0, "soft_abn_weight": 5.0},
-        {"source": "far", "target": "other_far", "raw_calls": 1, "max_severity": 1.0, "care_abn_weight": 0.0, "soft_abn_weight": 0.0},
+        {"source": "s1", "target": "s2", "raw_calls": 10, "max_severity": 4.0, "care_abn_weight": 8.0, "soft_abn_weight": 8.0},
+        {"source": "s1", "target": "s7", "raw_calls": 5, "max_severity": 2.0, "care_abn_weight": 3.0, "soft_abn_weight": 3.0},
+        {"source": "s7", "target": "s8", "raw_calls": 1, "max_severity": 1.0, "care_abn_weight": 0.0, "soft_abn_weight": 0.0},
     ]
-    sub_nodes, sub_edges = select_focused_graph_elements(nodes, edges, focus_roots={"s1"}, show_all=False)
-    assert {n["service"] for n in sub_nodes} == {"s1", "s2"}
+    sub_nodes, sub_edges = select_focused_graph_elements(
+        nodes, edges, focus_roots=set(), show_all=False, top_n_suspects=5, max_edges=12
+    )
+    assert {n["service"] for n in sub_nodes} == {"s1", "s2", "s3", "s4", "s5"}
     assert len(sub_edges) == 1
 
-    all_nodes, all_edges = select_focused_graph_elements(nodes, edges, focus_roots={"s1"}, show_all=True)
-    assert len(all_nodes) == 3
-    assert len(all_edges) == 2
+    all_nodes, all_edges = select_focused_graph_elements(nodes, edges, focus_roots=set(), show_all=True)
+    assert len(all_nodes) == 8
+    assert len(all_edges) == 3
 
     svg = build_service_map_svg(sub_nodes, sub_edges, active_method="soft_care", revealed_roots={"s1"})
     assert "<svg" in svg and "</svg>" in svg and "s1 (#1)" in svg
@@ -79,7 +83,6 @@ def test_exported_dashboard_blinding_and_exact_match_with_heldout_results() -> N
     assert index["default_condition_id"] == "clean_0"
     assert len(index["incidents"]) == 140
 
-    # Index rows must contain ONLY anonymous incident_id (no hints like observable or single/double).
     for row in index["incidents"]:
         assert list(row.keys()) == ["incident_id"]
         assert row["incident_id"].startswith("INC-")
@@ -92,8 +95,12 @@ def test_exported_dashboard_blinding_and_exact_match_with_heldout_results() -> N
     curves_df = build_all_methods_curve_dataframe(heldout)
     assert len(primary_df) == 12
     assert len(curves_df) == 30
+    assert "MAR (lower is better)" in curves_df.columns
+    assert primary_df["r1_pct"].max() > 1.0
 
-    # Check blinding & rank consistency across all 140 exported incidents vs saved checkpoints.
+    ft_df = build_subgroup_dataframe(heldout, "by_fault_type")
+    assert set(ft_df["method"].unique()) == {"Plain SBFL", "CARE", "Soft-CARE"}
+
     cond_to_slice = {
         "clean_0": ("care_blend_0__n0.00__s101.json", "soft_care_frozen__n0.00__s101.json"),
         "noise_20": ("care_blend_0__n0.20__s101.json", "soft_care_frozen__n0.20__s101.json"),
@@ -113,7 +120,6 @@ def test_exported_dashboard_blinding_and_exact_match_with_heldout_results() -> N
         inc_text = (DASHBOARD_DIR / "incidents" / f"{inc_id}.json").read_text(encoding="utf-8")
         secret = load_reveal_secret(DASHBOARD_DIR, inc_id)
 
-        # Case name, file path, and secret keys must never appear inside blind incident files.
         assert secret["case_id"] not in inc_text
         assert secret["relative_path"] not in inc_text
         assert ".pkl" not in inc_text
@@ -134,24 +140,40 @@ def test_exported_dashboard_blinding_and_exact_match_with_heldout_results() -> N
                 assert soft_ranks.get(root) == exp_s
 
 
-def test_streamlit_dashboard_app_renders_and_gates_reveal() -> None:
-    """Verify headless Streamlit app renders all tabs, defaults to 0% noise, and gates Reveal."""
+def test_no_case_names_leak_in_app_code_or_pre_reveal_ui() -> None:
+    """Confirm zero case_ids (including user_delay_0430) appear in UI code or pre-Reveal screens."""
+    split = json.loads(SPLIT_PATH.read_text(encoding="utf-8"))
+    all_case_ids = [row["case_id"] for row in split["tuning"] + split["evaluation"]]
+
+    repo_root = Path(__file__).resolve().parent.parent
+    dashboard_code = (repo_root / "app" / "dashboard.py").read_text(encoding="utf-8")
+    helper_code = (repo_root / "src" / "care_rca" / "dashboard_data.py").read_text(encoding="utf-8")
+    index_text = (repo_root / DASHBOARD_DIR / "incident_index.json").read_text(encoding="utf-8")
+
+    for cid in all_case_ids:
+        assert cid not in dashboard_code, f"Case ID {cid} found in app/dashboard.py"
+        assert cid not in helper_code, f"Case ID {cid} found in dashboard_data.py"
+        assert cid not in index_text, f"Case ID {cid} found in incident_index.json"
+
     if not (DASHBOARD_DIR / "incident_index.json").is_file():
         pytest.skip("Exported dashboard artifacts missing; run scripts/export_dashboard_data.py first.")
 
     from streamlit.testing.v1 import AppTest
 
-    app_path = Path(__file__).resolve().parent.parent / "app" / "dashboard.py"
-    at = AppTest.from_file(app_path, default_timeout=25).run()
+    at = AppTest.from_file(repo_root / "app" / "dashboard.py", default_timeout=25).run()
     assert not at.exception
     assert at.selectbox[0].value == "INC-001"
     assert at.selectbox[1].value == "clean_0"
 
-    secret = load_reveal_secret(DASHBOARD_DIR, "INC-001")
     before_text = " ".join(str(m.value) for m in at.markdown)
-    assert secret["case_id"] not in before_text
+    assert "Check first:" in before_text
+    assert "What this shows" in before_text
     assert "True root cause(s):" not in before_text
+    for cid in all_case_ids:
+        assert cid not in before_text, f"Case ID {cid} leaked into rendered UI before Reveal"
 
+    # Clicking Reveal unlocks secret metadata only for the active incident.
+    secret = load_reveal_secret(DASHBOARD_DIR, "INC-001")
     at.button[0].click().run()
     assert not at.exception
     after_text = " ".join(str(m.value) for m in at.markdown)
