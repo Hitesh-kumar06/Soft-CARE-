@@ -142,7 +142,7 @@ This document records every place where the CARE paper (`IEEE Transactions on So
 
 ## 10. Named Configuration Presets & Main Reproduction Profile Decision
 
-Defined in [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml) and [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py):
+Defined in [configs/profiles.yaml](../configs/profiles.yaml) and [src/care_rca/config.py](../src/care_rca/config.py):
 
 | Profile | Role | `baseline_mode` | `std_floor_mode` | `normal_edge_weight_mode` | `allowed_metrics` |
 | --- | --- | --- | --- | --- | --- |
@@ -150,7 +150,7 @@ Defined in [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_
 | `paper` | Paper-text comparison profile | `historical` | `project_unified` (paper gives no `std` floor) | `frequency` | All case metrics (`null`) |
 | `diagnostic_lat_http` | Labelled diagnostic only | `historical` | `project_unified` | `frequency` | `["latency", "http_status"]` |
 
-**Why `authors` is the main reproduction profile**: Stage 1 diagnostics ([care_stage1_diagnostics.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_diagnostics.json)) showed that the `paper` 9-metric historical baseline flags `79.47%` of all traces (`80.73%` in microservice cases) and yields `33/200` empty normal graphs (`32` microservice, `1` double_roots) due to cross-run baseline drift in `mem_use_amount` (`52.73%` normal-trace false-positive rate on its own), `mem_use_percent` (`39.90%`), `net_receive_rate` (`36.70%`), `cpu_use` (`35.38%`), and `net_send_rate` (`35.01%`). Meanwhile, `authors` reproduces `reference_care`'s actual Stage 1 implementation (`0/200` empty normal graphs). `diagnostic_lat_http` is kept strictly as a labelled diagnostic rather than a main profile.
+**Why `authors` is the main reproduction profile**: Stage 1 diagnostics ([care_stage1_diagnostics.json](../results/care_stage1_diagnostics.json)) showed that the `paper` 9-metric historical baseline flags `79.47%` of all traces (`80.73%` in microservice cases) and yields `33/200` empty normal graphs (`32` microservice, `1` double_roots) due to cross-run baseline drift in `mem_use_amount` (`52.73%` normal-trace false-positive rate on its own), `mem_use_percent` (`39.90%`), `net_receive_rate` (`36.70%`), `cpu_use` (`35.38%`), and `net_send_rate` (`35.01%`). Meanwhile, `authors` reproduces `reference_care`'s actual Stage 1 implementation (`0/200` empty normal graphs). `diagnostic_lat_http` is kept strictly as a labelled diagnostic rather than a main profile.
 
 ---
 

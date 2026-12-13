@@ -3,8 +3,8 @@
 ## Task 1: Project Rules Setup (`AGENTS.md`)
 
 ### 1. What you built and which files changed
-- Created [AGENTS.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/AGENTS.md) at the repository root containing the mentoring role, laptop hardware constraints (8 GB RAM, Intel i5, integrated graphics), code style standards, working rules, and post-task reporting format.
-- Created [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md) to track reports after every task.
+- Created [AGENTS.md](../AGENTS.md) at the repository root containing the mentoring role, laptop hardware constraints (8 GB RAM, Intel i5, integrated graphics), code style standards, working rules, and post-task reporting format.
+- Created [docs/build_log.md](../docs/build_log.md) to track reports after every task.
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Placing the rules in `AGENTS.md` at the repository root gives a single, version-controlled source of truth that is automatically visible to coding assistants and easy for a team to maintain. Grouping rules into Hardware Constraints, Code Style, Working Rules, and Post-Task Reporting keeps them quick to scan before each task.
@@ -37,9 +37,9 @@ Expected output: a table listing `AGENTS.md` and `build_log.md` with their non-z
 ## Task 2: Reference Repository Audit & Project Architecture Proposal
 
 ### 1. What you built and which files changed
-- Cloned the authors' repository into [reference_care](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care) without modifying any files inside it.
-- Read and audited the CARE paper and key files across `reference_care/`, including [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/README.md), [trainticket_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/trainticket_config.py), [CARE/run_selecting_features.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/run_selecting_features.py), [CARE/AnomalyDetection_alphacomputation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/AnomalyDetection_alphacomputation.py), [CARE/weightedSpectrumAnalysis.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/weightedSpectrumAnalysis.py), [CARE/GNN_Parallelization/GNN.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/GNN_Parallelization/GNN.py), [CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py), and baseline/second-dataset scripts.
-- Appended this audit report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md). No project source code was written.
+- Cloned the authors' repository into [reference_care](../reference_care) without modifying any files inside it.
+- Read and audited the CARE paper and key files across `reference_care/`, including [README.md](../reference_care/README.md), [trainticket_config.py](../reference_care/trainticket_config.py), [CARE/run_selecting_features.py](../reference_care/CARE/run_selecting_features.py), [CARE/AnomalyDetection_alphacomputation.py](../reference_care/CARE/AnomalyDetection_alphacomputation.py), [CARE/weightedSpectrumAnalysis.py](../reference_care/CARE/weightedSpectrumAnalysis.py), [CARE/GNN_Parallelization/GNN.py](../reference_care/CARE/GNN_Parallelization/GNN.py), [CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py](../reference_care/CARE/GNN_Parallelization/GNN_SpectrumAnalysis.py), and baseline/second-dataset scripts.
+- Appended this audit report to [docs/build_log.md](../docs/build_log.md). No project source code was written.
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Auditing `reference_care` against the paper before writing any project code reveals hardcoded paths, missing evaluation scripts, paper-vs-code discrepancies, and heavy optional dependencies (`tensorflow`, `torch_geometric`) that would waste RAM on an 8 GB i5 laptop if blindly installed.
@@ -72,9 +72,9 @@ Expected output: empty output with exit code `0` (meaning zero modified or untra
 ## Task 3: CARE Stage Mapping & Abnormal-Trace Labelling Audit
 
 ### 1. What you built and which files changed
-- No project code or directories were created yet; [reference_care](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care) remains unmodified.
-- Confirmed [AGENTS.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/AGENTS.md) exists (29 lines, 1,457 bytes) and audited abnormal-trace labelling and CARE stage locations across all Python scripts in `reference_care/`.
-- Appended this audit summary to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+- No project code or directories were created yet; [reference_care](../reference_care) remains unmodified.
+- Confirmed [AGENTS.md](../AGENTS.md) exists (29 lines, 1,457 bytes) and audited abnormal-trace labelling and CARE stage locations across all Python scripts in `reference_care/`.
+- Appended this audit summary to [docs/build_log.md](../docs/build_log.md).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Checking how every script in `reference_care` defines abnormal traces before creating folders or code prevents silent baseline-comparison mismatches (e.g., comparing CARE using `predict == 1.0` against Regular SBFL using `http_status` 400–599 or MicroRank using the union of both).
@@ -108,9 +108,9 @@ Expected output: `True` followed by empty git status output (exit code `0`).
 
 ### 1. What you built and which files changed
 - Created approved folder structure: `configs/`, `data/raw/`, `data/processed/`, `results/` (top-level so Git tracks it), `scripts/`, `src/care_rca/`, `tests/`.
-- Created [.gitignore](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.gitignore) (ignoring `data/`, `.venv/`, `reference_care/`, `*.zip`, `*.pkl`, while keeping `results/`) and [pyproject.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/pyproject.toml).
-- Installed Python 3.11.9 side-by-side (`C:\Users\NARAYANA\AppData\Local\Programs\Python\Python311\python.exe`) without altering your Python 3.13.7 install (`D:\Program Files\python.exe`), created [.venv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.venv), and installed lightweight CPU-only dependencies (`numpy`, `pandas`, `networkx`, `scikit-learn`, `python-louvain`, `infomap`, `pyyaml`, `psutil`, `openpyxl`, `tqdm`, `pytest`).
-- Created [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) documenting all paper-vs-code discrepancies with exact sections/equations and file/line citations (all flags left pending your decision).
+- Created [.gitignore](../.gitignore) (ignoring `data/`, `.venv/`, `reference_care/`, `*.zip`, `*.pkl`, while keeping `results/`) and [pyproject.toml](../pyproject.toml).
+- Installed Python 3.11.9 side-by-side (`C:\Users\NARAYANA\AppData\Local\Programs\Python\Python311\python.exe`) without altering your Python 3.13.7 install (`D:\Program Files\python.exe`), created [.venv](../.venv), and installed lightweight CPU-only dependencies (`numpy`, `pandas`, `networkx`, `scikit-learn`, `python-louvain`, `infomap`, `pyyaml`, `psutil`, `openpyxl`, `tqdm`, `pytest`).
+- Created [docs/discrepancies.md](../docs/discrepancies.md) documenting all paper-vs-code discrepancies with exact sections/equations and file/line citations (all flags left pending your decision).
 - Downloaded `data/raw/A.zip` (`228,441,873` bytes) from Zenodo record `20416438`, verified its MD5 (`4714d3e26bff292af37bde33c2f37277`), and inspected its 216 files (`790.43 MB` unpacked) without extracting.
 
 ### 2. Why you did it this way, and one alternative you rejected
@@ -144,7 +144,7 @@ Expected output: `venv: 3.11.9 md5: 4714d3e26bff292af37bde33c2f37277 files: 216`
 ## Task 5: Verification Check Outputs (`.venv`, `A.zip`, Discrepancies & Stage Inputs)
 
 ### 1. What you built and which files changed
-- No code or dataset extraction was performed; ran verification checks and updated [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+- No code or dataset extraction was performed; ran verification checks and updated [docs/build_log.md](../docs/build_log.md).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Running `pip check` and importing every core package in `.venv` after the earlier failed sandboxed/background attempts confirms a healthy Python 3.11.9 environment, while inspecting `A.zip` via Python `zipfile` confirms exact MD5 and unpacked footprint (`790.43 MB`) without extracting.
@@ -182,9 +182,9 @@ numpy: 2.1.3 pandas: 2.2.3 networkx: 3.4.2 sklearn: 1.6.1 infomap: 2.16.1
 
 ### 1. What you built and which files changed
 - Extracted `data/raw/A.zip` into `data/raw/A/` (folder-only support, no zip streaming) and audited all `215` `.pkl` files with `pickletools.genops` (`Globals: []`, `Construct opcodes: []`).
-- Created [src/care_rca/__init__.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/__init__.py) and [src/care_rca/data_loader.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/data_loader.py) with `FaultCaseSummary`, `LoadedFaultCase`, `parse_root_causes`, `discover_fault_cases`, `load_fault_case`, and `iter_fault_cases`.
-- Created [scripts/inspect_dataset.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/inspect_dataset.py) to print per-case summaries and report Windows peak process working set (`peak_wset`) via `psutil`.
-- Created [tests/test_data_loader.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_data_loader.py) using tiny hand-made synthetic trace examples.
+- Created [src/care_rca/__init__.py](../src/care_rca/__init__.py) and [src/care_rca/data_loader.py](../src/care_rca/data_loader.py) with `FaultCaseSummary`, `LoadedFaultCase`, `parse_root_causes`, `discover_fault_cases`, `load_fault_case`, and `iter_fault_cases`.
+- Created [scripts/inspect_dataset.py](../scripts/inspect_dataset.py) to print per-case summaries and report Windows peak process working set (`peak_wset`) via `psutil`.
+- Created [tests/test_data_loader.py](../tests/test_data_loader.py) using tiny hand-made synthetic trace examples.
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Streaming one `.pkl` fault case at a time with `del loaded_case` + `gc.collect()` keeps peak process memory at `107.39 MB` across all 200 fault scenarios (`8 GB RAM` friendly). Keeping `dataset_label` strictly named `dataset_label` prevents accidentally leaking ground-truth trace labels into CARE's unsupervised anomaly detector (`detector_label` / `predict`).
@@ -220,9 +220,9 @@ Observed output:
 ## Task 7: Git Initialization, Pre-Push Audit & GitHub Push Attempt
 
 ### 1. What you built and which files changed
-- Updated [.gitignore](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.gitignore) to also exclude `.env`, `.env.*`, and `*.pdf` alongside `data/`, `.venv/`, `reference_care/`, `*.zip`, `*.pkl`, `__pycache__/`, `*.egg-info/`, and `.pytest_cache/`.
+- Updated [.gitignore](../.gitignore) to also exclude `.env`, `.env.*`, and `*.pdf` alongside `data/`, `.venv/`, `reference_care/`, `*.zip`, `*.pkl`, `__pycache__/`, `*.egg-info/`, and `.pytest_cache/`.
 - Initialized Git (`git init`), set branch to `main`, verified Git identity (`Hitesh-kumar06 <hiteshkumarchalla19@gmail.com>`), staged the 9 project files, ran `pytest`, committed `"Parts 1-2: setup and data loader"` (`4779dcb`), and added remote `origin` (`https://github.com/Hitesh-kumar06/Soft-CARE-.git`).
-- Attempted `git push -u origin main`; stopped immediately when GitHub rejected the push (`fetch first`). Updated [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md) after the rejected push.
+- Attempted `git push -u origin main`; stopped immediately when GitHub rejected the push (`fetch first`). Updated [docs/build_log.md](../docs/build_log.md) after the rejected push.
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Auditing every staged file for size (`<= 10 MB`), ignored folders, and secrets before committing ensures datasets (`data/raw/A.zip`, `790 MB` extracted `.pkl`s), `.venv/`, and `reference_care/` never enter Git history. Stopping on `[rejected] main -> main (fetch first)` protects any existing remote files from being overwritten.
@@ -255,10 +255,10 @@ Observed test output before commit: `4 passed in 5.19s`. Observed push output: `
 ## Task 8: Merge Remote `origin/main` & Push `Parts 1-2` to GitHub
 
 ### 1. What you built and which files changed
-- Committed the pending [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md) update (`3cff330`).
-- Pulled and merged `origin/main` (`8a7697f`) with `--no-rebase --allow-unrelated-histories --no-edit`, bringing in [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md) (`1` line) cleanly with zero conflicts (`9aca794`).
+- Committed the pending [docs/build_log.md](../docs/build_log.md) update (`3cff330`).
+- Pulled and merged `origin/main` (`8a7697f`) with `--no-rebase --allow-unrelated-histories --no-edit`, bringing in [README.md](../README.md) (`1` line) cleanly with zero conflicts (`9aca794`).
 - Re-ran `pytest`, pushed `main` to `https://github.com/Hitesh-kumar06/Soft-CARE-.git` without force pushing or disabling SSL verification, and confirmed `main` and `origin/main` match at `9aca794bc78bfe1fcfdcb9353b4cfe76b3a1490b`.
-- Appended this Task 8 report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+- Appended this Task 8 report to [docs/build_log.md](../docs/build_log.md).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Using `--no-rebase --allow-unrelated-histories` preserves both the initial GitHub `README.md` commit (`8a7697f`) and our local history (`4779dcb`, `3cff330`) in a single clean merge commit (`9aca794`).
@@ -293,11 +293,11 @@ Observed outputs:
 ## Task 9 (Part 3): Plain SBFL (Ochiai) Baseline
 
 ### 1. What you built and which files changed
-- Created [src/care_rca/sbfl.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/sbfl.py) implementing Section II spectrum counts (`Oef, Onf, Oep, Onp`), Ochiai scoring, and `1e-12`-tolerant ranking under both `worst_case_rank` (headline) and `dense_rank` (matching `reference_care/Regular/SpectrumAnalysis.py`), plus `tied_service_count`.
-- Created [src/care_rca/evaluation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/evaluation.py) to evaluate single-root (`Recall@1/@3/@5`, `MAR`) and double-root (`at_least_one_found` R@K, `both_found` FR@2/3/5, and double-root `MAR`) separately while keeping missing root causes (`user_delay_0430`) unranked (`None`).
-- Created [scripts/run_sbfl_baseline.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_sbfl_baseline.py) and generated [results/plain_sbfl_ochiai_dataset_label.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/plain_sbfl_ochiai_dataset_label.json) (`1.62 MB`).
-- Created [tests/test_sbfl_baseline.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_sbfl_baseline.py) covering the 4-trace hand-worked example, `1e-12` tie boundary, zero-abnormal-trace case, double-root metrics, and label-input decoupling.
-- Updated [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+- Created [src/care_rca/sbfl.py](../src/care_rca/sbfl.py) implementing Section II spectrum counts (`Oef, Onf, Oep, Onp`), Ochiai scoring, and `1e-12`-tolerant ranking under both `worst_case_rank` (headline) and `dense_rank` (matching `reference_care/Regular/SpectrumAnalysis.py`), plus `tied_service_count`.
+- Created [src/care_rca/evaluation.py](../src/care_rca/evaluation.py) to evaluate single-root (`Recall@1/@3/@5`, `MAR`) and double-root (`at_least_one_found` R@K, `both_found` FR@2/3/5, and double-root `MAR`) separately while keeping missing root causes (`user_delay_0430`) unranked (`None`).
+- Created [scripts/run_sbfl_baseline.py](../scripts/run_sbfl_baseline.py) and generated [results/plain_sbfl_ochiai_dataset_label.json](../results/plain_sbfl_ochiai_dataset_label.json) (`1.62 MB`).
+- Created [tests/test_sbfl_baseline.py](../tests/test_sbfl_baseline.py) covering the 4-trace hand-worked example, `1e-12` tie boundary, zero-abnormal-trace case, double-root metrics, and label-input decoupling.
+- Updated [docs/build_log.md](../docs/build_log.md).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Passing `abnormal_trace_ids` as an explicit argument into `compute_trace_spectrum()` decouples SBFL from `dataset_label` so later parts can swap in CARE's detector or HTTP-status labels without modifying `sbfl.py`. Reporting both `worst_case_rank` and `dense_rank` prevents tied top scores from hiding false ties while still enabling apples-to-apples comparison with `reference_care/Regular/SpectrumAnalysis.py`.
@@ -339,12 +339,12 @@ Observed outputs:
 ## Task 10 (Part 4): CARE Stage 1 — Feature Selection, Detection, Severity & Weighted SCGs
 
 ### 1. What you built and which files changed
-- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) with settled Part 4 flags (`baseline_mode`, `normal_edge_weight_mode`), unified `std` floor (`max(std, 0.01 * abs(mean) + 0.01)`), and Section 9 (Paper Eq. (3) normal-graph frequency weights vs. `generate_graph`).
-- Created [src/care_rca/history_cache.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/history_cache.py) to stream `data/raw/A/uninjection/{1..4}.pkl` one file at a time (2-pass Welford + MAD) into layout-matched JSON caches (`data/processed/history_stats_2metric.json` and `history_stats_9metric.json`).
-- Created [src/care_rca/feature_selection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/feature_selection.py) implementing Eq. (2) (`th1 = 0.1`) and tracking edges absent from history.
-- Created [src/care_rca/anomaly_detection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/anomaly_detection.py) implementing `th2 = 1.0` detection, Algorithm 1 severity `alpha_I`, trace-level `trace_detector_label` (`1` if any invocation in the trace is flagged), `baseline_mode` (`"historical"` default vs. `"empirical"`), and finite-alpha verification.
-- Created [src/care_rca/call_graph.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/call_graph.py) building directed `abnormal_scg` and `normal_scg` partitioned strictly by `trace_detector_label` (`normal_edge_weight_mode="frequency"` default per Paper Eq. (3) / pp. 5–6, vs. `"sum_alpha"`).
-- Created [scripts/run_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage1.py), [tests/test_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage1.py), and [results/care_stage1_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_summary.json) (`264,693 B`).
+- Updated [docs/discrepancies.md](../docs/discrepancies.md) with settled Part 4 flags (`baseline_mode`, `normal_edge_weight_mode`), unified `std` floor (`max(std, 0.01 * abs(mean) + 0.01)`), and Section 9 (Paper Eq. (3) normal-graph frequency weights vs. `generate_graph`).
+- Created [src/care_rca/history_cache.py](../src/care_rca/history_cache.py) to stream `data/raw/A/uninjection/{1..4}.pkl` one file at a time (2-pass Welford + MAD) into layout-matched JSON caches (`data/processed/history_stats_2metric.json` and `history_stats_9metric.json`).
+- Created [src/care_rca/feature_selection.py](../src/care_rca/feature_selection.py) implementing Eq. (2) (`th1 = 0.1`) and tracking edges absent from history.
+- Created [src/care_rca/anomaly_detection.py](../src/care_rca/anomaly_detection.py) implementing `th2 = 1.0` detection, Algorithm 1 severity `alpha_I`, trace-level `trace_detector_label` (`1` if any invocation in the trace is flagged), `baseline_mode` (`"historical"` default vs. `"empirical"`), and finite-alpha verification.
+- Created [src/care_rca/call_graph.py](../src/care_rca/call_graph.py) building directed `abnormal_scg` and `normal_scg` partitioned strictly by `trace_detector_label` (`normal_edge_weight_mode="frequency"` default per Paper Eq. (3) / pp. 5–6, vs. `"sum_alpha"`).
+- Created [scripts/run_care_stage1.py](../scripts/run_care_stage1.py), [tests/test_care_stage1.py](../tests/test_care_stage1.py), and [results/care_stage1_summary.json](../results/care_stage1_summary.json) (`264,693 B`).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Two-pass streaming per layout keeps `peak_wset` at `1,459.68 MB` (well under 8 GB RAM) while producing exact population `mean`, `std`, and `alpha_reference`. Using `max(std, 0.01 * abs(mean) + 0.01)` consistently across selection, detection, and severity prevents zero-variance metrics (`http_status = 200.0`) from exploding to `3e12` or `inf` while still detecting small-scale CPU/memory shifts.
@@ -381,11 +381,11 @@ Observed outputs:
 ## Task 11: CARE Stage 1 Diagnostics (Per-Metric False Positives, Drift, `latency+http_status`, and `authors_code`)
 
 ### 1. What you built and which files changed
-- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 3) to explicitly label `std_floor_mode="project_unified"` (`max(std, 0.01 * abs(mean) + 0.01)`) as our own project choice (neither the paper nor the authors' code) and document `std_floor_mode="authors_code"`.
-- Updated [src/care_rca/anomaly_detection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/anomaly_detection.py) to add `std_floor_mode: Literal["project_unified", "authors_code"] = "project_unified"` (keeping all existing defaults unchanged).
-- Added `test_authors_code_std_floor_mode_uses_0_1_detection_and_1e_10_severity` to [tests/test_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage1.py).
-- Created [scripts/diagnose_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/diagnose_stage1.py) and generated [results/care_stage1_diagnostics.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_diagnostics.json).
-- Appended this report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+- Updated [docs/discrepancies.md](../docs/discrepancies.md) (Section 3) to explicitly label `std_floor_mode="project_unified"` (`max(std, 0.01 * abs(mean) + 0.01)`) as our own project choice (neither the paper nor the authors' code) and document `std_floor_mode="authors_code"`.
+- Updated [src/care_rca/anomaly_detection.py](../src/care_rca/anomaly_detection.py) to add `std_floor_mode: Literal["project_unified", "authors_code"] = "project_unified"` (keeping all existing defaults unchanged).
+- Added `test_authors_code_std_floor_mode_uses_0_1_detection_and_1e_10_severity` to [tests/test_care_stage1.py](../tests/test_care_stage1.py).
+- Created [scripts/diagnose_stage1.py](../scripts/diagnose_stage1.py) and generated [results/care_stage1_diagnostics.json](../results/care_stage1_diagnostics.json).
+- Appended this report to [docs/build_log.md](../docs/build_log.md).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Isolating each of the 9 metrics on microservice cases and measuring global metric means in `3.pkl`, `4.pkl`, and fault normal traces tests the drift hypothesis directly without tuning any thresholds against `dataset_label`. Keeping all defaults unchanged preserves reproducibility of Part 4.
@@ -425,10 +425,10 @@ Observed outputs:
 ## Task 12: Named Configuration Presets (`authors` & `paper`)
 
 ### 1. What you built and which files changed
-- Created [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml) and [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py) defining `authors` (main reproduction profile: `empirical` + `authors_code` floors `0.1`/`1e-10` + `sum_alpha`), `paper` (`historical` + `project_unified` floor [paper specifies no floor] + `frequency`), and `diagnostic_lat_http` (labelled diagnostic only).
-- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 10) recording the profile definitions and why `authors` was chosen as the main reproduction profile.
-- Updated [scripts/run_care_stage1.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage1.py) to load `authors` and `paper` via `get_profile()`, refreshing [results/care_stage1_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage1_summary.json).
-- Created [tests/test_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_config.py) and appended this report to [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md).
+- Created [configs/profiles.yaml](../configs/profiles.yaml) and [src/care_rca/config.py](../src/care_rca/config.py) defining `authors` (main reproduction profile: `empirical` + `authors_code` floors `0.1`/`1e-10` + `sum_alpha`), `paper` (`historical` + `project_unified` floor [paper specifies no floor] + `frequency`), and `diagnostic_lat_http` (labelled diagnostic only).
+- Updated [docs/discrepancies.md](../docs/discrepancies.md) (Section 10) recording the profile definitions and why `authors` was chosen as the main reproduction profile.
+- Updated [scripts/run_care_stage1.py](../scripts/run_care_stage1.py) to load `authors` and `paper` via `get_profile()`, refreshing [results/care_stage1_summary.json](../results/care_stage1_summary.json).
+- Created [tests/test_config.py](../tests/test_config.py) and appended this report to [docs/build_log.md](../docs/build_log.md).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Stage 1 diagnostics showed `paper` (`historical` 9-metric) flags `79.47%` of traces and creates `33/200` empty normal graphs due to cross-run drift in memory/CPU/network metrics, whereas `authors` reproduces `reference_care` with `0/200` empty normal graphs. Keeping `diagnostic_lat_http` separate preserves transparency without altering either main profile.
@@ -463,11 +463,11 @@ Observed outputs:
 ## Task 13 (Part 4 Stage 2): Heuristic Community Detection & Eq. (4) PageRank
 
 ### 1. What you built and which files changed
-- Updated [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml), [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py), and [tests/test_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_config.py) with Stage 2 parameters (`community_heuristic_traversal`, `community_heuristic_sort`, `community_weight_threshold=1.0`, `pagerank_alpha=0.85`, `node_score_weight=0.2`, `community_score_weight=0.8`).
-- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Sections 1 & 2) with exact quotes and page numbers confirming: (a) the heuristic algorithm (`Algorithm 2`, Section III-C1-IV p. 7 & Section V-C p. 15) is the community method used for CARE's main results; (b) sort order uses descending (`highest weight first`) to resolve Algorithm 2 line 2 vs. p. 7 prose contradiction; and (c) Section III-C2 p. 7 does not state community supergraph directionality, so both `authors` and `paper` keep `community_graph` undirected (`nx.Graph()`).
-- Created [src/care_rca/community_detection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/community_detection.py) (`detect_communities_heuristic`) and [src/care_rca/node_ranking.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/node_ranking.py) (`build_community_supergraph`, `rank_nodes_with_communities`), with explicit `is_empty=True` / `empty_reason="empty_graph"` handling (no crashes, no silent skips).
-- Created [tests/test_care_stage2.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage2.py) testing the hand-worked graph (`authors` vs. `paper`), tied outgoing weights under both insertion orders, empty/isolated graphs, and AST-extracted upstream comparison against `find_weighted_groups` and `global_combinational_Page_rank2` on hand-worked + tied + 6 real cases (`12` real SCGs).
-- Created [scripts/run_care_stage2.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage2.py) and generated [results/care_stage2_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage2_summary.json).
+- Updated [configs/profiles.yaml](../configs/profiles.yaml), [src/care_rca/config.py](../src/care_rca/config.py), and [tests/test_config.py](../tests/test_config.py) with Stage 2 parameters (`community_heuristic_traversal`, `community_heuristic_sort`, `community_weight_threshold=1.0`, `pagerank_alpha=0.85`, `node_score_weight=0.2`, `community_score_weight=0.8`).
+- Updated [docs/discrepancies.md](../docs/discrepancies.md) (Sections 1 & 2) with exact quotes and page numbers confirming: (a) the heuristic algorithm (`Algorithm 2`, Section III-C1-IV p. 7 & Section V-C p. 15) is the community method used for CARE's main results; (b) sort order uses descending (`highest weight first`) to resolve Algorithm 2 line 2 vs. p. 7 prose contradiction; and (c) Section III-C2 p. 7 does not state community supergraph directionality, so both `authors` and `paper` keep `community_graph` undirected (`nx.Graph()`).
+- Created [src/care_rca/community_detection.py](../src/care_rca/community_detection.py) (`detect_communities_heuristic`) and [src/care_rca/node_ranking.py](../src/care_rca/node_ranking.py) (`build_community_supergraph`, `rank_nodes_with_communities`), with explicit `is_empty=True` / `empty_reason="empty_graph"` handling (no crashes, no silent skips).
+- Created [tests/test_care_stage2.py](../tests/test_care_stage2.py) testing the hand-worked graph (`authors` vs. `paper`), tied outgoing weights under both insertion orders, empty/isolated graphs, and AST-extracted upstream comparison against `find_weighted_groups` and `global_combinational_Page_rank2` on hand-worked + tied + 6 real cases (`12` real SCGs).
+- Created [scripts/run_care_stage2.py](../scripts/run_care_stage2.py) and generated [results/care_stage2_summary.json](../results/care_stage2_summary.json).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Extracting `find_weighted_groups` and `global_combinational_Page_rank2` via `ast.parse` lets the comparison test verify bit-exact agreement (`1e-12` tolerance) against `reference_care` without triggering top-level `TkAgg`/`infomap`/`adjustText` imports and skips cleanly when `reference_care/` is absent. Keeping Python's stable sort on `-outgoing_weight_sum` preserves exact tie behavior with `reference_care`.
@@ -505,10 +505,10 @@ Observed outputs:
 ## Task 14 (Part 4 Stage 3): Trace Prioritization (Eq. 9, Jaccard Diversity, Average Alpha)
 
 ### 1. What you built and which files changed
-- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 11) recording Eq. (9)'s misplaced `- 1` parenthesis in Paper p. 8 vs. `(highest_position - 1) / len(graph.nodes())` in `weightedSpectrumAnalysis.py` L566, negative `order_value` in `[-1.0, 1.0]` (`Paper` Fig. 3-D p. 10 prints `-0.05065`), `itertools.groupby` vs. `dict` grouping (L661), and empty-graph / zero-sum safety (L567).
-- Created [src/care_rca/trace_prioritization.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/trace_prioritization.py) with `TraceCluster`, `TracePrioritizationResult`, `cluster_traces_by_sequence`, `compute_cluster_rank_scores`, `normalize_cluster_scores`, `compute_jaccard_distance`, `order_clusters_by_diversity`, `compute_trace_average_alpha`, and `prioritize_traces`. Preserves original invocation row order per trace when forming request-type sequences, leaves `score_trace = order_value + average_alpha` unrescaled and unclamped, and returns `is_empty=True` cleanly on empty graphs or empty trace tables.
-- Created [tests/test_care_stage3.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage3.py) covering: a hand-worked 3-trace/4-node example with negative `order_value`, original invocation-row order preservation, empty-graph/empty-trace/zero-sum safety, AST-extracted upstream comparisons against `heuristic_trace_priorization` (and its helpers) on hand-worked + tied clusters (`2/2`), and 6 real TrainTicket cases / 12 SCGs (`12/12`).
-- Created [scripts/run_care_stage3.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage3.py) (supporting `--largest-only` and full 200-case execution) and generated [results/care_stage3_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage3_summary.json).
+- Updated [docs/discrepancies.md](../docs/discrepancies.md) (Section 11) recording Eq. (9)'s misplaced `- 1` parenthesis in Paper p. 8 vs. `(highest_position - 1) / len(graph.nodes())` in `weightedSpectrumAnalysis.py` L566, negative `order_value` in `[-1.0, 1.0]` (`Paper` Fig. 3-D p. 10 prints `-0.05065`), `itertools.groupby` vs. `dict` grouping (L661), and empty-graph / zero-sum safety (L567).
+- Created [src/care_rca/trace_prioritization.py](../src/care_rca/trace_prioritization.py) with `TraceCluster`, `TracePrioritizationResult`, `cluster_traces_by_sequence`, `compute_cluster_rank_scores`, `normalize_cluster_scores`, `compute_jaccard_distance`, `order_clusters_by_diversity`, `compute_trace_average_alpha`, and `prioritize_traces`. Preserves original invocation row order per trace when forming request-type sequences, leaves `score_trace = order_value + average_alpha` unrescaled and unclamped, and returns `is_empty=True` cleanly on empty graphs or empty trace tables.
+- Created [tests/test_care_stage3.py](../tests/test_care_stage3.py) covering: a hand-worked 3-trace/4-node example with negative `order_value`, original invocation-row order preservation, empty-graph/empty-trace/zero-sum safety, AST-extracted upstream comparisons against `heuristic_trace_priorization` (and its helpers) on hand-worked + tied clusters (`2/2`), and 6 real TrainTicket cases / 12 SCGs (`12/12`).
+- Created [scripts/run_care_stage3.py](../scripts/run_care_stage3.py) (supporting `--largest-only` and full 200-case execution) and generated [results/care_stage3_summary.json](../results/care_stage3_summary.json).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Using a `dict` keyed by `trace_id` while iterating invocations in original DataFrame row order preserves the exact sequence semantics of `reference_care` without suffering from `itertools.groupby`'s bug when a `trace_id`'s rows are non-contiguous. Leaving `order_value + average_alpha` unrescaled lets us faithfully reproduce CARE and measure scale imbalance directly before Stage 4.
@@ -547,12 +547,12 @@ Observed outputs:
 ## Task 15 (Part 4 Stage 4): Weighted Spectrum Analysis, Final Ranking & Full Evaluation
 
 ### 1. What you built and which files changed
-- Updated [docs/discrepancies.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/discrepancies.md) (Section 12) documenting Eq. (10)–(11) vs. `weighted_count_services` (`invocation_else` vs. `trace_exclusion`), Stage 2 node-score cancellation in Ochiai, the double-root script's active `M2` standard SBFL formula, and Paper Tables IV–VII risk formulas and unstated tie rules.
-- Updated [configs/profiles.yaml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/profiles.yaml), [src/care_rca/config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/config.py), and [tests/test_config.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_config.py) with `spectrum_non_coverage_mode` (`invocation_else` for `authors`, `trace_exclusion` for `paper`).
-- Refactored tie ranking in [src/care_rca/sbfl.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/sbfl.py) (`rank_scored_services`) for shared reuse without duplicating tie logic, and added `"asp"` (mean `tied_service_count`) in [src/care_rca/evaluation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/evaluation.py).
-- Created [src/care_rca/weighted_spectrum.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/weighted_spectrum.py) (`WeightedServiceSpectrum`, `CareCaseResult`, `compute_graph_weighted_counts`, `compute_weighted_spectrum`, `score_ochiai_weighted`, `score_m2_weighted`, `rank_weighted_spectrum`, `run_care_case`).
-- Created [tests/test_care_stage4.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage4.py) (`6` tests covering single-graph cancellation, `invocation_else` vs. `trace_exclusion`, empty `normal_scg` + zero `trace_score`, `M2` + `ASP`, AST-extracted upstream comparisons against `weightedSpectrumAnalysis.py` + `weighted SpectrumAnalysis-doubleRoots.py` on hand-worked + `6` real cases, and `uniform_node_scores=True`).
-- Created [scripts/run_care_stage4.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_care_stage4.py) and generated [results/care_stage4_summary.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage4_summary.json) (`252,947` bytes).
+- Updated [docs/discrepancies.md](../docs/discrepancies.md) (Section 12) documenting Eq. (10)–(11) vs. `weighted_count_services` (`invocation_else` vs. `trace_exclusion`), Stage 2 node-score cancellation in Ochiai, the double-root script's active `M2` standard SBFL formula, and Paper Tables IV–VII risk formulas and unstated tie rules.
+- Updated [configs/profiles.yaml](../configs/profiles.yaml), [src/care_rca/config.py](../src/care_rca/config.py), and [tests/test_config.py](../tests/test_config.py) with `spectrum_non_coverage_mode` (`invocation_else` for `authors`, `trace_exclusion` for `paper`).
+- Refactored tie ranking in [src/care_rca/sbfl.py](../src/care_rca/sbfl.py) (`rank_scored_services`) for shared reuse without duplicating tie logic, and added `"asp"` (mean `tied_service_count`) in [src/care_rca/evaluation.py](../src/care_rca/evaluation.py).
+- Created [src/care_rca/weighted_spectrum.py](../src/care_rca/weighted_spectrum.py) (`WeightedServiceSpectrum`, `CareCaseResult`, `compute_graph_weighted_counts`, `compute_weighted_spectrum`, `score_ochiai_weighted`, `score_m2_weighted`, `rank_weighted_spectrum`, `run_care_case`).
+- Created [tests/test_care_stage4.py](../tests/test_care_stage4.py) (`6` tests covering single-graph cancellation, `invocation_else` vs. `trace_exclusion`, empty `normal_scg` + zero `trace_score`, `M2` + `ASP`, AST-extracted upstream comparisons against `weightedSpectrumAnalysis.py` + `weighted SpectrumAnalysis-doubleRoots.py` on hand-worked + `6` real cases, and `uniform_node_scores=True`).
+- Created [scripts/run_care_stage4.py](../scripts/run_care_stage4.py) and generated [results/care_stage4_summary.json](../results/care_stage4_summary.json) (`252,947` bytes).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Keeping `authors` and `paper` immutable in `configs/profiles.yaml` while passing `non_coverage_mode_override` and `uniform_node_scores` flags in `run_care_case()` cleanly isolates the two extra diagnostics from the main profiles. Sharing `rank_scored_services()` in `sbfl.py` avoids duplicating `1e-12` tie-tolerance grouping across Stages 3–4 and Plain SBFL.
@@ -590,16 +590,16 @@ Observed outputs (`200` cases, `188/189` single-root observable, `11` double-roo
 ## Task 16 (Part 4 Stage 4 Investigation): Isolating Stage 1 vs. Stage 2–4 & `+ 1.0` Feature Rule
 
 ### 1. What you built and which files changed
-- Added optional, default-unchanged diagnostic kwargs: `threshold_offset: float = 0.0` in [src/care_rca/feature_selection.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/feature_selection.py), `label_column: str = "trace_detector_label"` in [src/care_rca/call_graph.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/call_graph.py), and `feature_threshold_offset`, `trace_label_source`, `affected_metrics_by_edge` (plus direct `o_nf`/`o_np` summation avoiding negative subtraction jitter under `trace_exclusion`) in [src/care_rca/weighted_spectrum.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/weighted_spectrum.py).
-- Added unit coverage for `trace_label_source="dataset_label"` and `feature_threshold_offset=1.0` in [tests/test_care_stage4.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_care_stage4.py).
-- Created [scripts/run_stage4_investigation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_stage4_investigation.py) and generated [results/care_stage4_investigation.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/care_stage4_investigation.json). Kept `authors` and `paper` main profiles unchanged.
+- Added optional, default-unchanged diagnostic kwargs: `threshold_offset: float = 0.0` in [src/care_rca/feature_selection.py](../src/care_rca/feature_selection.py), `label_column: str = "trace_detector_label"` in [src/care_rca/call_graph.py](../src/care_rca/call_graph.py), and `feature_threshold_offset`, `trace_label_source`, `affected_metrics_by_edge` (plus direct `o_nf`/`o_np` summation avoiding negative subtraction jitter under `trace_exclusion`) in [src/care_rca/weighted_spectrum.py](../src/care_rca/weighted_spectrum.py).
+- Added unit coverage for `trace_label_source="dataset_label"` and `feature_threshold_offset=1.0` in [tests/test_care_stage4.py](../tests/test_care_stage4.py).
+- Created [scripts/run_stage4_investigation.py](../scripts/run_stage4_investigation.py) and generated [results/care_stage4_investigation.json](../results/care_stage4_investigation.json). Kept `authors` and `paper` main profiles unchanged.
 
 ### 2. Why you did it this way, and one alternative you rejected
-- **Why**: Splitting traces by `dataset_label` cleanly separates Stage 2–4 ranking correctness from Stage 1 anomaly detection; testing `threshold_offset=1.0` directly measures the commented `(emp_ratio - ref_ratio) > threshold * ref_ratio + 1.0` rule in [run_selecting_features.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/run_selecting_features.py) line 51 (referenced by `D:\features2` in [AnomalyDetection_alphacomputation.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/AnomalyDetection_alphacomputation.py) line 157).
+- **Why**: Splitting traces by `dataset_label` cleanly separates Stage 2–4 ranking correctness from Stage 1 anomaly detection; testing `threshold_offset=1.0` directly measures the commented `(emp_ratio - ref_ratio) > threshold * ref_ratio + 1.0` rule in [run_selecting_features.py](../reference_care/CARE/run_selecting_features.py) line 51 (referenced by `D:\features2` in [AnomalyDetection_alphacomputation.py](../reference_care/CARE/AnomalyDetection_alphacomputation.py) line 157).
 - **Rejected alternative**: Guessing or fitting Stage 1 thresholds to close the gap with `all.xlsx` without empirical evidence.
 
 ### 3. How the data flows, in simple English
-For each fault case, `run_stage4_investigation.py` runs four diagnostic CARE configurations (`authors` and `paper` with `dataset_label` trace splits; `authors` and `paper` with `+ 1.0` feature selection), records selected edge-metric counts and trace-level detector precision/recall against `dataset_label`, compares all `188` single-root cases case by case against [all.xlsx](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/final/ochiai/all.xlsx) (`R@1=0.888`) and [Noise/0/Ochiai.xlsx](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/reference_care/CARE/final/Noise/0/Ochiai.xlsx), and records full stage-by-stage details on `assurance_abort_1011` and `auth_abort_1011`.
+For each fault case, `run_stage4_investigation.py` runs four diagnostic CARE configurations (`authors` and `paper` with `dataset_label` trace splits; `authors` and `paper` with `+ 1.0` feature selection), records selected edge-metric counts and trace-level detector precision/recall against `dataset_label`, compares all `188` single-root cases case by case against [all.xlsx](../reference_care/CARE/final/ochiai/all.xlsx) (`R@1=0.888`) and [Noise/0/Ochiai.xlsx](../reference_care/CARE/final/Noise/0/Ochiai.xlsx), and records full stage-by-stage details on `assurance_abort_1011` and `auth_abort_1011`.
 
 ### 4. The command to test it and the expected output
 ```powershell
@@ -641,9 +641,9 @@ Observed outputs (`200` cases, `peak_wset = 151.92 MB`):
 ## Task 17 (Part 5): Soft-CARE Module, Fixed-Seed Split & Equivalence Tests
 
 ### 1. What you built and which files changed
-- Committed the fixed-seed stratified 30/70 split [configs/dataset_split.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/dataset_split.json) (`seed = 42`, `60` tuning / `140` held-out evaluation: `microservice 50/115`, `api 4/10`, `container 3/7` with `user_delay_0430` in `evaluation`, `double_roots 3/8`) and added [src/care_rca/split.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/split.py) (`load_dataset_split`).
-- Created [src/care_rca/soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/soft_care.py) (`SoftCareParams`, `SoftCareCaseResult`, `FractionalGraphEdgeStats`, `compute_logistic_evidence`, `compute_trace_soft_weights`, `build_soft_call_graphs`, `prioritize_soft_traces`, `run_soft_care_case`), keeping CARE's baseline pipeline untouched and supporting independent `evidence_severity_source` (`"authors"` | `"paper"`) and `severity_mode` (`"full_double_count"` | `"severity_once"`).
-- Created [tests/test_soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_soft_care.py) (`4` tests covering split disjointness/counts, logistic evidence & zero-weight exclusion, fractional-weight `weight > 1.0` threshold behavior + `severity_once` ablation, and `blend = 0` exact score `<= 1e-12` + rank match against CARE on all `200` cases).
+- Committed the fixed-seed stratified 30/70 split [configs/dataset_split.json](../configs/dataset_split.json) (`seed = 42`, `60` tuning / `140` held-out evaluation: `microservice 50/115`, `api 4/10`, `container 3/7` with `user_delay_0430` in `evaluation`, `double_roots 3/8`) and added [src/care_rca/split.py](../src/care_rca/split.py) (`load_dataset_split`).
+- Created [src/care_rca/soft_care.py](../src/care_rca/soft_care.py) (`SoftCareParams`, `SoftCareCaseResult`, `FractionalGraphEdgeStats`, `compute_logistic_evidence`, `compute_trace_soft_weights`, `build_soft_call_graphs`, `prioritize_soft_traces`, `run_soft_care_case`), keeping CARE's baseline pipeline untouched and supporting independent `evidence_severity_source` (`"authors"` | `"paper"`) and `severity_mode` (`"full_double_count"` | `"severity_once"`).
+- Created [tests/test_soft_care.py](../tests/test_soft_care.py) (`4` tests covering split disjointness/counts, logistic evidence & zero-weight exclusion, fractional-weight `weight > 1.0` threshold behavior + `severity_once` ablation, and `blend = 0` exact score `<= 1e-12` + rank match against CARE on all `200` cases).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Keeping `soft_care.py` separate while reusing Stages 2–4 primitives preserves CARE's verified code untouched. Decoupling `evidence_severity_source` from `ranking_profile` allows combining `paper`'s strongly separated historical severity (`median log = 5.97` vs. `0.78` on the `60` tuning cases) with `authors`'s `0`-empty-normal-graph ranking (`outgoing_only`, `invocation_else`). Including a direct `severity_once` mode isolates whether double-counting severity helps or hurts.
@@ -679,9 +679,9 @@ Observed outputs:
 ## Task 18 (Part 6): 5-Seed Soft-CARE Tuning (`60` Tuning Cases Only)
 
 ### 1. What you built and which files changed
-- Locked and committed [configs/part6_tuning_protocol.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part6_tuning_protocol.json) (`60` tuning cases only, `5` seeds `[101, 202, 303, 404, 505]`, noise levels `[0, 5, 10, 15, 20, 30%]`, selection metric `mean worst-case R@1` broken by lowest `MAR`).
-- Created [src/care_rca/noise.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/noise.py) (`extract_trace_ground_truth_labels`, `flip_trace_labels` using SHA-256 `(seed, noise_rate, case_id)` seeds) and refactored [src/care_rca/soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/soft_care.py) (`PreparedSoftCareCase`, `prepare_soft_care_case`, `run_soft_care_from_prepared`) so Stage 1 runs once per case without changing `run_soft_care_case` or CARE's baseline path.
-- Created [tests/test_part6_noise.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part6_noise.py) and updated [scripts/run_part6_tuning.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_part6_tuning.py) with atomic per-setting checkpoints (`results/part6_checkpoints/`), `flush=True`, `--benchmark-only`, and `2`-worker verification, producing [results/part6_tuning_results.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_tuning_results.json) (`158,185` bytes).
+- Locked and committed [configs/part6_tuning_protocol.json](../configs/part6_tuning_protocol.json) (`60` tuning cases only, `5` seeds `[101, 202, 303, 404, 505]`, noise levels `[0, 5, 10, 15, 20, 30%]`, selection metric `mean worst-case R@1` broken by lowest `MAR`).
+- Created [src/care_rca/noise.py](../src/care_rca/noise.py) (`extract_trace_ground_truth_labels`, `flip_trace_labels` using SHA-256 `(seed, noise_rate, case_id)` seeds) and refactored [src/care_rca/soft_care.py](../src/care_rca/soft_care.py) (`PreparedSoftCareCase`, `prepare_soft_care_case`, `run_soft_care_from_prepared`) so Stage 1 runs once per case without changing `run_soft_care_case` or CARE's baseline path.
+- Created [tests/test_part6_noise.py](../tests/test_part6_noise.py) and updated [scripts/run_part6_tuning.py](../scripts/run_part6_tuning.py) with atomic per-setting checkpoints (`results/part6_checkpoints/`), `flush=True`, `--benchmark-only`, and `2`-worker verification, producing [results/part6_tuning_results.json](../results/part6_tuning_results.json) (`158,185` bytes).
 
 ### 2. Why you did it this way, and one alternative you rejected
 - **Why**: Precomputing Stage 1 once per tuning case and running `2` worker processes with per-setting JSON checkpoints kept peak RAM at `382.79 MB` per worker (`85.63 MB` parent) and completed the full 5-seed grid in `1h54m13s` while verifying `<= 1e-12` single- vs. two-worker equivalence. Evaluating `blend = 1.0` separately as `"severity only"` prevents a pure-severity model from silently replacing blended `Soft-CARE`.
@@ -727,17 +727,17 @@ Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_p
 ## Task 19 (Part 6): Held-Out Evaluation on `140` Untouched Cases
 
 ### 1. What was built and which files changed
-- [configs/part6_heldout_protocol.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part6_heldout_protocol.json): Froze `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` (`ranking_profile = "authors"`, `evidence_severity_source = "paper"`, `severity_mode = "full_double_count"`, `risk_factor = "ochiai"`), designated `single_root R@1 (Soft-CARE vs CARE)` over all `132` cases (`user_delay_0430` as miss; `131` observable for `MAR`) as primary, and committed before running held-out cases (`892a542`).
-- [src/care_rca/statistics.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/statistics.py): Added batched paired percentile bootstrap CIs (`10,000` resamples, `seed = 2026`), two-sided paired sign-flip permutation test (`100,000` draws, `seed = 2026`), and 12-test Holm–Bonferroni correction (`apply_holm_bonferroni`).
-- [src/care_rca/heldout_eval.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/heldout_eval.py) and [scripts/run_part6_heldout.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/run_part6_heldout.py): Implemented slice-checkpointed (`113` slices) 2-worker execution over the `140` held-out cases, generating [results/part6_heldout_results.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_heldout_results.json) and [results/part6_heldout_tables.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_heldout_tables.md) (checkpoints saved under `results/part6_heldout_checkpoints/`).
-- [tests/test_part6_heldout.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part6_heldout.py): Added `3` unit tests verifying frozen protocol invariants, permutation/Holm math, and `132`-vs-`131` handling of `user_delay_0430`.
+- [configs/part6_heldout_protocol.json](../configs/part6_heldout_protocol.json): Froze `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` (`ranking_profile = "authors"`, `evidence_severity_source = "paper"`, `severity_mode = "full_double_count"`, `risk_factor = "ochiai"`), designated `single_root R@1 (Soft-CARE vs CARE)` over all `132` cases (`user_delay_0430` as miss; `131` observable for `MAR`) as primary, and committed before running held-out cases (`892a542`).
+- [src/care_rca/statistics.py](../src/care_rca/statistics.py): Added batched paired percentile bootstrap CIs (`10,000` resamples, `seed = 2026`), two-sided paired sign-flip permutation test (`100,000` draws, `seed = 2026`), and 12-test Holm–Bonferroni correction (`apply_holm_bonferroni`).
+- [src/care_rca/heldout_eval.py](../src/care_rca/heldout_eval.py) and [scripts/run_part6_heldout.py](../scripts/run_part6_heldout.py): Implemented slice-checkpointed (`113` slices) 2-worker execution over the `140` held-out cases, generating [results/part6_heldout_results.json](../results/part6_heldout_results.json) and [results/part6_heldout_tables.md](../results/part6_heldout_tables.md) (checkpoints saved under `results/part6_heldout_checkpoints/`).
+- [tests/test_part6_heldout.py](../tests/test_part6_heldout.py): Added `3` unit tests verifying frozen protocol invariants, permutation/Holm math, and `132`-vs-`131` handling of `user_delay_0430`.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Freezing the exact parameters and statistical protocol in Git (`892a542`) before reading any held-out `.pkl` eliminates post-hoc tuning bias. Computing per-case seed-averaged differences once per noise level preserves pairing across `132` (`R@K`) or `131` (`MAR`) independent cases rather than treating `5` seeds as `660` independent observations.
 - **Alternative rejected**: Running Wilcoxon signed-rank alongside permutation tests or correcting across smaller subgroups separately. Wilcoxon relies on rank-magnitude symmetry assumptions that are awkward for discrete `{0, 0.2, ..., 1}` seed-averaged indicator differences; one paired sign-flip permutation test with a single 12-test Holm family per metric avoids cherry-picking tests.
 
 ### 3. How the data flows, in simple English
-1. Each of the `2` worker processes loads only the `140` `evaluation` cases from [configs/dataset_split.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/dataset_split.json) once, runs Stage 1 (`authors` + `paper`), and builds identical deterministic flipped labels for `[0, 5, 10, 15, 20, 30%]` across `5` seeds (`101..505`).
+1. Each of the `2` worker processes loads only the `140` `evaluation` cases from [configs/dataset_split.json](../configs/dataset_split.json) once, runs Stage 1 (`authors` + `paper`), and builds identical deterministic flipped labels for `[0, 5, 10, 15, 20, 30%]` across `5` seeds (`101..505`).
 2. `113` independent slices (`Plain SBFL`, `CARE (blend=0)`, `Soft-CARE`, `Severity only`, `Severity-once`, plus `authors`/`paper` real Stage 1 detectors) execute across `2` workers (`24m 47s` wall clock, max worker peak `649.38 MB`), saving compact per-slice rank JSON checkpoints immediately.
 3. `summarize_heldout_checkpoints` aggregates per-case seed-averaged vectors, `10,000`-resample `95%` bootstrap CIs, `100,000`-draw sign-flip permutation p-values, 12-test Holm adjusted p-values, fault/category breakdowns, double-root metrics (`8` cases), and real-detector metrics.
 
@@ -780,12 +780,12 @@ Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_p
 ## Task 20 (Part 7): Read-Only Blinded Streamlit Dashboard
 
 ### 1. What was built and which files changed
-- [pyproject.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/pyproject.toml): Added `"streamlit>=1.40,<2.0"` dependency (installed `streamlit-1.68.0` and `altair-6.4.0` in `.venv`).
-- [src/care_rca/soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/soft_care.py): Extracted `SoftCareDetailedResult` and `run_soft_care_detailed_from_prepared` so export can capture intermediate weighted SCGs and PageRank node scores without altering `run_soft_care_from_prepared`.
-- [src/care_rca/dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/dashboard_data.py): Read-only JSON loaders, word/arrow rank movement formatter (`↑ up K`, `↓ down K`, `— same`), top-3 agreement summary, focused 1-hop service map subgraph filter, offline calm SVG call graph renderer, and Altair DataFrame builders.
-- [scripts/export_dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/export_dashboard_data.py): Streamed all `140` held-out cases one by one (`peak = 148.2 MB`) and exported `results/dashboard/` (`142` files, **`24.31 MB`** total — well below `50 MB`): shuffled `INC-001`..`INC-140` blind payloads across `[0% clean, 10%, 20%, 30% (seed 101), Real Stage 1 detector (authors)]`, strict `incident_index.json`, and separate `reveal_secrets.json`.
-- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py): Calm `4`-screen Streamlit UI (`Incident`, `Service map`, `Ranking`, `Results`), defaulting to `0%` noise, gating `case_id`/paths/root causes strictly behind `Reveal`, placing `Oef/Onf/Oep/Onp`, PageRank, and sample trace tables under closed-by-default `"Show details"` expanders, and stating seed (`101` vs `5`-seed Results) and synthetic `dataset_label` caveats on screen.
-- [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md) & [tests/test_part7_dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part7_dashboard.py): Documented setup, test, export, and dashboard launch commands; added unit, 140-case blinding/checkpoint-consistency, and headless `AppTest` UI tests.
+- [pyproject.toml](../pyproject.toml): Added `"streamlit>=1.40,<2.0"` dependency (installed `streamlit-1.68.0` and `altair-6.4.0` in `.venv`).
+- [src/care_rca/soft_care.py](../src/care_rca/soft_care.py): Extracted `SoftCareDetailedResult` and `run_soft_care_detailed_from_prepared` so export can capture intermediate weighted SCGs and PageRank node scores without altering `run_soft_care_from_prepared`.
+- [src/care_rca/dashboard_data.py](../src/care_rca/dashboard_data.py): Read-only JSON loaders, word/arrow rank movement formatter (`↑ up K`, `↓ down K`, `— same`), top-3 agreement summary, focused 1-hop service map subgraph filter, offline calm SVG call graph renderer, and Altair DataFrame builders.
+- [scripts/export_dashboard_data.py](../scripts/export_dashboard_data.py): Streamed all `140` held-out cases one by one (`peak = 148.2 MB`) and exported `results/dashboard/` (`142` files, **`24.31 MB`** total — well below `50 MB`): shuffled `INC-001`..`INC-140` blind payloads across `[0% clean, 10%, 20%, 30% (seed 101), Real Stage 1 detector (authors)]`, strict `incident_index.json`, and separate `reveal_secrets.json`.
+- [app/dashboard.py](../app/dashboard.py): Calm `4`-screen Streamlit UI (`Incident`, `Service map`, `Ranking`, `Results`), defaulting to `0%` noise, gating `case_id`/paths/root causes strictly behind `Reveal`, placing `Oef/Onf/Oep/Onp`, PageRank, and sample trace tables under closed-by-default `"Show details"` expanders, and stating seed (`101` vs `5`-seed Results) and synthetic `dataset_label` caveats on screen.
+- [README.md](../README.md) & [tests/test_part7_dashboard.py](../tests/test_part7_dashboard.py): Documented setup, test, export, and dashboard launch commands; added unit, 140-case blinding/checkpoint-consistency, and headless `AppTest` UI tests.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Keeping all pre-Reveal incident files physically separate from `reveal_secrets.json` (and stripping `case_id`, `.pkl` filenames, observable status, and single/double-root counts from blind payloads) enforces blinding in data rather than only hiding UI columns — which also directly protects Part 8's AI explainer from seeing leaked ground truth. Using deterministic offline SVG for the service map avoids external CDNs and heavy JS dependencies on an 8 GB i5 laptop.
@@ -826,14 +826,14 @@ Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_p
 ## Task 21 (Part 7 Polish): Light Theme, Plain Summary, Display Fixes, and Visual Verification
 
 ### 1. What was built and which files changed
-- [.streamlit/config.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/.streamlit/config.toml): Added explicit Streamlit light theme (`base = "light"`, calm `#F8FAFC` / `#F1F5F9` / `#0F766E` / `#1E293B` palette).
-- [src/care_rca/dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/dashboard_data.py): Switched default service map focus to strictly top-5 suspects and up to 12 strongest links, staggered layout rows with curved directional paths and upper/lower label placement to avoid overlap, and converted Results chart columns (`R@K (%)`, `Any R@1 (%)`, `MAR (lower is better)`) to percentages and explicit lower-is-better labels.
-- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py):
+- [.streamlit/config.toml](../.streamlit/config.toml): Added explicit Streamlit light theme (`base = "light"`, calm `#F8FAFC` / `#F1F5F9` / `#0F766E` / `#1E293B` palette).
+- [src/care_rca/dashboard_data.py](../src/care_rca/dashboard_data.py): Switched default service map focus to strictly top-5 suspects and up to 12 strongest links, staggered layout rows with curved directional paths and upper/lower label placement to avoid overlap, and converted Results chart columns (`R@K (%)`, `Any R@1 (%)`, `MAR (lower is better)`) to percentages and explicit lower-is-better labels.
+- [app/dashboard.py](../app/dashboard.py):
   - **Incident**: Added `"Check first: <suspect> (a suspect, not confirmed)."` banner, shortened condition labels, replaced histogram on main view with 1 plain sentence (moving chart + raw trace/link severity numbers into `Show details`), and rendered top-3 tables via responsive HTML tables (`_render_clean_table`) so zero columns clip.
   - **Service map**: Staggered non-overlapping 2-row default top-5 view fitting without scrolling (`Show all services` option preserved).
   - **Ranking**: Defaulted to Top 10 with no inner scrolling (`Show all services` option preserved), kept `Move` (`↑ up`, `↓ down`, `— same`) on one line, and moved `blend/midpoint/steepness` settings into `Show details`.
   - **Results**: Removed case identifier from banner (`"one unobservable case counts as a miss"`), added dynamic `"What this shows"` box summarizing primary R@1 noise behavior, Holm significance, non-significant overall average (`+1.4%`, `p = 0.217`), and poor real-detector results (`2.3%–10.6%`), switched subgroup bar charts to full-width 3-method grouped charts (`axis.labelLimit=240`, bottom legend), added small-sample note (`8` cases, `Severity only` highest) on Double-root, and split Real Stage 1 detector tables cleanly.
-- [tests/test_part7_dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part7_dashboard.py): Added `test_no_case_names_leak_in_app_code_or_pre_reveal_ui` checking all `200` `case_id`s across UI source files, blind index JSON, and rendered `AppTest` output.
+- [tests/test_part7_dashboard.py](../tests/test_part7_dashboard.py): Added `test_no_case_names_leak_in_app_code_or_pre_reveal_ui` checking all `200` `case_id`s across UI source files, blind index JSON, and rendered `AppTest` output.
 
 ### 2. Why it was done this way (including the `87,318,409` severity finding)
 - Verified in `scripts/export_dashboard_data.py` & `src/care_rca/soft_care.py` (`INC-001` -> `user_abort_1011`, trace `443ad887fe3e41585ab97010572b95a9`, 1 invocation `ts-cancel-service -> ts-cancel-service`): `top_anomalous_link` came from `annotated_by_profile["authors"]` (`empirical` baseline, `istio-ingressgateway -> ts-cancel-service = 37.57`), while `max_severity` (`87,318,409.15`) came from `mean_severity_by_source["paper"]` (`uninjection` history `count = 12,001`). The `87.3M` product arises because `file_read_rate = 6052.55` vs uninjection `mean = 0.0, std = 0.0` (floored to `0.01`, ratio `605,254.61×`), multiplied across `mem_use_percent` (`5.13×`), `mem_use_amount` (`7.36×`), `net_receive_rate` (`2.44×`), and `net_send_rate` (`1.57×`). Not a calculation bug — Soft-CARE takes `log(87,318,409) = 18.285` cleanly before logistic clamping — so moving both raw figures into `Show details` with explicit profile labels eliminates UI confusion without altering any numbers.
@@ -867,7 +867,7 @@ Display-only changes: `app/dashboard.py` and `src/care_rca/dashboard_data.py` re
 ## Task 22 (Part 7 Bugfix): Prevent Stale `dashboard_data` Module on Streamlit Hot-Reload
 
 ### 1. What was built and which files changed
-- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py): Added `importlib.reload(care_rca.dashboard_data)` before importing helper functions so a running Streamlit server picking up edits to `app/dashboard.py` also refreshes `src/care_rca/dashboard_data.py`.
+- [app/dashboard.py](../app/dashboard.py): Added `importlib.reload(care_rca.dashboard_data)` before importing helper functions so a running Streamlit server picking up edits to `app/dashboard.py` also refreshes `src/care_rca/dashboard_data.py`.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: When an already-running Streamlit process hot-reloaded `app/dashboard.py` after `src/care_rca/dashboard_data.py` was updated (`top_n_suspects=5`, `max_edges=12`), Python kept the old `care_rca.dashboard_data` module in `sys.modules`, raising `TypeError: select_focused_graph_elements() got an unexpected keyword argument 'top_n_suspects'` inside the `Service map` tab and halting `Ranking` and `Results`.
@@ -896,12 +896,12 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
 ## Task 23 (Part 7 Blinding & Clarity Polish): Uniform Service Naming, Plain Metrics, Fit-All Map
 
 ### 1. What was built and which files changed
-- [src/care_rca/dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/dashboard_data.py):
+- [src/care_rca/dashboard_data.py](../src/care_rca/dashboard_data.py):
   - Added `normalize_display_service_name` (strips `ts-` / `-service` and maps `istio-ingressgateway` -> `ingress` with zero collisions across all 140 held-out cases) and `normalize_incident_condition_for_display` so every UI screen and future Part 8 AI prompts use one uniform naming style without altering saved results files.
   - Added `METRIC_PLAIN_NAMES` and `format_plain_metric_list` mapping raw metric columns to plain English (`error codes`, `CPU use`, `memory use`, `disk reads`, `network traffic`, `response latency`).
   - Updated `build_service_map_svg` and `_compute_non_overlapping_coords` (`height=100%`, `preserveAspectRatio="xMidYMid meet"`, staggered multi-row grid) so `"Show all services"` (31–36 nodes) fits completely inside its SVG box.
-- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py): Applied `normalize_incident_condition_for_display` across all incident views and normalized `true_root_causes` in Reveal; replaced `"marked as failing or slow"` with `"flagged by the selected labels"`, named shifted measurements in plain words inside `Incident Summary`, added the explicit sentence explaining why label flags and strongly abnormal counts differ, and fixed `→` rendering inside `Show details` (`no -&gt;`).
-- [tests/test_part7_dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part7_dashboard.py): Added `test_uniform_service_naming_across_all_140_incidents_and_reveal_matching` verifying uniform names, zero collisions, clean arrows, plain metric names, and exact root-cause rank match across all 140 incidents.
+- [app/dashboard.py](../app/dashboard.py): Applied `normalize_incident_condition_for_display` across all incident views and normalized `true_root_causes` in Reveal; replaced `"marked as failing or slow"` with `"flagged by the selected labels"`, named shifted measurements in plain words inside `Incident Summary`, added the explicit sentence explaining why label flags and strongly abnormal counts differ, and fixed `→` rendering inside `Show details` (`no -&gt;`).
+- [tests/test_part7_dashboard.py](../tests/test_part7_dashboard.py): Added `test_uniform_service_naming_across_all_140_incidents_and_reveal_matching` verifying uniform names, zero collisions, clean arrows, plain metric names, and exact root-cause rank match across all 140 incidents.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: API and container cases originally used short service names (`basic`, `ticketinfo`) while microservice/double-root cases used `ts-*-service`, which hinted category before `Reveal`. Normalizing strictly at the shared presentation helper (`dashboard_data.py`) fixes every screen and prepares Part 8 without touching frozen `results/` JSONs.
@@ -931,11 +931,11 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
 ## Task 24 (Part 8 Foundation): AI Incident Explainer (`fake` Dry-Run Ready + Live `gemini-3.5-flash-lite` Adapter)
 
 ### 1. What was built and which files changed
-- [pyproject.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/pyproject.toml): Added `"google-genai>=2.25.0,<3.0"` (`google-genai-2.34.0` installed cleanly in `.venv`; `pip check` clean).
-- [scripts/export_part8_suspect_evidence.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/export_part8_suspect_evidence.py): Generated [results/dashboard/suspect_evidence.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/dashboard/suspect_evidence.json) (`1.04 MB`, zero edits to Part 6 or Part 7 files), committed [configs/part8_eval_incidents.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part8_eval_incidents.json) (`20` blind stratified incident IDs chosen without touching `reveal_secrets.json`), and created blank [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv) (`correct, unsupported_claim, useful_next_step, notes`).
-- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py): Implemented `RUNBOOK_NOTES_BY_SIGNAL` (drafted for approval before live use), `build_explainer_context` (Soft-CARE top 3 only + CARE agreement + per-suspect calls, flagged/normal requests, shifted signals, zero-variance history caveat; zero raw large severity figures), `run_fake_explainer`, `run_gemini_explainer` (Interactions API `client.interactions.create(model="gemini-3.5-flash-lite", ...)` guarded by `allow_live_api`), `audit_explanation` (allows negations such as `"not confirmed"` while rejecting false assertions/hallucinations), and `log_action_decision` (`Approve` / `Reject` JSONL log only).
-- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py) & [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md): Added blinded AI Explainer panel on `Incident` tab (default fake/offline mode clearly labelled as excluded from the `20` scores, closed `"Inspect text sent to the model"` expander, `Approve` / `Reject` local log buttons).
-- [scripts/evaluate_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/evaluate_part8_explainer.py) & [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `20`-incident evaluation script (`--mode fake` -> [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json)) and `5` automated tests covering all `140` incident prompts, blinding, negations vs false claims, blank sheet, and decision logging.
+- [pyproject.toml](../pyproject.toml): Added `"google-genai>=2.25.0,<3.0"` (`google-genai-2.34.0` installed cleanly in `.venv`; `pip check` clean).
+- [scripts/export_part8_suspect_evidence.py](../scripts/export_part8_suspect_evidence.py): Generated [results/dashboard/suspect_evidence.json](../results/dashboard/suspect_evidence.json) (`1.04 MB`, zero edits to Part 6 or Part 7 files), committed [configs/part8_eval_incidents.json](../configs/part8_eval_incidents.json) (`20` blind stratified incident IDs chosen without touching `reveal_secrets.json`), and created blank [results/part8_human_scoring_sheet.csv](../results/part8_human_scoring_sheet.csv) (`correct, unsupported_claim, useful_next_step, notes`).
+- [src/care_rca/explainer.py](../src/care_rca/explainer.py): Implemented `RUNBOOK_NOTES_BY_SIGNAL` (drafted for approval before live use), `build_explainer_context` (Soft-CARE top 3 only + CARE agreement + per-suspect calls, flagged/normal requests, shifted signals, zero-variance history caveat; zero raw large severity figures), `run_fake_explainer`, `run_gemini_explainer` (Interactions API `client.interactions.create(model="gemini-3.5-flash-lite", ...)` guarded by `allow_live_api`), `audit_explanation` (allows negations such as `"not confirmed"` while rejecting false assertions/hallucinations), and `log_action_decision` (`Approve` / `Reject` JSONL log only).
+- [app/dashboard.py](../app/dashboard.py) & [README.md](../README.md): Added blinded AI Explainer panel on `Incident` tab (default fake/offline mode clearly labelled as excluded from the `20` scores, closed `"Inspect text sent to the model"` expander, `Approve` / `Reject` local log buttons).
+- [scripts/evaluate_part8_explainer.py](../scripts/evaluate_part8_explainer.py) & [tests/test_part8_explainer.py](../tests/test_part8_explainer.py): Added `20`-incident evaluation script (`--mode fake` -> [results/part8_fake_dryrun_eval.json](../results/part8_fake_dryrun_eval.json)) and `5` automated tests covering all `140` incident prompts, blinding, negations vs false claims, blank sheet, and decision logging.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Using `google-genai`'s modern Interactions API (`client.interactions.create`) matches the current `gemini-api-dev` migration rules without legacy `generate_content` or deprecated parameters (`temperature`, `top_p`, `thinking_budget`). Keeping `allow_live_api=False` by default and storing fake runs strictly in `part8_fake_dryrun_eval.json` prevents any live call or score contamination before user approval of runbook notes and `.env` setup.
@@ -954,7 +954,7 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
   ```powershell
   .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake
   ```
-  Observed: **`20/20` audit `PASS`**, written to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json); [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv) remains blank for user scoring.
+  Observed: **`20/20` audit `PASS`**, written to [results/part8_fake_dryrun_eval.json](../results/part8_fake_dryrun_eval.json); [results/part8_human_scoring_sheet.csv](../results/part8_human_scoring_sheet.csv) remains blank for user scoring.
 - Dependency & secret checks: `pip check` -> `No broken requirements found.`; `git log --all -S "AIza"` -> `0` matches; `.env` confirmed gitignored.
 
 ### 5. What could break
@@ -972,11 +972,11 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
 ## Task 25 (Part 8 Refinements): Suspect Clues, Uncomparable Signals, Near-Tie Weak Flag & Full 140x5 Prompt Check
 
 ### 1. What was built and which files changed
-- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py): Updated `disk reads` runbook note to user-approved wording (`"Check disk I/O wait, heavy log writing or unexpected file reads; if this signal never varied in history, treat a high score with caution."`), enabled `include_runbook_notes=True` by default, added `abs(score1 - score2) < 0.001` weak-evidence check, added `"could not be compared"` wording when flagged or unflagged requests are absent, and added per-suspect `abnormality_clue>=0.7` request ratio and `strongest_clue_link`.
-- [scripts/export_part8_suspect_evidence.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/export_part8_suspect_evidence.py): Added Soft-CARE `paper` + logistic (`midpoint=3.5, steepness=2.0`) per-suspect `strong_clue_requests / total_requests`, link-level `strongest_clue_link`, and `signals_comparable` across all `140 x 5` entries while preserving [configs/part8_eval_incidents.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part8_eval_incidents.json) unchanged.
-- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py) & [scripts/evaluate_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/evaluate_part8_explainer.py): Turned approved signal runbook notes on (`include_runbook_notes=True` by default; `--no-runbook-notes` opt-out in evaluator).
-- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added tests for the updated `disk reads` note, `"could not be compared"` vs `"none shifted"`, top-2 score gap `< 0.001` weak evidence, prompt-builder signatures/AST having no true-answer input, and all `140 x 5 = 700` prompt leak checks.
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Reverted Row 16 to `In progress` and updated Rows 14 and 15.
+- [src/care_rca/explainer.py](../src/care_rca/explainer.py): Updated `disk reads` runbook note to user-approved wording (`"Check disk I/O wait, heavy log writing or unexpected file reads; if this signal never varied in history, treat a high score with caution."`), enabled `include_runbook_notes=True` by default, added `abs(score1 - score2) < 0.001` weak-evidence check, added `"could not be compared"` wording when flagged or unflagged requests are absent, and added per-suspect `abnormality_clue>=0.7` request ratio and `strongest_clue_link`.
+- [scripts/export_part8_suspect_evidence.py](../scripts/export_part8_suspect_evidence.py): Added Soft-CARE `paper` + logistic (`midpoint=3.5, steepness=2.0`) per-suspect `strong_clue_requests / total_requests`, link-level `strongest_clue_link`, and `signals_comparable` across all `140 x 5` entries while preserving [configs/part8_eval_incidents.json](../configs/part8_eval_incidents.json) unchanged.
+- [app/dashboard.py](../app/dashboard.py) & [scripts/evaluate_part8_explainer.py](../scripts/evaluate_part8_explainer.py): Turned approved signal runbook notes on (`include_runbook_notes=True` by default; `--no-runbook-notes` opt-out in evaluator).
+- [tests/test_part8_explainer.py](../tests/test_part8_explainer.py): Added tests for the updated `disk reads` note, `"could not be compared"` vs `"none shifted"`, top-2 score gap `< 0.001` weak evidence, prompt-builder signatures/AST having no true-answer input, and all `140 x 5 = 700` prompt leak checks.
+- [docs/checklist.csv](../docs/checklist.csv): Reverted Row 16 to `In progress` and updated Rows 14 and 15.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Computing per-suspect clue counts and link-level strongest clues from the exact `paper` Stage 1 + logistic (`midpoint=3.5, steepness=2.0`) scores Soft-CARE uses keeps every clue consistent in `[0, 1]`, explains why Soft-CARE elevates suspects even on unflagged (`0`-label) cases like `INC-012`, and avoids misreporting uncomparable metrics (`normal_requests=0` or `flagged_requests=0`) as `"none shifted"`.
@@ -990,12 +990,12 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
   ```powershell
   .\.venv\Scripts\python.exe scripts/export_part8_suspect_evidence.py
   ```
-  Observed: `140/140` exported to [results/dashboard/suspect_evidence.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/dashboard/suspect_evidence.json) (`1.43 MB`; `kept 20 eval IDs unchanged`).
+  Observed: `140/140` exported to [results/dashboard/suspect_evidence.json](../results/dashboard/suspect_evidence.json) (`1.43 MB`; `kept 20 eval IDs unchanged`).
 - Fake 20-incident dry-run with runbook notes enabled:
   ```powershell
   .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake
   ```
-  Observed: `20/20` audit `PASS` written to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json) (`excluded_from_scores: true`).
+  Observed: `20/20` audit `PASS` written to [results/part8_fake_dryrun_eval.json](../results/part8_fake_dryrun_eval.json) (`excluded_from_scores: true`).
 - Test suite (`blend_zero_matches_care` deselected):
   ```powershell
   .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
@@ -1017,10 +1017,10 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
 ## Task 26 (Part 8 Hardening): Per-Incident Checkpointing, Resume, 429 Backoff, and Empty-Answer Failure Handling
 
 ### 1. What was built and which files changed
-- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py): Added `EmptyModelResponseError`, `is_rate_limit_error`, optional injectable `client` in `run_gemini_explainer`, and `generated_at_utc` + `latency_seconds` + `model` metadata on returned answers. Kept `EXPLAINER_SYSTEM_INSTRUCTION`, `build_explainer_context`, and `format_explainer_prompt` unchanged.
-- [scripts/evaluate_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/evaluate_part8_explainer.py): Refactored evaluation into `run_evaluation` with atomic per-incident JSON saves (`_write_json_atomic`), automatic resume skipping only finished non-empty records, exponential backoff retries on HTTP 429 / rate-limit errors (honoring `"retry in Xs"` hints when given), failure logging under `"failures"` when responses are empty or retries exhaust (exiting non-zero instead of treating empty text as a result), and incremental audit-column updates on [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv) in live mode.
-- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `test_evaluate_part8_saves_per_incident_resumes_retries_429_and_rejects_empty` using a fake failing client (`429 RESOURCE_EXHAUSTED` retry waits, per-incident save check before incident 2, whitespace-only failure recorded cleanly, and phase-2 resume calling only the failed incident 3).
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Row 19 with the updated test result (`57 passed, 1 deselected in 26.63s`).
+- [src/care_rca/explainer.py](../src/care_rca/explainer.py): Added `EmptyModelResponseError`, `is_rate_limit_error`, optional injectable `client` in `run_gemini_explainer`, and `generated_at_utc` + `latency_seconds` + `model` metadata on returned answers. Kept `EXPLAINER_SYSTEM_INSTRUCTION`, `build_explainer_context`, and `format_explainer_prompt` unchanged.
+- [scripts/evaluate_part8_explainer.py](../scripts/evaluate_part8_explainer.py): Refactored evaluation into `run_evaluation` with atomic per-incident JSON saves (`_write_json_atomic`), automatic resume skipping only finished non-empty records, exponential backoff retries on HTTP 429 / rate-limit errors (honoring `"retry in Xs"` hints when given), failure logging under `"failures"` when responses are empty or retries exhaust (exiting non-zero instead of treating empty text as a result), and incremental audit-column updates on [results/part8_human_scoring_sheet.csv](../results/part8_human_scoring_sheet.csv) in live mode.
+- [tests/test_part8_explainer.py](../tests/test_part8_explainer.py): Added `test_evaluate_part8_saves_per_incident_resumes_retries_429_and_rejects_empty` using a fake failing client (`429 RESOURCE_EXHAUSTED` retry waits, per-incident save check before incident 2, whitespace-only failure recorded cleanly, and phase-2 resume calling only the failed incident 3).
+- [docs/checklist.csv](../docs/checklist.csv): Updated Row 19 with the updated test result (`57 passed, 1 deselected in 26.63s`).
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Free-tier rate limits (`429 RESOURCE_EXHAUSTED`) or transient empty responses can interrupt a 20-call run midway. Atomic checkpointing after every incident plus separating valid `"results"` from `"failures"` guarantees finished API calls are never billed/repeated twice while empty responses are retried cleanly on resume.
@@ -1057,12 +1057,12 @@ For each of the 20 committed IDs in order, `run_evaluation` checks whether the o
 
 ### 1. What happened, what was built, and which files changed
 - **Observed live failure recorded**: On the user's first single live Gemini test on `INC-002` (`0% noise`, not one of the `20` evaluation incidents), the model claimed CARE at `#2` for `route-plan` `"disagrees with Soft-CARE on the top ranking"`. That claim was **false** (both CARE and Soft-CARE rank `travel-plan` at `#1` and `route-plan` at `#2`), and **the automated audit (`audit_explanation`) missed it** because it did not cross-check disagreement wording against `care_agrees_top1` and per-suspect CARE vs Soft-CARE ranks.
-- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py):
+- [src/care_rca/explainer.py](../src/care_rca/explainer.py):
   - Prompt (`format_explainer_prompt`) + context (`build_explainer_context`): Added explicit per-suspect rank agreement (`same position as Soft-CARE` vs `differs from Soft-CARE #k`) via `same_position_as_care` so the model never has to infer equality mentally.
   - System instruction (`EXPLAINER_SYSTEM_INSTRUCTION`): Added Rule 6 requiring the model to call something a disagreement only when the given CARE and Soft-CARE ranks actually differ, and not to suggest a signal-specific check for a suspect whose signals did not shift or could not be compared unless explicitly labelled as a general check.
   - Claim audit (`audit_explanation`): Added Step 5 false-disagreement detection across sentence clauses, rejecting un-negated disagreement claims about `"the top ranking"` / `#1` when `care_agrees_top1` is `True`, or about any suspect whose CARE rank equals its Soft-CARE rank (while still allowing negated phrasing like `"do not disagree"`).
-- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `test_audit_flags_false_disagreement_and_prompt_states_same_position` testing both un-backticked and backticked forms of the `INC-002` false sentence (`"CARE at #2 for route-plan disagrees with Soft-CARE on the top ranking"`), prompt agreement phrasing, and negated phrasing.
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `15`, `19`, and `20`.
+- [tests/test_part8_explainer.py](../tests/test_part8_explainer.py): Added `test_audit_flags_false_disagreement_and_prompt_states_same_position` testing both un-backticked and backticked forms of the `INC-002` false sentence (`"CARE at #2 for route-plan disagrees with Soft-CARE on the top ranking"`), prompt agreement phrasing, and negated phrasing.
+- [docs/checklist.csv](../docs/checklist.csv): Updated Rows `15`, `19`, and `20`.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Both stating rank agreement per suspect explicitly in the prompt AND verifying disagreement clauses deterministically in `audit_explanation` attacks the failure at both generation time (reducing LLM comparison mistakes) and post-check time (catching false claims if the LLM still slips).
@@ -1081,7 +1081,7 @@ For each top-3 suspect, `format_explainer_prompt` writes whether CARE puts it in
   ```powershell
   .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake --no-resume
   ```
-  Observed: **`20/20` audit `PASS` (`0` failures)** saved to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json).
+  Observed: **`20/20` audit `PASS` (`0` failures)** saved to [results/part8_fake_dryrun_eval.json](../results/part8_fake_dryrun_eval.json).
 - Secret & ignore check (without reading or printing `.env`):
   ```powershell
   git check-ignore -v .env; git ls-files .env
@@ -1104,11 +1104,11 @@ For each top-3 suspect, `format_explainer_prompt` writes whether CARE puts it in
 
 ### 1. What happened, what was built, and which files changed
 - **Observed second live test feedback (`INC-002`, `0% noise`, outside the `20` eval cases)**: Ranks were accurate, and the audit flagged `"failure probability"` inside a negated phrase (earlier lookbehind only accepted `"not "` or `"not a "` directly before it), while suggested checks stopped naming specific suspects/links.
-- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py):
+- [src/care_rca/explainer.py](../src/care_rca/explainer.py):
   - Generalized Step 2 in `audit_explanation` using clause-local negation scoping (`clause_boundary_pattern` + `clause_negation_pattern`) so negated phrases like `"not proof or failure probability"`, `"never as proof or a failure probability"`, and `"neither proof nor failure probability"` pass cleanly, while un-negated or contrastive claims (`"... high failure probability"`, `"Evidence is not proof, but `travel-plan` has a 90% failure probability"`) still fail.
   - Updated `EXPLAINER_SYSTEM_INSTRUCTION` Rule 8 requiring each proposed read-only check to name its suspect and strongest-clue link (when given), and allowing signal-specific checks only for suspects whose signals shifted (otherwise labelled explicitly as a general check). Prompt and system instruction are now frozen for the 20-incident run.
-- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `test_audit_accepts_multiword_negated_probability_and_rejects_real_claims` checking both accepted negated phrasing and rejected affirmative/contrastive overclaims plus Rule 8 text.
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `15` and `19`.
+- [tests/test_part8_explainer.py](../tests/test_part8_explainer.py): Added `test_audit_accepts_multiword_negated_probability_and_rejects_real_claims` checking both accepted negated phrasing and rejected affirmative/contrastive overclaims plus Rule 8 text.
+- [docs/checklist.csv](../docs/checklist.csv): Updated Rows `15` and `19`.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Splitting by punctuation/contrastive conjunctions (`but`, `however`, commas, colons, sentence breaks) lets multi-word negations like `"not proof or failure probability"` scope accurately inside their clause without accidentally exempting a later positive overclaim in the same sentence.
@@ -1127,7 +1127,7 @@ When `audit_explanation` scans an output, each matched overclaim (`is confirmed`
   ```powershell
   .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake --no-resume; git diff configs/part8_eval_incidents.json
   ```
-  Observed: **`20/20` audit `PASS` (`0` failures)** saved to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json); `git diff configs/part8_eval_incidents.json` empty.
+  Observed: **`20/20` audit `PASS` (`0` failures)** saved to [results/part8_fake_dryrun_eval.json](../results/part8_fake_dryrun_eval.json); `git diff configs/part8_eval_incidents.json` empty.
 
 ### 5. What could break
 - Unusual non-standard negation structures spanning across a comma or semicolon (unlikely in concise bulleted output) could still trigger a false audit warning, which stays easy to inspect in `"unsupported_claims"`/`"overclaims"`.
@@ -1144,9 +1144,9 @@ When `audit_explanation` scans an output, each matched overclaim (`is confirmed`
 ## Task 29 (Part 8 Live Evaluation): 20-Incident `gemini-3.5-flash-lite` Run Completed
 
 ### 1. What was built and which files changed
-- [results/part8_explainer_live_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_explainer_live_eval.json): Executed the frozen 20-incident live evaluation using `gemini-3.5-flash-lite` (`--mode gemini --allow-live-api`). All `20/20` calls succeeded with `0` API/empty failures (`2m29s` total, including rate-limit retries handled automatically on `INC-073` `34.785s` and `INC-023` `61.626s`). No answers were deleted or regenerated.
-- [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv): Updated only `auto_audit_status` and `auto_unsupported_claims`; left all four human grading columns (`correct`, `unsupported_claim`, `useful_next_step`, `notes`) completely blank for manual scoring against [docs/part8_scoring_rules.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/part8_scoring_rules.md).
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `14`, `15`, `16`, and `20` to reflect the completed 20-incident live outputs pending human grading.
+- [results/part8_explainer_live_eval.json](../results/part8_explainer_live_eval.json): Executed the frozen 20-incident live evaluation using `gemini-3.5-flash-lite` (`--mode gemini --allow-live-api`). All `20/20` calls succeeded with `0` API/empty failures (`2m29s` total, including rate-limit retries handled automatically on `INC-073` `34.785s` and `INC-023` `61.626s`). No answers were deleted or regenerated.
+- [results/part8_human_scoring_sheet.csv](../results/part8_human_scoring_sheet.csv): Updated only `auto_audit_status` and `auto_unsupported_claims`; left all four human grading columns (`correct`, `unsupported_claim`, `useful_next_step`, `notes`) completely blank for manual scoring against [docs/part8_scoring_rules.md](../docs/part8_scoring_rules.md).
+- [docs/checklist.csv](../docs/checklist.csv): Updated Rows `14`, `15`, `16`, and `20` to reflect the completed 20-incident live outputs pending human grading.
 
 ### 2. Audit breakdown & why `5/20` triggered automated audit warnings
 - **Summary counts**: `20/20` succeeded, `0` failed, `15/20` passed the automated audit (`PASS`), `5/20` (`INC-136`, `INC-029`, `INC-131`, `INC-123`, `INC-052`) flagged `FAIL` in `auto_audit_status`.
@@ -1163,7 +1163,7 @@ Before calling the API, `docs/part8_scoring_rules.md` was committed and pushed. 
   ```powershell
   .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode gemini --allow-live-api
   ```
-  Observed: `20/20` succeeded (`0` failures), `15/20` audit `PASS`, `5/20` audit `FAIL`; saved to [results/part8_explainer_live_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_explainer_live_eval.json).
+  Observed: `20/20` succeeded (`0` failures), `15/20` audit `PASS`, `5/20` audit `FAIL`; saved to [results/part8_explainer_live_eval.json](../results/part8_explainer_live_eval.json).
 - Verify `.env` ignore/untracked status (without reading `.env`):
   ```powershell
   git check-ignore -v .env; git ls-files .env
@@ -1185,12 +1185,12 @@ Before calling the API, `docs/part8_scoring_rules.md` was committed and pushed. 
 ## Task 30 (Part 8 Evaluation Results): 20-Incident Human Scoring & Audit Comparison
 
 ### 1. What was recorded and which files changed
-- [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv): Filled in two committed steps without changing any saved live answer, prompt, or eval ID:
+- [results/part8_human_scoring_sheet.csv](../results/part8_human_scoring_sheet.csv): Filled in two committed steps without changing any saved live answer, prompt, or eval ID:
   - **Step 1 (committed & pushed at `55e298a` before reading `reveal_secrets.json`)**: Recorded blind `unsupported_claim`, `useful_next_step`, and `notes` verdicts (`6 yes / 14 no` for `unsupported_claim`; `20 yes / 0 no` for `useful_next_step`, noting the low bar where many checks repeat runbook notes).
-  - **Step 2 (this commit)**: Filled `correct` using [docs/part8_scoring_rules.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/part8_scoring_rules.md) against `results/dashboard/reveal_secrets.json`.
+  - **Step 2 (this commit)**: Filled `correct` using [docs/part8_scoring_rules.md](../docs/part8_scoring_rules.md) against `results/dashboard/reveal_secrets.json`.
   - **Attribution**: Scoring was AI-assisted (Claude reviewed the answers) and the user made the final decisions.
-- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Updated `test_committed_20_eval_incidents_scoring_sheet_and_fake_dryrun_pass_audit` to assert valid `"yes"`/`"no"` verdicts across all 20 rows while keeping fake dry-runs excluded (`59 passed, 1 deselected in 20.10s`).
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `14`, `15`, `16`, and `19`.
+- [tests/test_part8_explainer.py](../tests/test_part8_explainer.py): Updated `test_committed_20_eval_incidents_scoring_sheet_and_fake_dryrun_pass_audit` to assert valid `"yes"`/`"no"` verdicts across all 20 rows while keeping fake dry-runs excluded (`59 passed, 1 deselected in 20.10s`).
+- [docs/checklist.csv](../docs/checklist.csv): Updated Rows `14`, `15`, `16`, and `19`.
 
 ### 2. Totals, Label-Setting Breakdown, and Audit Gaps
 - **Column totals across the 20 evaluation incidents:**
@@ -1236,16 +1236,16 @@ First, blinded faithfulness and usefulness were judged strictly against the text
 ## Task 31 (Post-Part 8 Verification): Top-3 Caveat, Fresh-Clone README Audit, & Git History Secret Scan
 
 ### 1. What was built, tested, and which files changed
-- [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md): Documented that the `20` Part 8 evaluation incidents were stratified and weighted toward hard/stress cases (weak flags, method disagreement, and 20–30% label noise), so **`correct = 5/20`** (`25%`) is **not** Soft-CARE's overall held-out accuracy (**`82.6%`** R@1 at `0%` noise and **`66.6%`** R@1 averaged over all six noise levels across all `132` single-root held-out cases in [results/part6_heldout_tables.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_heldout_tables.md#L5-L11) / [results/part6_heldout_results.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part6_heldout_results.json)). Across those same `20` stress-weighted incidents, a true root cause appeared in Soft-CARE's **top 3** suspects for **`9/20`** cases (`INC-075`, `INC-022`, `INC-099`, `INC-136`, `INC-029`, `INC-131`, `INC-064`, `INC-100`, `INC-137`).
+- [docs/build_log.md](../docs/build_log.md): Documented that the `20` Part 8 evaluation incidents were stratified and weighted toward hard/stress cases (weak flags, method disagreement, and 20–30% label noise), so **`correct = 5/20`** (`25%`) is **not** Soft-CARE's overall held-out accuracy (**`82.6%`** R@1 at `0%` noise and **`66.6%`** R@1 averaged over all six noise levels across all `132` single-root held-out cases in [results/part6_heldout_tables.md](../results/part6_heldout_tables.md#L5-L11) / [results/part6_heldout_results.json](../results/part6_heldout_results.json)). Across those same `20` stress-weighted incidents, a true root cause appeared in Soft-CARE's **top 3** suspects for **`9/20`** cases (`INC-075`, `INC-022`, `INC-099`, `INC-136`, `INC-029`, `INC-131`, `INC-064`, `INC-100`, `INC-137`).
 - **Fresh-clone test findings (cloned `origin/main` into `scratch/fresh_clone`, zero files copied from main workspace):**
   1. **Missing clone step:** `README.md` started at `.venv` creation without `git clone` / `cd`.
   2. **`python -m venv .venv` failed during install:** Default `python` on `PATH` is `Python 3.13.7` (and `py -3.11` is unregistered), causing `pip install -e ".[dev]"` to fail with `ERROR: Package 'care-rca' requires a different Python: 3.13.7 not in '<3.12,>=3.11'`. Creating `.venv` explicitly with Python 3.11.9 allowed `pip install -e ".[dev]"` to succeed cleanly.
   3. **Test run in fresh clone:** `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v` finished with **`51 passed, 8 skipped, 1 deselected in 29.62s`** (skipping `6` `reference_care/` tests and `2` `data/raw/A/` tests cleanly).
   4. **Export commands in `README.md` failed without raw data:** Both `scripts/export_dashboard_data.py` and `scripts/export_part8_suspect_evidence.py` exited `1` with `FileNotFoundError: 'data\\raw\\A\\microservice\\test\\user_abort_1011.pkl'` because `data/raw/` is excluded from Git while pre-exported `results/dashboard/*.json` are already committed.
   5. **Dashboard startup:** Starting Streamlit directly from the fresh clone (`.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py --server.port 8509 --server.headless true`) served HTTP `200` on both `/_stcore/health` (`200 ok`) and `/` (`200`) with zero copied files.
-- [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md): Fixed all gaps above (`git clone`, explicit Python 3.11 `.venv` creation, direct `.\.venv\Scripts\python.exe` usage, expected `51 passed, 8 skipped` fresh-clone test behavior, direct Streamlit launch before optional raw-data export, and `--mode gemini --allow-live-api`).
-- **Git history secret scan & decision log inspection:** Verified across all `34` commits in Git history that `.env` was never committed (`0` commits), `.env` is ignored (`.gitignore:3:.env`) and untracked, `0` real API keys or private keys appear in any commit, and inspected [results/part8_action_decisions.jsonl](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_action_decisions.jsonl) (`2` lines, untouched).
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Row `18` (`In progress` — fixed `README.md` after recording fresh-clone failures; awaiting clean re-run on updated `README.md` to mark `Done`) and Row `20` (`Done`).
+- [README.md](../README.md): Fixed all gaps above (`git clone`, explicit Python 3.11 `.venv` creation, direct `.\.venv\Scripts\python.exe` usage, expected `51 passed, 8 skipped` fresh-clone test behavior, direct Streamlit launch before optional raw-data export, and `--mode gemini --allow-live-api`).
+- **Git history secret scan & decision log inspection:** Verified across all `34` commits in Git history that `.env` was never committed (`0` commits), `.env` is ignored (`.gitignore:3:.env`) and untracked, `0` real API keys or private keys appear in any commit, and inspected [results/part8_action_decisions.jsonl](../results/part8_action_decisions.jsonl) (`2` lines, untouched).
+- [docs/checklist.csv](../docs/checklist.csv): Updated Row `18` (`In progress` — fixed `README.md` after recording fresh-clone failures; awaiting clean re-run on updated `README.md` to mark `Done`) and Row `20` (`Done`).
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Following only `README.md` in an isolated clone with zero copied files surfaced real environment/path assumptions (`python` 3.13 vs 3.11 and raw-data export before Streamlit) that would block a fresh user or grader.
@@ -1277,8 +1277,8 @@ On a fresh clone, only code, configs, tests, and pre-exported `results/dashboard
 ## Task 32 (Fresh-Clone Verification on Updated `README.md` & Number Provenance)
 
 ### 1. What was verified and which files changed
-- [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md): Corrected Task 31 (`82.6%` R@1 at `0%` noise and `66.6%` R@1 averaged over six noise levels in `results/part6_heldout_tables.md` and `results/part6_heldout_results.json`, committed & pushed at `7f94bc9`) and documented the end-to-end fresh-clone verification on commit `7f94bc9`.
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Marked Row `18` (`Run from a fresh clone using the README`) **`Done`**.
+- [docs/build_log.md](../docs/build_log.md): Corrected Task 31 (`82.6%` R@1 at `0%` noise and `66.6%` R@1 averaged over six noise levels in `results/part6_heldout_tables.md` and `results/part6_heldout_results.json`, committed & pushed at `7f94bc9`) and documented the end-to-end fresh-clone verification on commit `7f94bc9`.
+- [docs/checklist.csv](../docs/checklist.csv): Marked Row `18` (`Run from a fresh clone using the README`) **`Done`**.
 - **Fresh-clone verification on commit `7f94bc9` in empty `%TEMP%\sc_verify\Soft-CARE-` (zero copied files):**
   1. `git clone https://github.com/Hitesh-kumar06/Soft-CARE-.git` -> checked out `7f94bc9ced853bc777148fa05af48bd37e63dbf3`.
   2. `& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv` -> `Python 3.11.9`, `.\.venv\Scripts\python.exe -m pip install -e ".[dev]"` -> exit code `0` (`care-rca-0.1.0` + dependencies installed cleanly).
@@ -1312,10 +1312,10 @@ A fresh user clones the GitHub repository, creates a Python 3.11 `.venv` using t
 ## Task 33 (User Browser & AI Reviewer Sign-Off): Checklist Rows 13, 16, and 17 Marked `Done`
 
 ### 1. What was recorded and which files changed
-- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Marked Rows `13`, `16`, and `17` **`Done`** with exact manual/reviewer evidence; changed nothing else.
+- [docs/checklist.csv](../docs/checklist.csv): Marked Rows `13`, `16`, and `17` **`Done`** with exact manual/reviewer evidence; changed nothing else.
   - **Row 13 (`Keep the true root cause hidden until Reveal`):** You verified in your browser across three incidents that the true cause stayed hidden until `Reveal` and hid again after switching incidents.
-  - **Row 16 (`Never receive the true root cause`):** You confirmed the model text showed no true cause, and an AI reviewer checked the agent code and all `20` saved prompts ([results/part8_explainer_live_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_explainer_live_eval.json)).
-  - **Row 17 (`Change no system and wait for approval`):** You verified `Approve`/`Reject` only logged locally ([results/part8_action_decisions.jsonl](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_action_decisions.jsonl)), and an AI reviewer checked the agent code.
+  - **Row 16 (`Never receive the true root cause`):** You confirmed the model text showed no true cause, and an AI reviewer checked the agent code and all `20` saved prompts ([results/part8_explainer_live_eval.json](../results/part8_explainer_live_eval.json)).
+  - **Row 17 (`Change no system and wait for approval`):** You verified `Approve`/`Reject` only logged locally ([results/part8_action_decisions.jsonl](../results/part8_action_decisions.jsonl)), and an AI reviewer checked the agent code.
 
 ### 2. Why it was done this way, and one alternative that was rejected
 - **Why**: Per `AGENTS.md` Checklist Rule 4, Rows `13`, `16`, and `17` remained `In progress` until you completed the browser switching, prompt inspection, and `Approve`/`Reject` checks yourself.
@@ -1341,3 +1341,35 @@ Browser checks verified live Streamlit state resets `Reveal` on incident switch,
    Tests confirm absence of `case_id`s, `.pkl` paths, `ts-` prefixes, and true-answer parameters, while human/reviewer inspection confirms no subtle indirect hint or prompt phrasing leak entered the live requests.
 3. **Why does the AI explainer stop at writing `Approve`/`Reject` to `results/part8_action_decisions.jsonl`?**
    Root-cause suggestions are probabilistic clues (`5/20` `#1` accuracy on hard eval cases), so autonomous remediation would be unsafe; logging decisions read-only keeps a human engineer in full control.
+
+
+## Task 34 (Research README Rewrite & Held-Out Top-1 Chart)
+
+### 1. What was built and which files changed
+- [scripts/plot_heldout_top1_chart.py](../scripts/plot_heldout_top1_chart.py): Added a CPU-only Pillow chart generator reading [results/part6_heldout_results.json](../results/part6_heldout_results.json) directly to plot Single-Root Top-1 Recall across `0%`–`30%` noise (`Plain SBFL`, `CARE (blend=0)`, `Soft-CARE (blend=0.25)`, and `Severity only (blend=1, ignores labels)`) and highlight the Holm-significant `30%` gain (`33.6%` vs `24.2%`, `Holm p = 0.00030`).
+- [docs/images/top1_vs_noise.png](../docs/images/top1_vs_noise.png): Generated `1200 x 680` anti-aliased PNG chart from the saved held-out results.
+- [docs/images/dashboard.png](../docs/images/dashboard.png): Saved user's browser screenshot (`1024 x 489`, showing `INC-001`, `0%` noise clean `dataset_label` run).
+- [README.md](../README.md): Rewrote as a modest, source-grounded research README with all `9` sections, a factual comparison table (`Plain SBFL` vs. `CARE` vs. `Soft-CARE`), Mermaid pipeline diagram, verified IEEE TSE publication metadata (Crossref DOI `10.1109/TSE.2025.3645143`, Vol. `52`, No. `2`, pp. `691–715`, Feb. `2026`), Zenodo record `20416438` own metadata (*CARE Experimental Dataset Mirror*, Panahandeh), secondary `R@3` / `R@5` / `MAR` averages with unadjusted p-values, plain limitations (including `<= 11%` real-detector Top-1 and experimental AI explainer errors), relative links only, and verified setup steps.
+- [docs/checklist.csv](../docs/checklist.csv) left unchanged as instructed; changes not pushed pending user approval.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Using `Pillow` (already installed in `.venv` via `streamlit`) avoided modifying `pyproject.toml` while producing a crisp, reproducible PNG chart directly from `results/part6_heldout_results.json` on CPU.
+- **Alternative rejected**: Adding `matplotlib` to `pyproject.toml` or embedding a hand-edited static chart.
+
+### 3. How the chart data flows, in simple English
+`plot_heldout_top1_chart.py` reads the exact `r1.mean` and `paired_tests_12_holm` fields in `results/part6_heldout_results.json`, draws the four method curves on a `2400 x 1360` canvas with proportional noise spacing, annotates the Holm-significant `30%` point, and downsamples cleanly to `docs/images/top1_vs_noise.png` for `README.md`.
+
+### 4. Commands to test and observed output
+- Generate chart: `.\.venv\Scripts\python.exe scripts/plot_heldout_top1_chart.py` -> `Saved chart to docs\images\top1_vs_noise.png`.
+- Relative link + test suite check: verified after final edits.
+
+### 5. What could break
+- Relative Markdown links or image paths in `README.md` break if files in `docs/`, `configs/`, `results/`, or `app/` are renamed without updating `README.md`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why does the three-sentence summary highlight both the `30%` synthetic noise result and the `~11%` real-detector ceiling?**
+   Highlighting only synthetic label-flip gains would misrepresent deployable accuracy; stating the `10.61%` / `3.79%` / `2.27%` real-detector Top-1 scores upfront clarifies that Stage 1 anomaly detection (`precision = 0.1211`) remains the main practical bottleneck.
+2. **Why label the six-level average `R@3` (`+2.40` pp, `p = 0.00226`) and `R@5` (`+2.02` pp, `p = 0.00604`) differences as secondary with unadjusted p-values?**
+   Under our pre-registered protocol (`configs/part6_heldout_protocol.json`), Single-Root `R@1` is the sole primary endpoint and Holm–Bonferroni correction (`12` tests) was applied per metric; reporting secondary overall `R@3`/`R@5` p-values explicitly as unadjusted prevents cherry-picking.
+3. **Why describe the Part 8 AI explainer as "experimental" rather than "claim-audited"?**
+   Although regex checks verified `0` blinding leaks and `0` huge raw numbers, human scoring caught `6/20` unsupported claims (`INC-029`, `INC-022`, `INC-075`, `INC-064`, `INC-006`, minor `INC-099`), while the regex audit missed `5` of those and raised `5` false disagreement alarms.
