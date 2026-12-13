@@ -329,7 +329,19 @@ def prepare_soft_care_case(
     )
 
 
-def run_soft_care_from_prepared(
+@dataclass(frozen=True)
+class SoftCareDetailedResult:
+    """End-to-end Soft-CARE outputs plus intermediate graphs and node importance scores."""
+
+    case_result: SoftCareCaseResult
+    graphs: ServiceCallGraphs
+    abnormal_node_scores: dict[str, float]
+    normal_node_scores: dict[str, float]
+    detector_labels_by_trace: dict[str, int]
+    evidence_mean_severity_by_trace: dict[str, float]
+
+
+def run_soft_care_detailed_from_prepared(
     prepared: PreparedSoftCareCase,
     ranking_profile: CareProfile,
     params: SoftCareParams,
@@ -337,8 +349,8 @@ def run_soft_care_from_prepared(
     trace_label_source: TraceLabelSource = "dataset_label",
     custom_trace_labels: dict[str, int] | None = None,
     tie_tolerance: float = DEFAULT_TIE_TOLERANCE,
-) -> SoftCareCaseResult:
-    """Run Stages 2-4 of Soft-CARE using precomputed Stage 1 annotations."""
+) -> SoftCareDetailedResult:
+    """Run Stages 2-4 of Soft-CARE and return ranking plus graph/node details for export."""
     if params.severity_mode not in ("full_double_count", "severity_once"):
         raise ValueError(f"Unsupported severity_mode: {params.severity_mode}")
 
@@ -443,7 +455,7 @@ def run_soft_care_from_prepared(
         norm_comm_count=len(norm_comm.communities),
     )
 
-    return SoftCareCaseResult(
+    case_result = SoftCareCaseResult(
         case_id=prepared.summary.case_id,
         ranked_services=ranked_services,
         weighted_spectrum=weighted_spec,
@@ -452,6 +464,37 @@ def run_soft_care_from_prepared(
         trace_abnormal_weights=abn_weights,
         edge_threshold_stats=edge_stats,
     )
+    return SoftCareDetailedResult(
+        case_result=case_result,
+        graphs=graphs,
+        abnormal_node_scores=abn_rank.node_scores,
+        normal_node_scores=norm_rank.node_scores,
+        detector_labels_by_trace=detector_labels_by_trace,
+        evidence_mean_severity_by_trace=prepared.mean_severity_by_source.get(
+            params.evidence_severity_source, {}
+        ),
+    )
+
+
+def run_soft_care_from_prepared(
+    prepared: PreparedSoftCareCase,
+    ranking_profile: CareProfile,
+    params: SoftCareParams,
+    risk_factor: RiskFactor = "ochiai",
+    trace_label_source: TraceLabelSource = "dataset_label",
+    custom_trace_labels: dict[str, int] | None = None,
+    tie_tolerance: float = DEFAULT_TIE_TOLERANCE,
+) -> SoftCareCaseResult:
+    """Run Stages 2-4 of Soft-CARE using precomputed Stage 1 annotations."""
+    return run_soft_care_detailed_from_prepared(
+        prepared=prepared,
+        ranking_profile=ranking_profile,
+        params=params,
+        risk_factor=risk_factor,
+        trace_label_source=trace_label_source,
+        custom_trace_labels=custom_trace_labels,
+        tie_tolerance=tie_tolerance,
+    ).case_result
 
 
 def run_soft_care_case(

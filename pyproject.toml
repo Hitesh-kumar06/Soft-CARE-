@@ -18,6 +18,7 @@ dependencies = [
     "psutil>=5.9",
     "openpyxl>=3.1",
     "tqdm>=4.66",
+    "streamlit>=1.40,<2.0",
 ]
 
 [project.optional-dependencies]

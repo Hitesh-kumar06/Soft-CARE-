@@ -9,14 +9,14 @@ Evaluation,"Report Recall@1, @3, @5 and MAR",Done,Must,One script creates every 
 Evaluation,Tune and report on separate cases,Done,Must,Saved split with a fixed seed,
 Evaluation,Show whether differences could be chance,Done,Must,Confidence intervals and a paired test,
 Evaluation,Show where Soft-CARE fails,Done,Must,Results by fault type,"Soft-CARE also trails CARE on container cases on average (0.1381 vs 0.1952 avg R@1; MAR 5.700 vs 4.617) as well as abort cases (0.6508 vs 0.6667 avg R@1)."
-Dashboard,Show the incident and service map,Not started,Must,A classmate understands it in two minutes,
-Dashboard,Compare CARE and Soft-CARE rankings with evidence,Not started,Must,Numbers match the saved results,
-Dashboard,Keep the true root cause hidden until Reveal,Not started,Should,Try several cases,
+Dashboard,Show the incident and service map,In progress,Must,A classmate understands it in two minutes,"Streamlit app, 140-incident export (24.31 MB), and AppTest smoke checks complete; open http://localhost:8501 in browser to verify a classmate understands Incident and Service map in two minutes."
+Dashboard,Compare CARE and Soft-CARE rankings with evidence,Done,Must,Numbers match the saved results,
+Dashboard,Keep the true root cause hidden until Reveal,In progress,Should,Try several cases,"Automated 140-file blinding test and AppTest Reveal check pass; try several incidents interactively via Reveal in the browser."
 AI agent,Explain the top three suspects using evidence,Not started,Should,Score 20 test incidents,
 AI agent,Say when evidence is weak and invent nothing,Not started,Should,Count unsupported claims,
 AI agent,Never receive the true root cause,Not started,Must,Inspect the text sent to the model,
 AI agent,Change no system and wait for approval,Not started,Must,Review the code and buttons,
 Quality,Run from a fresh clone using the README,Not started,Must,Try it in a new folder,
-Quality,Use readable names and pass its tests,In progress,Should,Code review and test run,"Current SBFL, CARE, and Part 6 tuning/held-out tests pass; code review and tests for Parts 7-9 remain."
+Quality,Use readable names and pass its tests,In progress,Should,Code review and test run,"Current SBFL, CARE, Part 6, and Part 7 dashboard tests pass (49 passed, 1 deselected); code review and tests for Parts 8-9 remain."
 Quality,Keep API keys out of Git,In progress,Must,Search the repository history,Repository history secret scan clean across Parts 1-5; must re-verify after AI agent API integration.
 Viva,Let you explain one incident end to end,Not started,Must,Practise aloud without notes,

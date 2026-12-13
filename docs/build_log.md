@@ -773,3 +773,49 @@ Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_p
    CPU stress induces strong multi-metric continuous deviations relative to `uninjection` history (`Severity only` gets `0.8485` R@1 on `cpu`), giving logistic `evidence(T)` high signal even under `30%` label flips. Many `abort` injections fail cleanly without large latency/resource inflation (`Severity only = 0.3750`), so soft routing adds little extra discriminative signal when detector labels are mostly clean (`0%–10%`).
 3. **Why did we keep `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` even though `severity_once` scored slightly higher on single-root average (`0.6773` vs `0.6664`), especially on `cpu` (`0.8404` vs `0.8030`)?**
    The protocol froze `(0.25, 3.5, 2.0, full_double_count)` strictly from the `60` tuning cases *before* seeing held-out outputs (`severity_once` actually lost on tuning: `0.7181` vs `0.7491`), and changing parameters after looking at held-out results would invalidate our out-of-sample evaluation. Instead, we report `severity_once` honestly as an ablation finding (`R@1 0.6773`, `R@5 0.9028 vs 0.9154`).
+
+
+---
+
+## Task 20 (Part 7): Read-Only Blinded Streamlit Dashboard
+
+### 1. What was built and which files changed
+- [pyproject.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/pyproject.toml): Added `"streamlit>=1.40,<2.0"` dependency (installed `streamlit-1.68.0` and `altair-6.4.0` in `.venv`).
+- [src/care_rca/soft_care.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/soft_care.py): Extracted `SoftCareDetailedResult` and `run_soft_care_detailed_from_prepared` so export can capture intermediate weighted SCGs and PageRank node scores without altering `run_soft_care_from_prepared`.
+- [src/care_rca/dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/dashboard_data.py): Read-only JSON loaders, word/arrow rank movement formatter (`↑ up K`, `↓ down K`, `— same`), top-3 agreement summary, focused 1-hop service map subgraph filter, offline calm SVG call graph renderer, and Altair DataFrame builders.
+- [scripts/export_dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/export_dashboard_data.py): Streamed all `140` held-out cases one by one (`peak = 148.2 MB`) and exported `results/dashboard/` (`142` files, **`24.31 MB`** total — well below `50 MB`): shuffled `INC-001`..`INC-140` blind payloads across `[0% clean, 10%, 20%, 30% (seed 101), Real Stage 1 detector (authors)]`, strict `incident_index.json`, and separate `reveal_secrets.json`.
+- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py): Calm `4`-screen Streamlit UI (`Incident`, `Service map`, `Ranking`, `Results`), defaulting to `0%` noise, gating `case_id`/paths/root causes strictly behind `Reveal`, placing `Oef/Onf/Oep/Onp`, PageRank, and sample trace tables under closed-by-default `"Show details"` expanders, and stating seed (`101` vs `5`-seed Results) and synthetic `dataset_label` caveats on screen.
+- [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md) & [tests/test_part7_dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part7_dashboard.py): Documented setup, test, export, and dashboard launch commands; added unit, 140-case blinding/checkpoint-consistency, and headless `AppTest` UI tests.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Keeping all pre-Reveal incident files physically separate from `reveal_secrets.json` (and stripping `case_id`, `.pkl` filenames, observable status, and single/double-root counts from blind payloads) enforces blinding in data rather than only hiding UI columns — which also directly protects Part 8's AI explainer from seeing leaked ground truth. Using deterministic offline SVG for the service map avoids external CDNs and heavy JS dependencies on an 8 GB i5 laptop.
+- **Alternative rejected**: Computing Stage 1–4 rankings live inside Streamlit callbacks or bundling `pyvis`/`plotly` CDN widgets. Live computation would expose raw `.pkl` filenames and freeze the UI for several seconds per click, while CDN widgets can fail offline.
+
+### 3. How the data flows, in simple English
+1. `scripts/export_dashboard_data.py` loads each held-out `.pkl` case one at a time, runs `CARE (blend=0)` and frozen `Soft-CARE` across `5` label conditions, strips case names/file paths/root causes into `reveal_secrets.json`, and saves the anonymized snapshot under `results/dashboard/incidents/INC-XXX.json`.
+2. `app/dashboard.py` reads only `results/dashboard/` and `results/part6_heldout_results.json`.
+3. Only after clicking `Reveal true root cause` does the app look up `INC-XXX` in `reveal_secrets.json` and highlight true root cause(s) across screens.
+
+### 4. Commands to test and run, and observed output
+- Export & size check:
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/export_dashboard_data.py
+  ```
+  Observed: `Export complete: 140 incidents, total size = 24.31 MB` (`142` files, `Over50MB = False`, `peak = 148.2 MB`).
+- Unit, blinding, saved-rank consistency, and Streamlit `AppTest` suite:
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`49 passed, 1 deselected in 8.02s`** (verifies all `140` exported incidents match `results/part6_heldout_checkpoints/` ranks across `clean_0`, `noise_20`, and `real_authors`, confirms zero leaked names/paths pre-Reveal, and verifies Reveal click toggles UI cleanly).
+
+### 5. What could break
+- If `scripts/export_dashboard_data.py` is re-run after future held-out edits without `--overwrite`, existing `INC-XXX.json` files are preserved; pass `--overwrite` when regenerating from scratch.
+- A classmate visually checking the UI for 2-minute readability and multi-case `Reveal` flow is still required in a live browser (`streamlit run app/dashboard.py`).
+
+### 6. Three viva questions about this part, with answers
+1. **Why do we shuffle `INC-001`..`INC-140` and store `case_id` and `is_observable`/`is_double_root` in a separate `reveal_secrets.json` file?**
+   TraceRCA case IDs embed `<root_cause>_<fault_type>_<date>`. Sorting alphabetically by `case_id` or showing counts like `double-root` or `unobservable` gives away hints before `Reveal` is clicked. Physical file separation guarantees neither the blind JSON nor Part 8's prompt builder can accidentally leak ground truth.
+2. **How do we know the dashboard's numbers match our held-out evaluation?**
+   `test_exported_dashboard_blinding_and_exact_match_with_heldout_results` asserts exact equality of CARE and Soft-CARE worst-case ranks across all `140` incidents in `clean_0`, `noise_20`, and `real_authors` against the exact slice checkpoints in `results/part6_heldout_checkpoints/`, and Screen 4 reads `results/part6_heldout_results.json` directly.
+3. **Why does the Service map show only top suspects and 1-hop neighbors by default?**
+   TrainTicket cases often contain 25–40 services and over 100 call links. Showing every edge simultaneously creates visual clutter; focusing on CARE + Soft-CARE's top-3 suspects and their direct callers/callees keeps root-cause neighborhoods clear in under two minutes while retaining a `"Show all services"` toggle for full inspection.

@@ -1,0 +1,467 @@
+{
+  "conditions": [
+    {
+      "condition_id": "clean_0",
+      "title": "0% noise (clean dataset labels)",
+      "label_description": "Clean dataset_label (0% synthetic flips; NOT a real detector)",
+      "is_real_detector": false,
+      "noise_rate": 0.0,
+      "seed": 101
+    },
+    {
+      "condition_id": "noise_10",
+      "title": "10% label noise (seed 101)",
+      "label_description": "dataset_label with 10% synthetic random flips (seed 101; NOT a real detector)",
+      "is_real_detector": false,
+      "noise_rate": 0.1,
+      "seed": 101
+    },
+    {
+      "condition_id": "noise_20",
+      "title": "20% label noise (seed 101)",
+      "label_description": "dataset_label with 20% synthetic random flips (seed 101; NOT a real detector)",
+      "is_real_detector": false,
+      "noise_rate": 0.2,
+      "seed": 101
+    },
+    {
+      "condition_id": "noise_30",
+      "title": "30% label noise (seed 101)",
+      "label_description": "dataset_label with 30% synthetic random flips (seed 101; NOT a real detector)",
+      "is_real_detector": false,
+      "noise_rate": 0.3,
+      "seed": 101
+    },
+    {
+      "condition_id": "real_authors",
+      "title": "Real Stage 1 detector (authors)",
+      "label_description": "Real Stage 1 detector_label (authors profile)",
+      "is_real_detector": true,
+      "noise_rate": null,
+      "seed": null
+    }
+  ],
+  "default_condition_id": "clean_0",
+  "incidents": [
+    {
+      "incident_id": "INC-001"
+    },
+    {
+      "incident_id": "INC-002"
+    },
+    {
+      "incident_id": "INC-003"
+    },
+    {
+      "incident_id": "INC-004"
+    },
+    {
+      "incident_id": "INC-005"
+    },
+    {
+      "incident_id": "INC-006"
+    },
+    {
+      "incident_id": "INC-007"
+    },
+    {
+      "incident_id": "INC-008"
+    },
+    {
+      "incident_id": "INC-009"
+    },
+    {
+      "incident_id": "INC-010"
+    },
+    {
+      "incident_id": "INC-011"
+    },
+    {
+      "incident_id": "INC-012"
+    },
+    {
+      "incident_id": "INC-013"
+    },
+    {
+      "incident_id": "INC-014"
+    },
+    {
+      "incident_id": "INC-015"
+    },
+    {
+      "incident_id": "INC-016"
+    },
+    {
+      "incident_id": "INC-017"
+    },
+    {
+      "incident_id": "INC-018"
+    },
+    {
+      "incident_id": "INC-019"
+    },
+    {
+      "incident_id": "INC-020"
+    },
+    {
+      "incident_id": "INC-021"
+    },
+    {
+      "incident_id": "INC-022"
+    },
+    {
+      "incident_id": "INC-023"
+    },
+    {
+      "incident_id": "INC-024"
+    },
+    {
+      "incident_id": "INC-025"
+    },
+    {
+      "incident_id": "INC-026"
+    },
+    {
+      "incident_id": "INC-027"
+    },
+    {
+      "incident_id": "INC-028"
+    },
+    {
+      "incident_id": "INC-029"
+    },
+    {
+      "incident_id": "INC-030"
+    },
+    {
+      "incident_id": "INC-031"
+    },
+    {
+      "incident_id": "INC-032"
+    },
+    {
+      "incident_id": "INC-033"
+    },
+    {
+      "incident_id": "INC-034"
+    },
+    {
+      "incident_id": "INC-035"
+    },
+    {
+      "incident_id": "INC-036"
+    },
+    {
+      "incident_id": "INC-037"
+    },
+    {
+      "incident_id": "INC-038"
+    },
+    {
+      "incident_id": "INC-039"
+    },
+    {
+      "incident_id": "INC-040"
+    },
+    {
+      "incident_id": "INC-041"
+    },
+    {
+      "incident_id": "INC-042"
+    },
+    {
+      "incident_id": "INC-043"
+    },
+    {
+      "incident_id": "INC-044"
+    },
+    {
+      "incident_id": "INC-045"
+    },
+    {
+      "incident_id": "INC-046"
+    },
+    {
+      "incident_id": "INC-047"
+    },
+    {
+      "incident_id": "INC-048"
+    },
+    {
+      "incident_id": "INC-049"
+    },
+    {
+      "incident_id": "INC-050"
+    },
+    {
+      "incident_id": "INC-051"
+    },
+    {
+      "incident_id": "INC-052"
+    },
+    {
+      "incident_id": "INC-053"
+    },
+    {
+      "incident_id": "INC-054"
+    },
+    {
+      "incident_id": "INC-055"
+    },
+    {
+      "incident_id": "INC-056"
+    },
+    {
+      "incident_id": "INC-057"
+    },
+    {
+      "incident_id": "INC-058"
+    },
+    {
+      "incident_id": "INC-059"
+    },
+    {
+      "incident_id": "INC-060"
+    },
+    {
+      "incident_id": "INC-061"
+    },
+    {
+      "incident_id": "INC-062"
+    },
+    {
+      "incident_id": "INC-063"
+    },
+    {
+      "incident_id": "INC-064"
+    },
+    {
+      "incident_id": "INC-065"
+    },
+    {
+      "incident_id": "INC-066"
+    },
+    {
+      "incident_id": "INC-067"
+    },
+    {
+      "incident_id": "INC-068"
+    },
+    {
+      "incident_id": "INC-069"
+    },
+    {
+      "incident_id": "INC-070"
+    },
+    {
+      "incident_id": "INC-071"
+    },
+    {
+      "incident_id": "INC-072"
+    },
+    {
+      "incident_id": "INC-073"
+    },
+    {
+      "incident_id": "INC-074"
+    },
+    {
+      "incident_id": "INC-075"
+    },
+    {
+      "incident_id": "INC-076"
+    },
+    {
+      "incident_id": "INC-077"
+    },
+    {
+      "incident_id": "INC-078"
+    },
+    {
+      "incident_id": "INC-079"
+    },
+    {
+      "incident_id": "INC-080"
+    },
+    {
+      "incident_id": "INC-081"
+    },
+    {
+      "incident_id": "INC-082"
+    },
+    {
+      "incident_id": "INC-083"
+    },
+    {
+      "incident_id": "INC-084"
+    },
+    {
+      "incident_id": "INC-085"
+    },
+    {
+      "incident_id": "INC-086"
+    },
+    {
+      "incident_id": "INC-087"
+    },
+    {
+      "incident_id": "INC-088"
+    },
+    {
+      "incident_id": "INC-089"
+    },
+    {
+      "incident_id": "INC-090"
+    },
+    {
+      "incident_id": "INC-091"
+    },
+    {
+      "incident_id": "INC-092"
+    },
+    {
+      "incident_id": "INC-093"
+    },
+    {
+      "incident_id": "INC-094"
+    },
+    {
+      "incident_id": "INC-095"
+    },
+    {
+      "incident_id": "INC-096"
+    },
+    {
+      "incident_id": "INC-097"
+    },
+    {
+      "incident_id": "INC-098"
+    },
+    {
+      "incident_id": "INC-099"
+    },
+    {
+      "incident_id": "INC-100"
+    },
+    {
+      "incident_id": "INC-101"
+    },
+    {
+      "incident_id": "INC-102"
+    },
+    {
+      "incident_id": "INC-103"
+    },
+    {
+      "incident_id": "INC-104"
+    },
+    {
+      "incident_id": "INC-105"
+    },
+    {
+      "incident_id": "INC-106"
+    },
+    {
+      "incident_id": "INC-107"
+    },
+    {
+      "incident_id": "INC-108"
+    },
+    {
+      "incident_id": "INC-109"
+    },
+    {
+      "incident_id": "INC-110"
+    },
+    {
+      "incident_id": "INC-111"
+    },
+    {
+      "incident_id": "INC-112"
+    },
+    {
+      "incident_id": "INC-113"
+    },
+    {
+      "incident_id": "INC-114"
+    },
+    {
+      "incident_id": "INC-115"
+    },
+    {
+      "incident_id": "INC-116"
+    },
+    {
+      "incident_id": "INC-117"
+    },
+    {
+      "incident_id": "INC-118"
+    },
+    {
+      "incident_id": "INC-119"
+    },
+    {
+      "incident_id": "INC-120"
+    },
+    {
+      "incident_id": "INC-121"
+    },
+    {
+      "incident_id": "INC-122"
+    },
+    {
+      "incident_id": "INC-123"
+    },
+    {
+      "incident_id": "INC-124"
+    },
+    {
+      "incident_id": "INC-125"
+    },
+    {
+      "incident_id": "INC-126"
+    },
+    {
+      "incident_id": "INC-127"
+    },
+    {
+      "incident_id": "INC-128"
+    },
+    {
+      "incident_id": "INC-129"
+    },
+    {
+      "incident_id": "INC-130"
+    },
+    {
+      "incident_id": "INC-131"
+    },
+    {
+      "incident_id": "INC-132"
+    },
+    {
+      "incident_id": "INC-133"
+    },
+    {
+      "incident_id": "INC-134"
+    },
+    {
+      "incident_id": "INC-135"
+    },
+    {
+      "incident_id": "INC-136"
+    },
+    {
+      "incident_id": "INC-137"
+    },
+    {
+      "incident_id": "INC-138"
+    },
+    {
+      "incident_id": "INC-139"
+    },
+    {
+      "incident_id": "INC-140"
+    }
+  ]
+}
