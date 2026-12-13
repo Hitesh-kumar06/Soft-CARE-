@@ -307,6 +307,46 @@ def test_live_gemini_guard_env_loader_and_local_decision_log(tmp_path: Path) -> 
     assert [line["decision"] for line in lines] == ["Approve", "Reject"]
 
 
+def test_audit_flags_false_disagreement_and_prompt_states_same_position() -> None:
+    """Reject the INC-002 false disagreement sentence while accepting valid rank statements."""
+    if not SUSPECT_EVIDENCE_PATH.is_file():
+        pytest.skip("Run scripts/export_part8_suspect_evidence.py first.")
+
+    evidence_all = json.loads(SUSPECT_EVIDENCE_PATH.read_text(encoding="utf-8"))
+    ctx = build_explainer_context("INC-002", "clean_0", evidence_all["INC-002"]["clean_0"], include_runbook_notes=True)
+    prompt = format_explainer_prompt(ctx)
+
+    # Prompt explicitly states CARE puts every matching top-3 suspect in the same position.
+    assert "CARE rank #1, same position as Soft-CARE" in prompt
+    assert "CARE rank #2, same position as Soft-CARE" in prompt
+    assert "CARE rank #3, same position as Soft-CARE" in prompt
+
+    # Real failing sentence reported from live Gemini test on INC-002 (0% noise), both unbackticked and backticked.
+    bad_text_plain = (
+        "Both methods put travel-plan at #1, though error codes history never varied. "
+        "CARE at #2 for route-plan disagrees with Soft-CARE on the top ranking."
+    )
+    bad_audit_plain = audit_explanation(prompt, bad_text_plain, ctx)
+    assert not bad_audit_plain.passed
+    assert any("disagreement" in msg.lower() for msg in bad_audit_plain.unsupported_claims)
+
+    bad_text = (
+        "Both methods put `travel-plan` at #1, though `error codes` history never varied. "
+        "CARE at #2 for `route-plan` disagrees with Soft-CARE on the top ranking."
+    )
+    bad_audit = audit_explanation(prompt, bad_text, ctx)
+    assert not bad_audit.passed
+    assert any("disagreement" in msg.lower() for msg in bad_audit.unsupported_claims)
+
+    # Accurate explanation without false disagreement (and negated disagreement) passes.
+    good_text = (
+        "CARE and Soft-CARE do not disagree on the top ranking: `travel-plan` is #1, `route-plan` is #2, "
+        "and `ingress` is #3 in both. Note that `error codes` clean history never varied."
+    )
+    good_audit = audit_explanation(prompt, good_text, ctx)
+    assert good_audit.passed, good_audit
+
+
 def _load_eval_script_module():
     """Load scripts/evaluate_part8_explainer.py as a module for offline tests."""
     script_path = Path("scripts/evaluate_part8_explainer.py")

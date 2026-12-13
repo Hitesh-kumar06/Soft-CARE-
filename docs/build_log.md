@@ -1051,3 +1051,50 @@ For each of the 20 committed IDs in order, `run_evaluation` checks whether the o
    If an SDK response returns empty `output_text` cleanly without throwing, failing early prevents saving a blank string as a finished result and guarantees resume will re-query that incident.
 3. **Why did you inject `client` and `sleep_fn` for tests instead of sleeping real seconds?**
    Injecting a fake failing client and `sleep_log.append` verifies backoff intervals (`[3.0, 4.0]`), per-incident saving, and resume behavior deterministically offline in milliseconds without touching live API quota.
+
+
+## Task 27 (Part 8 Audit & Prompt Fix): Live `INC-002` False Disagreement Finding
+
+### 1. What happened, what was built, and which files changed
+- **Observed live failure recorded**: On the user's first single live Gemini test on `INC-002` (`0% noise`, not one of the `20` evaluation incidents), the model claimed CARE at `#2` for `route-plan` `"disagrees with Soft-CARE on the top ranking"`. That claim was **false** (both CARE and Soft-CARE rank `travel-plan` at `#1` and `route-plan` at `#2`), and **the automated audit (`audit_explanation`) missed it** because it did not cross-check disagreement wording against `care_agrees_top1` and per-suspect CARE vs Soft-CARE ranks.
+- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py):
+  - Prompt (`format_explainer_prompt`) + context (`build_explainer_context`): Added explicit per-suspect rank agreement (`same position as Soft-CARE` vs `differs from Soft-CARE #k`) via `same_position_as_care` so the model never has to infer equality mentally.
+  - System instruction (`EXPLAINER_SYSTEM_INSTRUCTION`): Added Rule 6 requiring the model to call something a disagreement only when the given CARE and Soft-CARE ranks actually differ, and not to suggest a signal-specific check for a suspect whose signals did not shift or could not be compared unless explicitly labelled as a general check.
+  - Claim audit (`audit_explanation`): Added Step 5 false-disagreement detection across sentence clauses, rejecting un-negated disagreement claims about `"the top ranking"` / `#1` when `care_agrees_top1` is `True`, or about any suspect whose CARE rank equals its Soft-CARE rank (while still allowing negated phrasing like `"do not disagree"`).
+- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `test_audit_flags_false_disagreement_and_prompt_states_same_position` testing both un-backticked and backticked forms of the `INC-002` false sentence (`"CARE at #2 for route-plan disagrees with Soft-CARE on the top ranking"`), prompt agreement phrasing, and negated phrasing.
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `15`, `19`, and `20`.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Both stating rank agreement per suspect explicitly in the prompt AND verifying disagreement clauses deterministically in `audit_explanation` attacks the failure at both generation time (reducing LLM comparison mistakes) and post-check time (catching false claims if the LLM still slips).
+- **Alternative rejected**: Only updating the system instruction without updating the audit. Relying on LLM instruction compliance alone already let the false `INC-002` disagreement pass; deterministic audit rules catch it reliably.
+
+### 3. How the data flows, in simple English
+For each top-3 suspect, `format_explainer_prompt` writes whether CARE puts it in the exact same position (`same position as Soft-CARE`) or a different rank (`differs from Soft-CARE #k`). Rule 6 instructs the model to respect those rank labels and avoid unshifted signal-specific checks unless marked general. Afterward, `audit_explanation` scans every sentence for un-negated disagreement claims and flags them in `unsupported_claims` if CARE actually agrees at `#1` or on the named service.
+
+### 4. Commands to test and run, and observed output
+- Test suite (`blend_zero_matches_care` deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`58 passed, 1 deselected in 9.37s`** (`test_blend_zero_matches_care_across_all_200_cases` deselected via `-k`).
+- Fake 20-incident dry-run with updated prompt:
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake --no-resume
+  ```
+  Observed: **`20/20` audit `PASS` (`0` failures)** saved to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json).
+- Secret & ignore check (without reading or printing `.env`):
+  ```powershell
+  git check-ignore -v .env; git ls-files .env
+  ```
+  Observed: `.gitignore:3:.env	.env`, empty `git ls-files .env` output (`.env` is ignored and untracked).
+
+### 5. What could break
+- Unusual paraphrases of disagreement (e.g., `"mismatch between the rankings"` without `"disagree"`/`"conflict"`/`"differs from CARE"`) may need additional audit patterns if seen during the 20-incident live evaluation.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did the first live Gemini call make a false disagreement error on `route-plan` when `CARE rank #2` was right in the prompt?**
+   Small language models sometimes misread rank context (`CARE #2` alongside Soft-CARE `#2` vs CARE's overall agreement line) and confuse `#2` with disagreement. Stating `CARE rank #2, same position as Soft-CARE` removes arithmetic/comparison burden.
+2. **How does the audit avoid breaking genuine disagreement explanations or negated phrases like `"do not disagree"`?**
+   Each sentence containing `disagree`/`conflict`/`differs from CARE` is checked for a preceding negation window (`not`/`no`/`do not`/`does not`), and only flagged when `care_agrees_top1` is true for top-scope claims or all mentioned top-3 suspects share equal CARE and Soft-CARE ranks.
+3. **Why keep the rule allowing signal checks if labelled as `"general check"` when signals could not be compared?**
+   For suspects with `0` flagged or `0` normal traces, telemetry shifts could not be tested, so claiming a fault came from e.g. CPU/latency would invent evidence; labelling a fallback inspection step as a general read-only check preserves honesty without leaving the operator empty-handed.

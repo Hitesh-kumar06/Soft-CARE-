@@ -52,8 +52,11 @@ EXPLAINER_SYSTEM_INSTRUCTION = (
     "3. Never quote huge unscaled severity numbers (such as thousands or millions).\n"
     "4. If any signal is listed under zero-variance history, explicitly warn that its baseline never varied in clean history.\n"
     "5. If evidence is marked weak (e.g., 0 flagged requests, all zero/tied scores, or CARE/Soft-CARE disagreement), say so clearly.\n"
-    "6. Keep explanations concise: explain each of the top 3 Soft-CARE suspects using its calls, request counts, and shifted signals, "
-    "note whether CARE agrees at #1, and propose 2-3 read-only verification checks requiring human approval."
+    "6. Only call a suspect or top ranking a disagreement when the given CARE and Soft-CARE ranks actually differ. "
+    "Do not suggest a signal-specific check for a suspect whose signals did not shift or could not be compared, "
+    "unless it is explicitly labelled as a general check.\n"
+    "7. Keep explanations concise: explain each of the top 3 Soft-CARE suspects using its calls, request counts, "
+    "CARE rank agreement, and shifted signals, and propose 2-3 read-only verification checks requiring human approval."
 )
 
 
@@ -149,12 +152,16 @@ def build_explainer_context(
         strongest_link_raw = item.get("strongest_clue_link")
         strongest_link = dict(strongest_link_raw) if isinstance(strongest_link_raw, dict) else None
         no_evidence = calls == 0 or (flagged_req == 0 and strong_clue_req == 0 and not shifted)
+        soft_rank = int(item["soft_care_rank"])
+        care_rank = item.get("care_rank")
+        same_pos = care_rank is not None and int(care_rank) == soft_rank
         normalized_top3.append(
             {
                 "service": normalize_display_service_name(str(item["service"])),
-                "soft_care_rank": int(item["soft_care_rank"]),
+                "soft_care_rank": soft_rank,
                 "soft_care_score": round(float(item["soft_care_score"]), 6),
-                "care_rank": item.get("care_rank"),
+                "care_rank": care_rank,
+                "same_position_as_care": same_pos,
                 "calls": calls,
                 "total_requests": svc_total_req,
                 "flagged_requests": flagged_req,
@@ -242,9 +249,22 @@ def format_explainer_prompt(context: dict[str, Any]) -> str:
         )
         strong_clue_cnt = int(item.get("strong_clue_requests", 0))
         total_req_cnt = int(item.get("total_requests", int(item["flagged_requests"]) + int(item["normal_requests"])))
+        care_rank = item.get("care_rank")
+        same_pos = bool(
+            item.get(
+                "same_position_as_care",
+                care_rank is not None and int(care_rank) == int(item["soft_care_rank"]),
+            )
+        )
+        if care_rank is None:
+            care_pos_str = f"CARE rank unavailable (differs from Soft-CARE #{item['soft_care_rank']})"
+        elif same_pos:
+            care_pos_str = f"CARE rank #{care_rank}, same position as Soft-CARE"
+        else:
+            care_pos_str = f"CARE rank #{care_rank}, differs from Soft-CARE #{item['soft_care_rank']}"
         lines.append(
             f"- #{item['soft_care_rank']} `{item['service']}` (Soft-CARE score {item['soft_care_score']:.4f}, "
-            f"CARE rank #{item['care_rank']}): calls={item['calls']}, flagged_requests={item['flagged_requests']}, "
+            f"{care_pos_str}): calls={item['calls']}, flagged_requests={item['flagged_requests']}, "
             f"normal_requests={item['normal_requests']}, "
             f"abnormality_clue>=0.7={strong_clue_cnt}/{total_req_cnt} requests, "
             f"strongest_clue_link=[{strongest_str}], "
@@ -501,7 +521,52 @@ def audit_explanation(
         if tick_match not in allowed_services and tick_match not in lower_prompt:
             unsupported.append(f"Service not in context: `{tick_match}`")
 
-    # 5. Required caveats when evidence is weak or zero-variance history metrics drove shifts.
+    # 5. False disagreement check: catch claims of CARE/Soft-CARE disagreement where ranks actually match.
+    top3_items = context.get("soft_care_top3", [])
+    rank_matches_by_svc = {
+        str(item["service"]).lower(): bool(
+            item.get(
+                "same_position_as_care",
+                item.get("care_rank") is not None and int(item["care_rank"]) == int(item["soft_care_rank"]),
+            )
+        )
+        for item in top3_items
+    }
+    care_agrees_top1 = bool(context.get("care_agrees_top1", False))
+    disagree_pattern = re.compile(
+        r"\b(?:disagree(?:s|d|ment)?|conflict(?:s|ing)?)\b|\b(?:differs?|differing)\s+from\s+(?:soft-)?care\b"
+    )
+    negation_tail_pattern = re.compile(
+        r"(?:not|no|never|neither|without|doesn't|don't|didn't)\s+$"
+    )
+    top_scope_pattern = re.compile(
+        r"\b(?:top\s+rank(?:ing|s)?|top\s+suspect|first\s+place|number\s+one|number\s+1)\b|#1\b"
+    )
+    for sentence in re.split(r"[.!?\n;]+", lower_text):
+        for d_match in disagree_pattern.finditer(sentence):
+            prefix_window = sentence[max(0, d_match.start() - 25) : d_match.start()]
+            if negation_tail_pattern.search(prefix_window):
+                continue
+
+            mentioned_services = [
+                svc for svc in rank_matches_by_svc if re.search(rf"(?<![a-z0-9-]){re.escape(svc)}(?![a-z0-9-])", sentence)
+            ]
+            mentioned_diff = [svc for svc in mentioned_services if not rank_matches_by_svc[svc]]
+            mentioned_same = [svc for svc in mentioned_services if rank_matches_by_svc[svc]]
+
+            if care_agrees_top1 and (top_scope_pattern.search(sentence) or not mentioned_diff):
+                unsupported.append(
+                    "False disagreement claim: CARE and Soft-CARE agree on #1"
+                    + (f" (mentioned same-rank: {', '.join(mentioned_same)})" if mentioned_same else "")
+                )
+                break
+            if mentioned_same and not mentioned_diff:
+                unsupported.append(
+                    f"False disagreement claim for same-rank service(s): {', '.join(mentioned_same)}"
+                )
+                break
+
+    # 6. Required caveats when evidence is weak or zero-variance history metrics drove shifts.
     if context["is_weak_evidence"]:
         weak_markers = ("weak", "limited", "no flagged", "zero flagged", "disagree", "uncertain", "no supporting")
         if not any(marker in lower_text for marker in weak_markers):
