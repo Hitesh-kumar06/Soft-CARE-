@@ -711,7 +711,7 @@ Observed outputs (`60` tuning cases, `5` seeds, `elapsed = 6,848.32s`, `parent_p
 
 ### 5. What could break
 - At `0%–10%` clean/low noise, `blend = 0.25` trades `~3.5%` single-root `R@1` (`0.8596` vs `0.8947` at `0%`) in exchange for `+11.2%` `R@1` at `30%` noise (`0.4175` vs `0.3053`).
-- Generalization of `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` to the `140` held-out evaluation cases (including `user_delay_0430` and real Stage 1 detectors) is still untested until Part 7.
+- Generalization of `(blend = 0.25, midpoint = 3.5, steepness = 2.0)` to the `140` held-out evaluation cases (including `user_delay_0430` and real Stage 1 detectors) is still untested until the Part 6 held-out run (Part 7 is the dashboard).
 
 ### 6. Three viva questions about this part, with answers
 1. **Why is `blend = 1.0` evaluated once as a separate `"severity only"` method rather than averaged over `5` seeds × `6` noise levels?**
