@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 from html import escape
+import importlib
 from pathlib import Path
 from typing import Any
 
 import altair as alt
 import pandas as pd
 import streamlit as st
+
+import care_rca.dashboard_data as _dashboard_data_module
+
+# Keep Streamlit hot-reloads in sync when src/care_rca/dashboard_data.py changes.
+importlib.reload(_dashboard_data_module)
 
 from care_rca.dashboard_data import (
     build_all_methods_curve_dataframe,

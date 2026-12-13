@@ -860,3 +860,32 @@ Display-only changes: `app/dashboard.py` and `src/care_rca/dashboard_data.py` re
    Because Part 6 froze `ranking_profile = "authors"` alongside `evidence_severity_source = "paper"` on the tuning split. Changing either calculation after seeing held-out outputs would violate protocol freeze; moving both raw values into `"Show details"` with clear profile labels resolves the UI ambiguity cleanly.
 3. **Why did we avoid showing `user_delay_0430` or `case_id`s on the Results screen?**
    Because `case_id` strings follow `<root_cause>_<fault_type>_<date>`, leaking case names anywhere outside `Reveal` weakens blinding checks across the interface and Part 8's prompt audit.
+
+
+---
+
+## Task 22 (Part 7 Bugfix): Prevent Stale `dashboard_data` Module on Streamlit Hot-Reload
+
+### 1. What was built and which files changed
+- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py): Added `importlib.reload(care_rca.dashboard_data)` before importing helper functions so a running Streamlit server picking up edits to `app/dashboard.py` also refreshes `src/care_rca/dashboard_data.py`.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: When an already-running Streamlit process hot-reloaded `app/dashboard.py` after `src/care_rca/dashboard_data.py` was updated (`top_n_suspects=5`, `max_edges=12`), Python kept the old `care_rca.dashboard_data` module in `sys.modules`, raising `TypeError: select_focused_graph_elements() got an unexpected keyword argument 'top_n_suspects'` inside the `Service map` tab and halting `Ranking` and `Results`.
+- **Alternative rejected**: Relying solely on manual process restarts; explicit `importlib.reload` fixes hot-reload automatically without hurting stateless helpers.
+
+### 3. How the data flows, in simple English
+Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rca.dashboard_data` from disk so function signatures always match.
+
+### 4. Command to test and expected output
+- `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v` -> `49 passed, 1 deselected`.
+
+### 5. What could break
+- A pre-existing older Streamlit process listening on `8501` that has not refreshed since `.streamlit/config.toml` was added will still need one restart to pick up the new light theme.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did `Service map` crashing also prevent `Ranking` and `Results` from rendering?**
+   Streamlit runs `main()` top to bottom, rendering all four `with tab_*:` blocks in sequence. An unhandled `TypeError` inside `with tab_map:` aborts execution before `with tab_rank:` and `with tab_results:` are reached.
+2. **Why did Streamlit reload `app/dashboard.py` without reloading `src/care_rca/dashboard_data.py`?**
+   Streamlit re-executes the entrypoint script on file changes, whereas normal `import` statements reuse cached modules already loaded in `sys.modules`.
+3. **Why is `importlib.reload(care_rca.dashboard_data)` safe here?**
+   `care_rca.dashboard_data` holds only stateless pure functions and constant lookup dictionaries, so reloading refreshes signatures cleanly without dropping Streamlit session state.
