@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 from typing import Any
 
 from care_rca.dashboard_data import normalize_display_service_name
@@ -339,6 +340,8 @@ def run_fake_explainer(context: dict[str, Any]) -> dict[str, Any]:
         "incident_id": context["incident_id"],
         "condition_id": context["condition_id"],
         "model": "fake_offline_tester",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "latency_seconds": 0.0,
         "is_fake_or_offline": True,
         "excluded_from_scores": True,
         "prompt": prompt,
@@ -346,43 +349,72 @@ def run_fake_explainer(context: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+class EmptyModelResponseError(RuntimeError):
+    """Raised when the model returns an empty explanation instead of a valid answer."""
+
+
+def is_rate_limit_error(exc: BaseException) -> bool:
+    """Return True if an API exception represents a quota or 429 rate-limit error."""
+    for attr in ("code", "status_code"):
+        val = getattr(exc, attr, None)
+        if val == 429 or str(val) == "429":
+            return True
+    detail = f"{type(exc).__name__} {exc}".lower()
+    rate_markers = ("429", "resource_exhausted", "rate limit", "rate-limit", "rate_limit", "too many requests", "quota")
+    return any(marker in detail for marker in rate_markers)
+
+
 def run_gemini_explainer(
     context: dict[str, Any],
     api_key: str | None = None,
     model_name: str = MODEL_NAME,
     allow_live_api: bool = False,
+    client: Any | None = None,
 ) -> dict[str, Any]:
     """Call gemini-3.5-flash-lite via google-genai Interactions API when key and flag are set."""
     if not allow_live_api:
         raise RuntimeError("Live Gemini API calls are disabled until user approves runbook notes and key.")
-    resolved_key = api_key or load_api_key_from_env()
-    if not resolved_key:
-        raise RuntimeError("GEMINI_API_KEY not found in environment or .env.")
 
-    from google import genai
+    if client is None:
+        resolved_key = api_key or load_api_key_from_env()
+        if not resolved_key:
+            raise RuntimeError("GEMINI_API_KEY not found in environment or .env.")
+        from google import genai
+
+        client = genai.Client(api_key=resolved_key)
 
     prompt = format_explainer_prompt(context)
-    client = genai.Client(api_key=resolved_key)
+    started = time.perf_counter()
     interaction = client.interactions.create(
         model=model_name,
         input=prompt,
         system_instruction=EXPLAINER_SYSTEM_INSTRUCTION,
         store=False,
     )
+    elapsed = round(time.perf_counter() - started, 3)
+
     text = interaction.output_text or ""
     if not text and getattr(interaction, "steps", None):
         last_step = interaction.steps[-1]
         if getattr(last_step, "content", None):
             text = str(getattr(last_step.content[0], "text", ""))
 
+    cleaned_text = text.strip()
+    if not cleaned_text:
+        raise EmptyModelResponseError(
+            f"Model '{model_name}' returned an empty answer for {context['incident_id']} ({context['condition_id']})."
+        )
+
     return {
         "incident_id": context["incident_id"],
         "condition_id": context["condition_id"],
         "model": model_name,
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "latency_seconds": elapsed,
         "is_fake_or_offline": False,
         "excluded_from_scores": False,
         "prompt": prompt,
-        "explanation": text.strip(),
+        "explanation": cleaned_text,
     }
 
 

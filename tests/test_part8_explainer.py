@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import ast
 import csv
+import importlib.util
 import inspect
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -303,3 +305,132 @@ def test_live_gemini_guard_env_loader_and_local_decision_log(tmp_path: Path) -> 
     log_action_decision(log_file, "INC-002", "noise_20", "Reject", "fake", "preview text")
     lines = [json.loads(line) for line in log_file.read_text(encoding="utf-8").splitlines()]
     assert [line["decision"] for line in lines] == ["Approve", "Reject"]
+
+
+def _load_eval_script_module():
+    """Load scripts/evaluate_part8_explainer.py as a module for offline tests."""
+    script_path = Path("scripts/evaluate_part8_explainer.py")
+    spec = importlib.util.spec_from_file_location("evaluate_part8_explainer", script_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_evaluate_part8_saves_per_incident_resumes_retries_429_and_rejects_empty(tmp_path: Path) -> None:
+    """Verify per-incident checkpointing, resume without repeat calls, 429 retry, metadata, and empty=failure."""
+    if not SUSPECT_EVIDENCE_PATH.is_file():
+        pytest.skip("Run scripts/export_part8_suspect_evidence.py first.")
+
+    eval_mod = _load_eval_script_module()
+    full_cfg = json.loads(EVAL_CONFIG_PATH.read_text(encoding="utf-8"))
+    subset_cfg_path = tmp_path / "subset_eval.json"
+    subset_cfg_path.write_text(
+        json.dumps({"total_incidents": 3, "incidents": full_cfg["incidents"][:3]}, indent=2),
+        encoding="utf-8",
+    )
+    out_path = tmp_path / "live_eval.json"
+    sheet_path = tmp_path / "sheet.csv"
+    sheet_path.write_text(
+        "incident_id,condition_id,stratum,soft_care_top3,care_agrees_top1,auto_audit_status,auto_unsupported_claims,correct,unsupported_claim,useful_next_step,notes\n"
+        + "\n".join(
+            f"{row['incident_id']},{row['condition_id']},{row['stratum']},#1 svc,{row['care_agrees_top1']},pending_live_run,,,,,"
+            for row in full_cfg["incidents"][:3]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    class _RateLimitError(RuntimeError):
+        def __init__(self, msg: str) -> None:
+            super().__init__(msg)
+            self.code = 429
+
+    class _FakeFailingClient:
+        def __init__(self, phase: int) -> None:
+            self.phase = phase
+            self.calls: list[str] = []
+            self._inc2_attempt = 0
+            self.interactions = self
+
+        def create(self, *, model: str, input: str, system_instruction: str, store: bool) -> Any:
+            first_line = input.splitlines()[0]
+            inc_id = first_line.split("Incident:", 1)[1].strip()
+            self.calls.append(inc_id)
+
+            # Incident 1: check checkpoint did not exist yet when incident 1 is called.
+            if inc_id == full_cfg["incidents"][0]["incident_id"]:
+                return SimpleNamespace(
+                    output_text="Weak evidence (0 flagged requests). `ticketinfo` is an unconfirmed suspect only; check logs (read-only)."
+                )
+
+            # On incident 2, confirm incident 1 was ALREADY saved on disk after finishing!
+            if self.phase == 1 and inc_id == full_cfg["incidents"][1]["incident_id"]:
+                assert out_path.is_file()
+                saved_so_far = json.loads(out_path.read_text(encoding="utf-8"))
+                assert saved_so_far["completed_incidents"] == 1
+                self._inc2_attempt += 1
+                if self._inc2_attempt <= 2:
+                    raise _RateLimitError("429 RESOURCE_EXHAUSTED retry in 3s")
+                return SimpleNamespace(
+                    output_text="Weak evidence (low flagged count, CARE disagrees). `basic` is a suspect (not confirmed)."
+                )
+
+            # Incident 3 returns whitespace-only (empty answer) in phase 1 -> MUST be treated as failure!
+            if self.phase == 1 and inc_id == full_cfg["incidents"][2]["incident_id"]:
+                return SimpleNamespace(output_text="   \n  ")
+
+            # Phase 2 resume should call ONLY incident 3 cleanly!
+            if self.phase == 2 and inc_id == full_cfg["incidents"][2]["incident_id"]:
+                return SimpleNamespace(
+                    output_text="Weak evidence (low flagged count, CARE disagrees). `route` is a suspect (not confirmed)."
+                )
+
+            raise AssertionError(f"Unexpected call for {inc_id} in phase {self.phase}")
+
+    sleep_log: list[float] = []
+    client1 = _FakeFailingClient(phase=1)
+    res1 = eval_mod.run_evaluation(
+        mode="gemini",
+        allow_live_api=True,
+        include_runbook_notes=True,
+        resume=True,
+        eval_config_path=subset_cfg_path,
+        output_path=out_path,
+        human_sheet_path=sheet_path,
+        max_retries=3,
+        initial_backoff_seconds=2.0,
+        max_backoff_seconds=10.0,
+        gemini_client=client1,
+        sleep_fn=sleep_log.append,
+    )
+
+    # 2 succeeded (inc 2 took 3 attempts after 2x 429 waits), 1 failed (empty answer on inc 3).
+    assert res1["completed_incidents"] == 2
+    assert res1["failed_incidents"] == 1
+    assert sleep_log == [3.0, 4.0]
+    assert len(res1["results"]) == 2
+    assert len(res1["failures"]) == 1
+    assert res1["failures"][0]["error_type"] == "EmptyModelResponseError"
+    for item in res1["results"]:
+        assert item["model"] == MODEL_NAME
+        assert item["generated_at_utc"]
+        assert isinstance(item["latency_seconds"], float)
+
+    # Phase 2: resume must NOT repeat incident 1 or 2, only retry incident 3.
+    client2 = _FakeFailingClient(phase=2)
+    res2 = eval_mod.run_evaluation(
+        mode="gemini",
+        allow_live_api=True,
+        include_runbook_notes=True,
+        resume=True,
+        eval_config_path=subset_cfg_path,
+        output_path=out_path,
+        human_sheet_path=sheet_path,
+        gemini_client=client2,
+        sleep_fn=sleep_log.append,
+    )
+    assert client2.calls == [full_cfg["incidents"][2]["incident_id"]]
+    assert res2["completed_incidents"] == 3
+    assert res2["failed_incidents"] == 0
+    assert res2["failures"] == []

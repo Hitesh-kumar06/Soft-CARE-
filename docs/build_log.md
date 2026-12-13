@@ -1012,3 +1012,42 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
    Soft-CARE blends trace labels with continuous `paper`-baseline logistic evidence; on incidents with `0` flagged labels (`INC-012`), these telemetry clues explain why Soft-CARE ranked a service and link near the top.
 3. **Why did Row 16 move back to `In progress` despite passing all `700` prompt tests?**
    Automated tests only prove the prompt builder takes no true-answer parameter and emits no `case_id`s, `.pkl` paths, or `ts-` prefixes across all `140 x 5` cases; final human inspection of the prompt and live outputs is still required.
+
+
+## Task 26 (Part 8 Hardening): Per-Incident Checkpointing, Resume, 429 Backoff, and Empty-Answer Failure Handling
+
+### 1. What was built and which files changed
+- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py): Added `EmptyModelResponseError`, `is_rate_limit_error`, optional injectable `client` in `run_gemini_explainer`, and `generated_at_utc` + `latency_seconds` + `model` metadata on returned answers. Kept `EXPLAINER_SYSTEM_INSTRUCTION`, `build_explainer_context`, and `format_explainer_prompt` unchanged.
+- [scripts/evaluate_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/evaluate_part8_explainer.py): Refactored evaluation into `run_evaluation` with atomic per-incident JSON saves (`_write_json_atomic`), automatic resume skipping only finished non-empty records, exponential backoff retries on HTTP 429 / rate-limit errors (honoring `"retry in Xs"` hints when given), failure logging under `"failures"` when responses are empty or retries exhaust (exiting non-zero instead of treating empty text as a result), and incremental audit-column updates on [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv) in live mode.
+- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `test_evaluate_part8_saves_per_incident_resumes_retries_429_and_rejects_empty` using a fake failing client (`429 RESOURCE_EXHAUSTED` retry waits, per-incident save check before incident 2, whitespace-only failure recorded cleanly, and phase-2 resume calling only the failed incident 3).
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Row 19 with the updated test result (`57 passed, 1 deselected in 26.63s`).
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Free-tier rate limits (`429 RESOURCE_EXHAUSTED`) or transient empty responses can interrupt a 20-call run midway. Atomic checkpointing after every incident plus separating valid `"results"` from `"failures"` guarantees finished API calls are never billed/repeated twice while empty responses are retried cleanly on resume.
+- **Alternative rejected**: Storing empty strings inside `"results"` with a `"pass": false` flag. Keeping `"results"` strictly for valid non-empty model outputs prevents accidental scoring or resume skipping of blank outputs.
+
+### 3. How the data flows, in simple English
+For each of the 20 committed IDs in order, `run_evaluation` checks whether the output file already holds a finished non-empty answer for `(incident_id, condition_id)`. If yes, it reuses that saved entry; otherwise it calls the explainer with bounded exponential backoff on rate-limit errors, raises on empty text, records `model`, `generated_at_utc`, and `latency_seconds`, and atomically writes the checkpoint JSON (and CSV audit columns in live mode) immediately after each incident.
+
+### 4. Commands to test and run, and observed output
+- Test suite (`blend_zero_matches_care` deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`57 passed, 1 deselected in 26.63s`** (`test_blend_zero_matches_care_across_all_200_cases` deselected via `-k`).
+- Checkpoint + resume check in fake mode (0 real API calls):
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake --no-resume; .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake
+  ```
+  Observed: Run 1 wrote `20/20 results (0 failures)` with `model=fake_offline_tester`, `time=...`, `0.0s`; Run 2 printed `resumed (model=fake_offline_tester, audit=PASS)` for all 20 without repeating work.
+
+### 5. What could break
+- If a persistent quota cap (`0` remaining daily requests) rejects all `max_retries + 1` attempts on an incident, that incident stays in `"failures"` and the script exits `1` after saving finished items so you can resume later once quota resets.
+
+### 6. Three viva questions about this part, with answers
+1. **Why write checkpoints to `.tmp` and swap with `Path.replace` after every incident?**
+   A crash during `write_text` can leave half-written invalid JSON; writing a sibling temp file and atomically replacing preserves the previous valid checkpoint until the new file is complete.
+2. **Why reject empty or whitespace responses inside both `run_gemini_explainer` and `_call_with_rate_limit_retries`?**
+   If an SDK response returns empty `output_text` cleanly without throwing, failing early prevents saving a blank string as a finished result and guarantees resume will re-query that incident.
+3. **Why did you inject `client` and `sleep_fn` for tests instead of sleeping real seconds?**
+   Injecting a fake failing client and `sleep_log.append` verifies backoff intervals (`[3.0, 4.0]`), per-incident saving, and resume behavior deterministically offline in milliseconds without touching live API quota.

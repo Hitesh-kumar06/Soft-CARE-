@@ -17,6 +17,6 @@ AI agent,Say when evidence is weak and invent nothing,In progress,Should,Count u
 AI agent,Never receive the true root cause,In progress,Must,Inspect the text sent to the model,"Automated test checks all 140x5=700 prompts have no case_ids, .pkl, or ts- prefixes and build_explainer_context/format_explainer_prompt signatures/source take no true-answer input; user still needs to inspect live prompts before marking Done."
 AI agent,Change no system and wait for approval,In progress,Must,Review the code and buttons,"Added Approve/Reject local JSONL logger in app/dashboard.py (changes no system); user review of code and Approve/Reject buttons remains."
 Quality,Run from a fresh clone using the README,Not started,Must,Try it in a new folder,
-Quality,Use readable names and pass its tests,In progress,Should,Code review and test run,"Current SBFL, CARE, Part 6, Part 7, and Part 8 fake/audit/blinding/140x5-prompt tests pass (56 passed, 1 deselected in 8.84s); live Part 8 eval and Part 9 remain."
+Quality,Use readable names and pass its tests,In progress,Should,Code review and test run,"Current SBFL, CARE, Part 6, Part 7, and Part 8 fake/audit/blinding/resume/retry tests pass (57 passed, 1 deselected in 26.63s); live Part 8 eval and Part 9 remain."
 Quality,Keep API keys out of Git,In progress,Must,Search the repository history,"Repository history secret scan clean across Parts 1-8 (.env confirmed gitignored); re-verify after adding local key and running live calls."
 Viva,Let you explain one incident end to end,Not started,Must,Practise aloud without notes,
