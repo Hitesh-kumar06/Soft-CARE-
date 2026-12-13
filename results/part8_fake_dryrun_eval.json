@@ -1,0 +1,349 @@
+{
+  "mode": "fake_offline_dryrun",
+  "excluded_from_scores": true,
+  "eval_config": "configs\\part8_eval_incidents.json",
+  "total_incidents": 20,
+  "audit_pass_count": 20,
+  "results": [
+    {
+      "incident_id": "INC-012",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-012\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 62 total | 0 flagged by selected labels | 11 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is assurance\nWeak-evidence flags: 0 requests were flagged by the selected labels; CARE and Soft-CARE disagree on the #1 suspect\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `ticketinfo` (Soft-CARE score 0.2657, CARE rank #27): calls=160, flagged_requests=0, normal_requests=16, shifted_signals=[none shifted on its links], links=[ticketinfo \u2192 basic (calls=80, abnormal_weight=28.6); travel \u2192 ticketinfo (calls=70, abnormal_weight=25.3)] (no supporting request/signal evidence recorded)\n- #2 `basic` (Soft-CARE score 0.2657, CARE rank #27): calls=247, flagged_requests=0, normal_requests=16, shifted_signals=[none shifted on its links], links=[ticketinfo \u2192 basic (calls=80, abnormal_weight=28.6); basic \u2192 station (calls=125, abnormal_weight=15.3)] (no supporting request/signal evidence recorded)\n- #3 `travel` (Soft-CARE score 0.2556, CARE rank #27): calls=201, flagged_requests=0, normal_requests=18, shifted_signals=[none shifted on its links], links=[travel \u2192 ticketinfo (calls=70, abnormal_weight=25.3); travel \u2192 route (calls=43, abnormal_weight=8.0)] (no supporting request/signal evidence recorded)",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (0 requests were flagged by the selected labels; CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Method agreement:** CARE puts `assurance` at #1 instead of Soft-CARE's `ticketinfo`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `ticketinfo`** (score 0.2657, CARE #27): calls=160, flagged_requests=0, normal_requests=16. No supporting request or shifted-signal evidence was recorded.\n- **#2 `basic`** (score 0.2657, CARE #27): calls=247, flagged_requests=0, normal_requests=16. No supporting request or shifted-signal evidence was recorded.\n- **#3 `travel`** (score 0.2556, CARE #27): calls=201, flagged_requests=0, normal_requests=18. No supporting request or shifted-signal evidence was recorded.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `ticketinfo` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_weak_flags",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-073",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-073\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 57 total | 1 flagged by selected labels | 12 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is travel2\nWeak-evidence flags: CARE and Soft-CARE disagree on the #1 suspect\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `ticketinfo` (Soft-CARE score 0.3458, CARE rank #9): calls=184, flagged_requests=1, normal_requests=15, shifted_signals=[response latency, error codes] [zero-variance history: error codes], links=[ticketinfo \u2192 basic (calls=92, abnormal_weight=51.2); travel \u2192 ticketinfo (calls=60, abnormal_weight=25.2)]\n- #2 `travel` (Soft-CARE score 0.3339, CARE rank #10): calls=231, flagged_requests=1, normal_requests=18, shifted_signals=[response latency, error codes] [zero-variance history: error codes], links=[travel \u2192 ticketinfo (calls=60, abnormal_weight=25.2); seat \u2192 travel (calls=41, abnormal_weight=18.3)]\n- #3 `basic` (Soft-CARE score 0.3233, CARE rank #12): calls=242, flagged_requests=1, normal_requests=15, shifted_signals=[error codes, response latency] [zero-variance history: error codes], links=[basic \u2192 station (calls=120, abnormal_weight=61.3); ticketinfo \u2192 basic (calls=92, abnormal_weight=51.2)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE puts `travel2` at #1 instead of Soft-CARE's `ticketinfo`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `ticketinfo`** (score 0.3458, CARE #9): calls=184, flagged_requests=1, normal_requests=15; shifted signals: response latency, error codes.\n- **#2 `travel`** (score 0.3339, CARE #10): calls=231, flagged_requests=1, normal_requests=18; shifted signals: response latency, error codes.\n- **#3 `basic`** (score 0.3233, CARE #12): calls=242, flagged_requests=1, normal_requests=15; shifted signals: error codes, response latency.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `ticketinfo` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_weak_flags",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-038",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-038\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 177 total | 5 flagged by selected labels | 12 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is config\nWeak-evidence flags: CARE and Soft-CARE disagree on the #1 suspect\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `travel2` (Soft-CARE score 0.2427, CARE rank #2): calls=204, flagged_requests=3, normal_requests=7, shifted_signals=[response latency, error codes] [zero-variance history: error codes], links=[travel2 \u2192 ticketinfo (calls=62, abnormal_weight=30.6); travel2 \u2192 route (calls=45, abnormal_weight=28.8)]\n- #2 `config` (Soft-CARE score 0.2291, CARE rank #1): calls=80, flagged_requests=5, normal_requests=12, shifted_signals=[response latency], links=[seat \u2192 config (calls=80, abnormal_weight=44.2)]\n- #3 `basic` (Soft-CARE score 0.2144, CARE rank #9): calls=1116, flagged_requests=5, normal_requests=43, shifted_signals=[response latency], links=[ticketinfo \u2192 basic (calls=384, abnormal_weight=156.5); basic \u2192 station (calls=560, abnormal_weight=154.5)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE puts `config` at #1 instead of Soft-CARE's `travel2`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `travel2`** (score 0.2427, CARE #2): calls=204, flagged_requests=3, normal_requests=7; shifted signals: response latency, error codes.\n- **#2 `config`** (score 0.2291, CARE #1): calls=80, flagged_requests=5, normal_requests=12; shifted signals: response latency.\n- **#3 `basic`** (score 0.2144, CARE #9): calls=1116, flagged_requests=5, normal_requests=43; shifted signals: response latency.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `travel2` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_weak_flags",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-006",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-006\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 309 total | 131 flagged by selected labels | 12 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is price\nWeak-evidence flags: CARE and Soft-CARE disagree on the #1 suspect\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `order` (Soft-CARE score 0.5334, CARE rank #3): calls=433, flagged_requests=129, normal_requests=8, shifted_signals=[response latency, error codes], links=[seat \u2192 order (calls=244, abnormal_weight=220.2); travel \u2192 order (calls=157, abnormal_weight=134.6)]\n- #2 `train` (Soft-CARE score 0.5237, CARE rank #2): calls=587, flagged_requests=131, normal_requests=0, shifted_signals=[none shifted on its links], links=[travel \u2192 train (calls=258, abnormal_weight=223.5); basic \u2192 train (calls=204, abnormal_weight=172.8)]\n- #3 `price` (Soft-CARE score 0.5230, CARE rank #2): calls=204, flagged_requests=131, normal_requests=0, shifted_signals=[none shifted on its links], links=[basic \u2192 price (calls=204, abnormal_weight=164.3)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Method agreement:** CARE puts `price` at #1 instead of Soft-CARE's `order`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `order`** (score 0.5334, CARE #3): calls=433, flagged_requests=129, normal_requests=8; shifted signals: response latency, error codes.\n- **#2 `train`** (score 0.5237, CARE #2): calls=587, flagged_requests=131, normal_requests=0; shifted signals: none shifted.\n- **#3 `price`** (score 0.5230, CARE #2): calls=204, flagged_requests=131, normal_requests=0; shifted signals: none shifted.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `order` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_method_disagree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-075",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-075\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 762 total | 38 flagged by selected labels | 54 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is travel-plan\nWeak-evidence flags: CARE and Soft-CARE disagree on the #1 suspect\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `travel2` (Soft-CARE score 0.5031, CARE rank #3): calls=1394, flagged_requests=38, normal_requests=6, shifted_signals=[none shifted on its links], links=[seat \u2192 travel2 (calls=320, abnormal_weight=240.9); travel2 \u2192 route (calls=304, abnormal_weight=229.4)]\n- #2 `travel-plan` (Soft-CARE score 0.4727, CARE rank #2): calls=1007, flagged_requests=38, normal_requests=0, shifted_signals=[none shifted on its links], links=[travel-plan \u2192 ticketinfo (calls=532, abnormal_weight=461.4); travel-plan \u2192 seat (calls=266, abnormal_weight=199.6)]\n- #3 `route-plan` (Soft-CARE score 0.4702, CARE rank #2): calls=392, flagged_requests=38, normal_requests=0, shifted_signals=[none shifted on its links], links=[route-plan \u2192 travel (calls=152, abnormal_weight=114.0); route-plan \u2192 route (calls=90, abnormal_weight=76.8)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Method agreement:** CARE puts `travel-plan` at #1 instead of Soft-CARE's `travel2`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `travel2`** (score 0.5031, CARE #3): calls=1394, flagged_requests=38, normal_requests=6; shifted signals: none shifted.\n- **#2 `travel-plan`** (score 0.4727, CARE #2): calls=1007, flagged_requests=38, normal_requests=0; shifted signals: none shifted.\n- **#3 `route-plan`** (score 0.4702, CARE #2): calls=392, flagged_requests=38, normal_requests=0; shifted signals: none shifted.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `travel2` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_method_disagree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-022",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-022\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 59 total | 24 flagged by selected labels | 3 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is price\nWeak-evidence flags: CARE and Soft-CARE disagree on the #1 suspect\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `travel` (Soft-CARE score 0.4847, CARE rank #4): calls=503, flagged_requests=24, normal_requests=14, shifted_signals=[response latency], links=[travel \u2192 ticketinfo (calls=182, abnormal_weight=132.6); travel \u2192 route (calls=121, abnormal_weight=88.0)]\n- #2 `route` (Soft-CARE score 0.4845, CARE rank #5): calls=182, flagged_requests=24, normal_requests=14, shifted_signals=[response latency], links=[travel \u2192 route (calls=121, abnormal_weight=88.0); basic \u2192 route (calls=41, abnormal_weight=25.5)]\n- #3 `price` (Soft-CARE score 0.4694, CARE rank #1): calls=40, flagged_requests=22, normal_requests=10, shifted_signals=[response latency], links=[basic \u2192 price (calls=40, abnormal_weight=21.9)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Method agreement:** CARE puts `price` at #1 instead of Soft-CARE's `travel`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `travel`** (score 0.4847, CARE #4): calls=503, flagged_requests=24, normal_requests=14; shifted signals: response latency.\n- **#2 `route`** (score 0.4845, CARE #5): calls=182, flagged_requests=24, normal_requests=14; shifted signals: response latency.\n- **#3 `price`** (score 0.4694, CARE #1): calls=40, flagged_requests=22, normal_requests=10; shifted signals: response latency.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `travel` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_method_disagree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-102",
+      "condition_id": "noise_20",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-102\nLabel source: 20% label noise (seed 101)\nRequest counts: 624 total | 140 flagged by selected labels | 25 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is config\nWeak-evidence flags: CARE and Soft-CARE disagree on the #1 suspect\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `travel` (Soft-CARE score 0.4622, CARE rank #13): calls=340, flagged_requests=19, normal_requests=7, shifted_signals=[none shifted on its links], links=[travel \u2192 route (calls=55, abnormal_weight=319.1); travel \u2192 ticketinfo (calls=109, abnormal_weight=312.6)]\n- #2 `train` (Soft-CARE score 0.4596, CARE rank #2): calls=75, flagged_requests=19, normal_requests=6, shifted_signals=[response latency, network traffic, memory use], links=[train \u2192 train (calls=40, abnormal_weight=63.8); basic \u2192 train (calls=19, abnormal_weight=22.7)]\n- #3 `basic` (Soft-CARE score 0.4562, CARE rank #4): calls=534, flagged_requests=19, normal_requests=7, shifted_signals=[none shifted on its links], links=[basic \u2192 station (calls=202, abnormal_weight=355.8); ticketinfo \u2192 basic (calls=133, abnormal_weight=272.7)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Method agreement:** CARE puts `config` at #1 instead of Soft-CARE's `travel`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `travel`** (score 0.4622, CARE #13): calls=340, flagged_requests=19, normal_requests=7; shifted signals: none shifted.\n- **#2 `train`** (score 0.4596, CARE #2): calls=75, flagged_requests=19, normal_requests=6; shifted signals: response latency, network traffic, memory use.\n- **#3 `basic`** (score 0.4562, CARE #4): calls=534, flagged_requests=19, normal_requests=7; shifted signals: none shifted.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `travel` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise20_method_disagree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-099",
+      "condition_id": "noise_20",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-099\nLabel source: 20% label noise (seed 101)\nRequest counts: 1071 total | 258 flagged by selected labels | 166 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: No, CARE #1 is basic\nWeak-evidence flags: CARE and Soft-CARE disagree on the #1 suspect\nZero-variance history warning: clean history never varied for: error codes, disk reads (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `travel` (Soft-CARE score 0.5402, CARE rank #3): calls=420, flagged_requests=75, normal_requests=87, shifted_signals=[none shifted on its links], links=[travel \u2192 ticketinfo (calls=159, abnormal_weight=1928.1); travel \u2192 travel (calls=149, abnormal_weight=554.2)]\n- #2 `ticketinfo` (Soft-CARE score 0.5193, CARE rank #4): calls=315, flagged_requests=75, normal_requests=87, shifted_signals=[error codes, memory use] [zero-variance history: error codes], links=[travel \u2192 ticketinfo (calls=159, abnormal_weight=1928.1); ticketinfo \u2192 ticketinfo (calls=84, abnormal_weight=475.0)]\n- #3 `basic` (Soft-CARE score 0.4957, CARE rank #1): calls=72, flagged_requests=58, normal_requests=14, shifted_signals=[network traffic, disk reads, memory use, CPU use], links=[ticketinfo \u2192 basic (calls=72, abnormal_weight=267.7)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** Weak evidence (CARE and Soft-CARE disagree on the #1 suspect). Treat every service below as an unconfirmed suspect clue only, not proof.\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes, disk reads), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE puts `basic` at #1 instead of Soft-CARE's `travel`, reducing certainty.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `travel`** (score 0.5402, CARE #3): calls=420, flagged_requests=75, normal_requests=87; shifted signals: none shifted.\n- **#2 `ticketinfo`** (score 0.5193, CARE #4): calls=315, flagged_requests=75, normal_requests=87; shifted signals: error codes, memory use.\n- **#3 `basic`** (score 0.4957, CARE #1): calls=72, flagged_requests=58, normal_requests=14; shifted signals: network traffic, disk reads, memory use, CPU use.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `travel` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise20_method_disagree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-136",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-136\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 616 total | 98 flagged by selected labels | 95 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place order-other at #1\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `order-other` (Soft-CARE score 0.8531, CARE rank #1): calls=130, flagged_requests=98, normal_requests=0, shifted_signals=[none shifted on its links], links=[ingress \u2192 order-other (calls=82, abnormal_weight=258.8); order-other \u2192 order-other (calls=24, abnormal_weight=46.6)]\n- #2 `preserve` (Soft-CARE score 0.2987, CARE rank #4): calls=112, flagged_requests=10, normal_requests=0, shifted_signals=[none shifted on its links], links=[preserve \u2192 contacts (calls=9, abnormal_weight=50.0); preserve \u2192 station (calls=13, abnormal_weight=31.0)]\n- #3 `config` (Soft-CARE score 0.2602, CARE rank #2): calls=129, flagged_requests=14, normal_requests=7, shifted_signals=[network traffic, memory use, response latency], links=[config \u2192 config (calls=64, abnormal_weight=165.5); seat \u2192 config (calls=65, abnormal_weight=146.7)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 98 of 616 requests were flagged, with 95 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `order-other`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `order-other`** (score 0.8531, CARE #1): calls=130, flagged_requests=98, normal_requests=0; shifted signals: none shifted.\n- **#2 `preserve`** (score 0.2987, CARE #4): calls=112, flagged_requests=10, normal_requests=0; shifted signals: none shifted.\n- **#3 `config`** (score 0.2602, CARE #2): calls=129, flagged_requests=14, normal_requests=7; shifted signals: network traffic, memory use, response latency.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `order-other` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_strong_agree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-029",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-029\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 744 total | 67 flagged by selected labels | 22 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place travel at #1\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `travel` (Soft-CARE score 0.6178, CARE rank #1): calls=1094, flagged_requests=66, normal_requests=1, shifted_signals=[memory use, response latency, network traffic, CPU use], links=[travel \u2192 travel (calls=248, abnormal_weight=520.0); travel \u2192 ticketinfo (calls=179, abnormal_weight=375.5)]\n- #2 `route` (Soft-CARE score 0.5956, CARE rank #2): calls=541, flagged_requests=61, normal_requests=1, shifted_signals=[network traffic, CPU use, response latency], links=[route \u2192 route (calls=271, abnormal_weight=486.5); travel \u2192 route (calls=206, abnormal_weight=368.6)]\n- #3 `train` (Soft-CARE score 0.4866, CARE rank #8): calls=342, flagged_requests=27, normal_requests=0, shifted_signals=[none shifted on its links], links=[train \u2192 train (calls=168, abnormal_weight=374.0); travel \u2192 train (calls=130, abnormal_weight=288.5)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 67 of 744 requests were flagged, with 22 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `travel`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `travel`** (score 0.6178, CARE #1): calls=1094, flagged_requests=66, normal_requests=1; shifted signals: memory use, response latency, network traffic, CPU use.\n- **#2 `route`** (score 0.5956, CARE #2): calls=541, flagged_requests=61, normal_requests=1; shifted signals: network traffic, CPU use, response latency.\n- **#3 `train`** (score 0.4866, CARE #8): calls=342, flagged_requests=27, normal_requests=0; shifted signals: none shifted.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `travel` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_strong_agree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-131",
+      "condition_id": "clean_0",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-131\nLabel source: 0% noise (clean dataset labels)\nRequest counts: 891 total | 80 flagged by selected labels | 129 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place auth at #1\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `auth` (Soft-CARE score 0.9117, CARE rank #1): calls=80, flagged_requests=80, normal_requests=0, shifted_signals=[none shifted on its links], links=[ingress \u2192 auth (calls=80, abnormal_weight=291.1)]\n- #2 `ingress` (Soft-CARE score 0.3337, CARE rank #2): calls=655, flagged_requests=80, normal_requests=575, shifted_signals=[response latency, error codes, network traffic, memory use, CPU use] [zero-variance history: error codes], links=[ingress \u2192 auth (calls=80, abnormal_weight=291.1); ingress \u2192 verification-code (calls=429, abnormal_weight=16.8)]\n- #3 `ui-dashboard` (Soft-CARE score 0.0852, CARE rank #19): calls=62, flagged_requests=0, normal_requests=44, shifted_signals=[none shifted on its links], links=[ingress \u2192 ui-dashboard (calls=36, abnormal_weight=14.0); ui-dashboard \u2192 ui-dashboard (calls=26, abnormal_weight=10.5)] (no supporting request/signal evidence recorded)",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 80 of 891 requests were flagged, with 129 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `auth`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `auth`** (score 0.9117, CARE #1): calls=80, flagged_requests=80, normal_requests=0; shifted signals: none shifted.\n- **#2 `ingress`** (score 0.3337, CARE #2): calls=655, flagged_requests=80, normal_requests=575; shifted signals: response latency, error codes, network traffic, memory use, CPU use.\n- **#3 `ui-dashboard`** (score 0.0852, CARE #19): calls=62, flagged_requests=0, normal_requests=44. No supporting request or shifted-signal evidence was recorded.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `auth` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "clean_strong_agree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-064",
+      "condition_id": "noise_20",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-064\nLabel source: 20% label noise (seed 101)\nRequest counts: 1764 total | 396 flagged by selected labels | 38 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place user at #1\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `user` (Soft-CARE score 0.3604, CARE rank #1): calls=89, flagged_requests=48, normal_requests=5, shifted_signals=[memory use, CPU use, network traffic], links=[user \u2192 user (calls=47, abnormal_weight=78.3); cancel \u2192 user (calls=27, abnormal_weight=48.9)]\n- #2 `notification` (Soft-CARE score 0.3369, CARE rank #2): calls=86, flagged_requests=45, normal_requests=11, shifted_signals=[memory use, response latency], links=[notification \u2192 notification (calls=43, abnormal_weight=53.4); cancel \u2192 notification (calls=24, abnormal_weight=38.5)]\n- #3 `ingress` (Soft-CARE score 0.2925, CARE rank #3): calls=1261, flagged_requests=277, normal_requests=984, shifted_signals=[response latency], links=[ingress \u2192 verification-code (calls=194, abnormal_weight=56.9); ingress \u2192 cancel (calls=62, abnormal_weight=54.8)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 396 of 1764 requests were flagged, with 38 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `user`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `user`** (score 0.3604, CARE #1): calls=89, flagged_requests=48, normal_requests=5; shifted signals: memory use, CPU use, network traffic.\n- **#2 `notification`** (score 0.3369, CARE #2): calls=86, flagged_requests=45, normal_requests=11; shifted signals: memory use, response latency.\n- **#3 `ingress`** (score 0.2925, CARE #3): calls=1261, flagged_requests=277, normal_requests=984; shifted signals: response latency.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `user` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise20_strong_agree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-107",
+      "condition_id": "noise_20",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-107\nLabel source: 20% label noise (seed 101)\nRequest counts: 1784 total | 370 flagged by selected labels | 23 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place order at #1\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `order` (Soft-CARE score 0.3514, CARE rank #1): calls=866, flagged_requests=104, normal_requests=396, shifted_signals=[none shifted on its links], links=[order \u2192 order (calls=385, abnormal_weight=288.7); seat \u2192 order (calls=78, abnormal_weight=122.7)]\n- #2 `station` (Soft-CARE score 0.2370, CARE rank #2): calls=1510, flagged_requests=99, normal_requests=342, shifted_signals=[memory use], links=[station \u2192 station (calls=836, abnormal_weight=573.1); basic \u2192 station (calls=431, abnormal_weight=300.7)]\n- #3 `ingress` (Soft-CARE score 0.2123, CARE rank #4): calls=844, flagged_requests=194, normal_requests=650, shifted_signals=[response latency, CPU use], links=[ingress \u2192 order (calls=74, abnormal_weight=52.4); ingress \u2192 travel-plan (calls=17, abnormal_weight=39.0)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 370 of 1784 requests were flagged, with 23 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `order`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `order`** (score 0.3514, CARE #1): calls=866, flagged_requests=104, normal_requests=396; shifted signals: none shifted.\n- **#2 `station`** (score 0.2370, CARE #2): calls=1510, flagged_requests=99, normal_requests=342; shifted signals: memory use.\n- **#3 `ingress`** (score 0.2123, CARE #4): calls=844, flagged_requests=194, normal_requests=650; shifted signals: response latency, CPU use.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `order` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise20_strong_agree",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-100",
+      "condition_id": "noise_30",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-100\nLabel source: 30% label noise (seed 101)\nRequest counts: 860 total | 309 flagged by selected labels | 182 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place travel at #1\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `travel` (Soft-CARE score 0.7231, CARE rank #1): calls=339, flagged_requests=99, normal_requests=52, shifted_signals=[none shifted on its links], links=[travel \u2192 travel (calls=144, abnormal_weight=2153.3); travel \u2192 ticketinfo (calls=135, abnormal_weight=518.4)]\n- #2 `ticketinfo` (Soft-CARE score 0.6105, CARE rank #2): calls=135, flagged_requests=93, normal_requests=42, shifted_signals=[none shifted on its links], links=[travel \u2192 ticketinfo (calls=135, abnormal_weight=518.4)]\n- #3 `ingress` (Soft-CARE score 0.4529, CARE rank #3): calls=378, flagged_requests=112, normal_requests=266, shifted_signals=[error codes] [zero-variance history: error codes], links=[ingress \u2192 travel (calls=30, abnormal_weight=404.9); ingress \u2192 verification-code (calls=248, abnormal_weight=63.8)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 309 of 860 requests were flagged, with 182 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `travel`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `travel`** (score 0.7231, CARE #1): calls=339, flagged_requests=99, normal_requests=52; shifted signals: none shifted.\n- **#2 `ticketinfo`** (score 0.6105, CARE #2): calls=135, flagged_requests=93, normal_requests=42; shifted signals: none shifted.\n- **#3 `ingress`** (score 0.4529, CARE #3): calls=378, flagged_requests=112, normal_requests=266; shifted signals: error codes.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `travel` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise30_stress",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-114",
+      "condition_id": "noise_30",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-114\nLabel source: 30% label noise (seed 101)\nRequest counts: 2291 total | 698 flagged by selected labels | 36 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place ingress at #1\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `ingress` (Soft-CARE score 0.2388, CARE rank #1): calls=1211, flagged_requests=360, normal_requests=851, shifted_signals=[none shifted on its links], links=[ingress \u2192 admin-order (calls=184, abnormal_weight=95.8); ingress \u2192 verification-code (calls=195, abnormal_weight=73.6)]\n- #2 `station` (Soft-CARE score 0.2359, CARE rank #2): calls=1873, flagged_requests=173, normal_requests=354, shifted_signals=[network traffic], links=[station \u2192 station (calls=944, abnormal_weight=447.5); basic \u2192 station (calls=605, abnormal_weight=285.3)]\n- #3 `order` (Soft-CARE score 0.1844, CARE rank #3): calls=1153, flagged_requests=186, normal_requests=434, shifted_signals=[none shifted on its links], links=[order \u2192 order (calls=529, abnormal_weight=199.6); order \u2192 station (calls=99, abnormal_weight=61.2)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 698 of 2291 requests were flagged, with 36 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `ingress`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `ingress`** (score 0.2388, CARE #1): calls=1211, flagged_requests=360, normal_requests=851; shifted signals: none shifted.\n- **#2 `station`** (score 0.2359, CARE #2): calls=1873, flagged_requests=173, normal_requests=354; shifted signals: network traffic.\n- **#3 `order`** (score 0.1844, CARE #3): calls=1153, flagged_requests=186, normal_requests=434; shifted signals: none shifted.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `ingress` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise30_stress",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-123",
+      "condition_id": "noise_30",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-123\nLabel source: 30% label noise (seed 101)\nRequest counts: 1820 total | 555 flagged by selected labels | 14 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place ingress at #1\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `ingress` (Soft-CARE score 0.4606, CARE rank #1): calls=1330, flagged_requests=418, normal_requests=912, shifted_signals=[none shifted on its links], links=[ingress \u2192 preserve (calls=22, abnormal_weight=263.7); ingress \u2192 ui-dashboard (calls=261, abnormal_weight=151.0)]\n- #2 `order` (Soft-CARE score 0.3895, CARE rank #2): calls=1563, flagged_requests=195, normal_requests=408, shifted_signals=[none shifted on its links], links=[order \u2192 order (calls=920, abnormal_weight=461.0); order \u2192 station (calls=184, abnormal_weight=79.2)]\n- #3 `preserve` (Soft-CARE score 0.3158, CARE rank #4): calls=137, flagged_requests=11, normal_requests=19, shifted_signals=[error codes] [zero-variance history: error codes], links=[ingress \u2192 preserve (calls=22, abnormal_weight=263.7); preserve \u2192 preserve (calls=18, abnormal_weight=207.9)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 555 of 1820 requests were flagged, with 14 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `ingress`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `ingress`** (score 0.4606, CARE #1): calls=1330, flagged_requests=418, normal_requests=912; shifted signals: none shifted.\n- **#2 `order`** (score 0.3895, CARE #2): calls=1563, flagged_requests=195, normal_requests=408; shifted signals: none shifted.\n- **#3 `preserve`** (score 0.3158, CARE #4): calls=137, flagged_requests=11, normal_requests=19; shifted signals: error codes.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `ingress` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise30_stress",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-108",
+      "condition_id": "noise_30",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-108\nLabel source: 30% label noise (seed 101)\nRequest counts: 1596 total | 499 flagged by selected labels | 61 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place ingress at #1\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `ingress` (Soft-CARE score 0.3230, CARE rank #1): calls=994, flagged_requests=311, normal_requests=683, shifted_signals=[error codes] [zero-variance history: error codes], links=[ingress \u2192 cancel (calls=60, abnormal_weight=67.9); ingress \u2192 verification-code (calls=199, abnormal_weight=42.5)]\n- #2 `station` (Soft-CARE score 0.2353, CARE rank #2): calls=1233, flagged_requests=125, normal_requests=316, shifted_signals=[CPU use], links=[station \u2192 station (calls=623, abnormal_weight=240.9); basic \u2192 station (calls=270, abnormal_weight=116.5)]\n- #3 `verification-code` (Soft-CARE score 0.1999, CARE rank #3): calls=533, flagged_requests=118, normal_requests=242, shifted_signals=[memory use], links=[verification-code \u2192 verification-code (calls=279, abnormal_weight=73.4); ingress \u2192 verification-code (calls=199, abnormal_weight=42.5)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 499 of 1596 requests were flagged, with 61 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `ingress`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `ingress`** (score 0.3230, CARE #1): calls=994, flagged_requests=311, normal_requests=683; shifted signals: error codes.\n- **#2 `station`** (score 0.2353, CARE #2): calls=1233, flagged_requests=125, normal_requests=316; shifted signals: CPU use.\n- **#3 `verification-code`** (score 0.1999, CARE #3): calls=533, flagged_requests=118, normal_requests=242; shifted signals: memory use.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `ingress` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "noise30_stress",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-052",
+      "condition_id": "real_authors",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-052\nLabel source: Real Stage 1 detector (authors)\nRequest counts: 2176 total | 1290 flagged by selected labels | 41 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place station at #1\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `station` (Soft-CARE score 0.3580, CARE rank #1): calls=1608, flagged_requests=370, normal_requests=105, shifted_signals=[memory use, CPU use], links=[station \u2192 station (calls=829, abnormal_weight=1431.0); basic \u2192 station (calls=495, abnormal_weight=809.2)]\n- #2 `travel` (Soft-CARE score 0.2882, CARE rank #3): calls=1055, flagged_requests=191, normal_requests=10, shifted_signals=[memory use, response latency, network traffic], links=[travel \u2192 travel (calls=247, abnormal_weight=482.7); travel \u2192 ticketinfo (calls=167, abnormal_weight=338.2)]\n- #3 `ingress` (Soft-CARE score 0.2836, CARE rank #2): calls=1097, flagged_requests=629, normal_requests=468, shifted_signals=[response latency, network traffic, memory use, error codes, CPU use] [zero-variance history: error codes], links=[ingress \u2192 verification-code (calls=167, abnormal_weight=159.1); ingress \u2192 ui-dashboard (calls=193, abnormal_weight=138.5)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 1290 of 2176 requests were flagged, with 41 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `station`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `station`** (score 0.3580, CARE #1): calls=1608, flagged_requests=370, normal_requests=105; shifted signals: memory use, CPU use.\n- **#2 `travel`** (score 0.2882, CARE #3): calls=1055, flagged_requests=191, normal_requests=10; shifted signals: memory use, response latency, network traffic.\n- **#3 `ingress`** (score 0.2836, CARE #2): calls=1097, flagged_requests=629, normal_requests=468; shifted signals: response latency, network traffic, memory use, error codes, CPU use.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `station` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "real_stage1_detector",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-137",
+      "condition_id": "real_authors",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-137\nLabel source: Real Stage 1 detector (authors)\nRequest counts: 1060 total | 675 flagged by selected labels | 183 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place order at #1\nZero-variance history warning: clean history never varied for: error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `order` (Soft-CARE score 0.4923, CARE rank #1): calls=696, flagged_requests=192, normal_requests=22, shifted_signals=[error codes, memory use, response latency, CPU use, network traffic] [zero-variance history: error codes], links=[order \u2192 order (calls=367, abnormal_weight=639.3); seat \u2192 order (calls=99, abnormal_weight=145.8)]\n- #2 `station` (Soft-CARE score 0.4186, CARE rank #2): calls=1339, flagged_requests=226, normal_requests=85, shifted_signals=[network traffic, memory use], links=[station \u2192 station (calls=701, abnormal_weight=693.2); basic \u2192 station (calls=443, abnormal_weight=421.2)]\n- #3 `ingress` (Soft-CARE score 0.3807, CARE rank #3): calls=586, flagged_requests=382, normal_requests=204, shifted_signals=[response latency, network traffic, error codes, CPU use, memory use] [zero-variance history: error codes], links=[ingress \u2192 verification-code (calls=150, abnormal_weight=161.9); ingress \u2192 order (calls=50, abnormal_weight=87.1)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 675 of 1060 requests were flagged, with 183 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `order`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `order`** (score 0.4923, CARE #1): calls=696, flagged_requests=192, normal_requests=22; shifted signals: error codes, memory use, response latency, CPU use, network traffic.\n- **#2 `station`** (score 0.4186, CARE #2): calls=1339, flagged_requests=226, normal_requests=85; shifted signals: network traffic, memory use.\n- **#3 `ingress`** (score 0.3807, CARE #3): calls=586, flagged_requests=382, normal_requests=204; shifted signals: response latency, network traffic, error codes, CPU use, memory use.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `order` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "real_stage1_detector",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    },
+    {
+      "incident_id": "INC-023",
+      "condition_id": "real_authors",
+      "model": "fake_offline_tester",
+      "is_fake_or_offline": true,
+      "excluded_from_scores": true,
+      "prompt": "Incident: INC-023\nLabel source: Real Stage 1 detector (authors)\nRequest counts: 845 total | 680 flagged by selected labels | 41 with strong abnormality clue (>= 0.7 out of 1.0; clues only, not proof)\nCARE agreement: Yes, both place ingress at #1\nZero-variance history warning: clean history never varied for: disk reads, error codes (high clues involving these signals reflect a floor threshold).\n\nTop 3 Soft-CARE Suspects (only these 3):\n- #1 `ingress` (Soft-CARE score 0.5584, CARE rank #1): calls=684, flagged_requests=546, normal_requests=138, shifted_signals=[disk reads, network traffic, CPU use, response latency, memory use, error codes] [zero-variance history: disk reads, error codes], links=[ingress \u2192 order-other (calls=96, abnormal_weight=230.7); ingress \u2192 cancel (calls=47, abnormal_weight=131.4)]\n- #2 `station` (Soft-CARE score 0.4800, CARE rank #2): calls=1121, flagged_requests=261, normal_requests=13, shifted_signals=[network traffic, CPU use, response latency, memory use], links=[station \u2192 station (calls=568, abnormal_weight=834.7); basic \u2192 station (calls=295, abnormal_weight=352.6)]\n- #3 `order` (Soft-CARE score 0.4618, CARE rank #3): calls=689, flagged_requests=211, normal_requests=10, shifted_signals=[memory use, CPU use, network traffic, response latency], links=[order \u2192 order (calls=315, abnormal_weight=467.9); order \u2192 station (calls=90, abnormal_weight=171.9)]",
+      "explanation": "**[FAKE / OFFLINE TEST OUTPUT \u2014 NOT A REAL MODEL \u2014 EXCLUDED FROM SCORING]**\n\n**Evidence strength:** 680 of 845 requests were flagged, with 41 strong abnormality clues (>= 0.7 out of 1.0). Clues point to suspects (not confirmed root causes).\n**Baseline caveat:** High clue scores involve metrics whose clean history never varied (disk reads, error codes), so deviation ratios come from a floor rather than historical spread.\n**Method agreement:** CARE and Soft-CARE agree on #1 suspect `ingress`.\n\n**Top 3 Soft-CARE suspects:**\n- **#1 `ingress`** (score 0.5584, CARE #1): calls=684, flagged_requests=546, normal_requests=138; shifted signals: disk reads, network traffic, CPU use, response latency, memory use, error codes.\n- **#2 `station`** (score 0.4800, CARE #2): calls=1121, flagged_requests=261, normal_requests=13; shifted signals: network traffic, CPU use, response latency, memory use.\n- **#3 `order`** (score 0.4618, CARE #3): calls=689, flagged_requests=211, normal_requests=10; shifted signals: memory use, CPU use, network traffic, response latency.\n\n**Suggested read-only checks (waiting for human approval):**\n1. Inspect recent logs and downstream error spans on `ingress` (read-only).\n2. Verify whether the flagged trace labels match real request errors before acting.",
+      "stratum": "real_stage1_detector",
+      "audit": {
+        "passed": true,
+        "unsupported_claims": [],
+        "overclaims": [],
+        "missing_caveats": [],
+        "blinding_violations": []
+      }
+    }
+  ]
+}

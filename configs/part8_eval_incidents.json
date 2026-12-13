@@ -1,0 +1,167 @@
+{
+  "selection_seed": 2026,
+  "selection_rule": "Stratified strictly by blind observable telemetry and method agreement without reading reveal_secrets.json, case_id, category, fault_type, or true_root_causes: 3 clean_weak_flags (<15 flagged, lowest counts first), 5 method_disagree (3 clean_0 + 2 noise_20), 5 strong_agree (3 clean_0 + 2 noise_20), 4 noise30_stress, and 3 real_stage1_detector.",
+  "total_incidents": 20,
+  "incidents": [
+    {
+      "incident_id": "INC-012",
+      "condition_id": "clean_0",
+      "stratum": "clean_weak_flags",
+      "flagged_requests": 0,
+      "strongly_abnormal_requests": 11,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-073",
+      "condition_id": "clean_0",
+      "stratum": "clean_weak_flags",
+      "flagged_requests": 1,
+      "strongly_abnormal_requests": 12,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-038",
+      "condition_id": "clean_0",
+      "stratum": "clean_weak_flags",
+      "flagged_requests": 5,
+      "strongly_abnormal_requests": 12,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-006",
+      "condition_id": "clean_0",
+      "stratum": "clean_method_disagree",
+      "flagged_requests": 131,
+      "strongly_abnormal_requests": 12,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-075",
+      "condition_id": "clean_0",
+      "stratum": "clean_method_disagree",
+      "flagged_requests": 38,
+      "strongly_abnormal_requests": 54,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-022",
+      "condition_id": "clean_0",
+      "stratum": "clean_method_disagree",
+      "flagged_requests": 24,
+      "strongly_abnormal_requests": 3,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-102",
+      "condition_id": "noise_20",
+      "stratum": "noise20_method_disagree",
+      "flagged_requests": 140,
+      "strongly_abnormal_requests": 25,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-099",
+      "condition_id": "noise_20",
+      "stratum": "noise20_method_disagree",
+      "flagged_requests": 258,
+      "strongly_abnormal_requests": 166,
+      "care_agrees_top1": false
+    },
+    {
+      "incident_id": "INC-136",
+      "condition_id": "clean_0",
+      "stratum": "clean_strong_agree",
+      "flagged_requests": 98,
+      "strongly_abnormal_requests": 95,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-029",
+      "condition_id": "clean_0",
+      "stratum": "clean_strong_agree",
+      "flagged_requests": 67,
+      "strongly_abnormal_requests": 22,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-131",
+      "condition_id": "clean_0",
+      "stratum": "clean_strong_agree",
+      "flagged_requests": 80,
+      "strongly_abnormal_requests": 129,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-064",
+      "condition_id": "noise_20",
+      "stratum": "noise20_strong_agree",
+      "flagged_requests": 396,
+      "strongly_abnormal_requests": 38,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-107",
+      "condition_id": "noise_20",
+      "stratum": "noise20_strong_agree",
+      "flagged_requests": 370,
+      "strongly_abnormal_requests": 23,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-100",
+      "condition_id": "noise_30",
+      "stratum": "noise30_stress",
+      "flagged_requests": 309,
+      "strongly_abnormal_requests": 182,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-114",
+      "condition_id": "noise_30",
+      "stratum": "noise30_stress",
+      "flagged_requests": 698,
+      "strongly_abnormal_requests": 36,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-123",
+      "condition_id": "noise_30",
+      "stratum": "noise30_stress",
+      "flagged_requests": 555,
+      "strongly_abnormal_requests": 14,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-108",
+      "condition_id": "noise_30",
+      "stratum": "noise30_stress",
+      "flagged_requests": 499,
+      "strongly_abnormal_requests": 61,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-052",
+      "condition_id": "real_authors",
+      "stratum": "real_stage1_detector",
+      "flagged_requests": 1290,
+      "strongly_abnormal_requests": 41,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-137",
+      "condition_id": "real_authors",
+      "stratum": "real_stage1_detector",
+      "flagged_requests": 675,
+      "strongly_abnormal_requests": 183,
+      "care_agrees_top1": true
+    },
+    {
+      "incident_id": "INC-023",
+      "condition_id": "real_authors",
+      "stratum": "real_stage1_detector",
+      "flagged_requests": 680,
+      "strongly_abnormal_requests": 41,
+      "care_agrees_top1": true
+    }
+  ]
+}

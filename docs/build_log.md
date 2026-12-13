@@ -924,3 +924,46 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
    Label flags come directly from the active benchmark/noise/detector trace labels, whereas strongly abnormal count comes from Soft-CARE's continuous historical trace severity score (`evidence >= 0.7`), computed independently of label noise.
 3. **Why did `"Show all services"` fit cleanly once `preserveAspectRatio="xMidYMid meet"` and `height="100%"` were added?**
    Without bounding height inside the fixed-height `iframe`, a wide container scaled SVG height beyond the `iframe` viewport; matching `height="100%"` with `viewBox` keeps the entire graph bordered inside its box at any browser width.
+
+
+---
+
+## Task 24 (Part 8 Foundation): AI Incident Explainer (`fake` Dry-Run Ready + Live `gemini-3.5-flash-lite` Adapter)
+
+### 1. What was built and which files changed
+- [pyproject.toml](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/pyproject.toml): Added `"google-genai>=2.25.0,<3.0"` (`google-genai-2.34.0` installed cleanly in `.venv`; `pip check` clean).
+- [scripts/export_part8_suspect_evidence.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/export_part8_suspect_evidence.py): Generated [results/dashboard/suspect_evidence.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/dashboard/suspect_evidence.json) (`1.04 MB`, zero edits to Part 6 or Part 7 files), committed [configs/part8_eval_incidents.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part8_eval_incidents.json) (`20` blind stratified incident IDs chosen without touching `reveal_secrets.json`), and created blank [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv) (`correct, unsupported_claim, useful_next_step, notes`).
+- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py): Implemented `RUNBOOK_NOTES_BY_SIGNAL` (drafted for approval before live use), `build_explainer_context` (Soft-CARE top 3 only + CARE agreement + per-suspect calls, flagged/normal requests, shifted signals, zero-variance history caveat; zero raw large severity figures), `run_fake_explainer`, `run_gemini_explainer` (Interactions API `client.interactions.create(model="gemini-3.5-flash-lite", ...)` guarded by `allow_live_api`), `audit_explanation` (allows negations such as `"not confirmed"` while rejecting false assertions/hallucinations), and `log_action_decision` (`Approve` / `Reject` JSONL log only).
+- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py) & [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md): Added blinded AI Explainer panel on `Incident` tab (default fake/offline mode clearly labelled as excluded from the `20` scores, closed `"Inspect text sent to the model"` expander, `Approve` / `Reject` local log buttons).
+- [scripts/evaluate_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/evaluate_part8_explainer.py) & [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `20`-incident evaluation script (`--mode fake` -> [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json)) and `5` automated tests covering all `140` incident prompts, blinding, negations vs false claims, blank sheet, and decision logging.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Using `google-genai`'s modern Interactions API (`client.interactions.create`) matches the current `gemini-api-dev` migration rules without legacy `generate_content` or deprecated parameters (`temperature`, `top_p`, `thinking_budget`). Keeping `allow_live_api=False` by default and storing fake runs strictly in `part8_fake_dryrun_eval.json` prevents any live call or score contamination before user approval of runbook notes and `.env` setup.
+- **Alternative rejected**: Passing `INC-XXX.json` directly into prompts or embedding a hardcoded runbook table mapped by `fault_type`. Sending full rankings would violate top-3 scoping, and matching by `fault_type` would leak ground truth; matching strictly by observed shifted signal keeps blinding intact.
+
+### 3. How the data flows, in simple English
+`export_part8_suspect_evidence.py` summarizes calls, flagged/normal counts, shifted signals, and zero-variance history flags per Soft-CARE top-3 suspect without saving any `case_id` or root cause. `build_explainer_context` formats those blinded clues (and signal runbooks once approved), runs either the fake test explainer or (when approved with `.env`) `gemini-3.5-flash-lite`, checks the text with `audit_explanation`, and lets the operator click `Approve` or `Reject` to append a local log line cleanly without touching any service.
+
+### 4. Commands to test and run, and observed output
+- Full test suite (with slow 200-case equivalence test deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`55 passed, 1 deselected in 9.78s`**.
+- Fake 20-incident dry-run check (`excluded_from_scores = True`, `0` real API calls):
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake
+  ```
+  Observed: **`20/20` audit `PASS`**, written to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json); [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv) remains blank for user scoring.
+- Dependency & secret checks: `pip check` -> `No broken requirements found.`; `git log --all -S "AIza"` -> `0` matches; `.env` confirmed gitignored.
+
+### 5. What could break
+- Live `gemini-3.5-flash-lite` accuracy and rate limits remain untested until runbook notes are approved and `GEMINI_API_KEY` is placed in `.env` (check free-tier RPM/RPD limits in Google AI Studio beforehand).
+
+### 6. Three viva questions about this part, with answers
+1. **Why does the prompt builder strip `max_severity` (like `87,318,409`) and forbid claiming `"confirmed"` or `"probability"`?**
+   Raw unscaled products reflect floored standard deviations rather than meaningful human scales, and CARE/Soft-CARE ranks are statistical clues rather than proof. Reporting only `[0..1]` clues, flagged/normal counts, and shifted signals prevents hallucinated confidence.
+2. **How did you pick the `20` evaluation incidents without peeking at true root causes?**
+   `select_20_blind_eval_incidents` stratified strictly over blind counts (`flagged_requests`, `strongly_abnormal_requests`, `care_agrees_top1`, `noise` / `real_authors` conditions) from `suspect_evidence.json` using seed `2026`, with zero imports or reads of `reveal_secrets.json`.
+3. **Why does the claim auditor inspect phrase negations like `"not confirmed"` instead of banning single words?**
+   Cautious explanations routinely write `"suspect (not confirmed)"` or `"not a failure probability"`. Using negative-lookbehind regexes flags unqualified positive assertions (`"is confirmed"`, `"proves that"`) while permitting accurate hedged disclaimers.

@@ -33,9 +33,19 @@ from care_rca.dashboard_data import (
     normalize_incident_condition_for_display,
     select_focused_graph_elements,
 )
+from care_rca.explainer import (
+    audit_explanation,
+    build_explainer_context,
+    load_api_key_from_env,
+    log_action_decision,
+    run_fake_explainer,
+    run_gemini_explainer,
+)
 
 DASHBOARD_DIR = Path("results/dashboard")
 HELDOUT_RESULTS_PATH = Path("results/part6_heldout_results.json")
+SUSPECT_EVIDENCE_PATH = DASHBOARD_DIR / "suspect_evidence.json"
+ACTION_DECISIONS_LOG_PATH = Path("results/part8_action_decisions.jsonl")
 
 CONDITION_SELECT_LABELS = {
     "clean_0": "0% noise (clean labels)",
@@ -163,6 +173,15 @@ def _cached_incident(incident_id: str) -> dict[str, Any]:
 @st.cache_data(show_spinner=False)
 def _cached_heldout() -> dict[str, Any]:
     return load_heldout_results(HELDOUT_RESULTS_PATH)
+
+
+@st.cache_data(show_spinner=False)
+def _cached_suspect_evidence() -> dict[str, Any]:
+    if not SUSPECT_EVIDENCE_PATH.is_file():
+        return {}
+    import json
+
+    return json.loads(SUSPECT_EVIDENCE_PATH.read_text(encoding="utf-8"))
 
 
 def _render_provenance_banner(cond_data: dict[str, Any]) -> None:
@@ -378,6 +397,90 @@ def _render_incident_screen(incident_id: str, cond_data: dict[str, Any]) -> None
             }
         )
         st.dataframe(sample_df, hide_index=True, width="stretch")
+
+    _render_ai_explainer_section(incident_id, cond_data)
+
+
+def _render_ai_explainer_section(incident_id: str, cond_data: dict[str, Any]) -> None:
+    """Blinded Part 8 AI explainer panel with Inspect prompt toggle and Approve/Reject log."""
+    st.divider()
+    st.subheader("AI Incident Explainer (read-only)")
+    evidence_all = _cached_suspect_evidence()
+    cond_id = str(cond_data["condition_id"])
+    ev_entry = evidence_all.get(incident_id, {}).get(cond_id)
+    if ev_entry is None:
+        st.info("Per-suspect evidence summary not exported yet.")
+        return
+
+    has_key = load_api_key_from_env() is not None
+    mode_options = ["Fake / offline tester (not a real model)"]
+    if has_key:
+        mode_options.append("Live Gemini (gemini-3.5-flash-lite)")
+
+    selected_mode = st.radio("Explainer mode", mode_options, horizontal=True, key="explainer_mode")
+    use_live = selected_mode.startswith("Live Gemini") and has_key
+    allow_live_confirmed = False
+    if use_live:
+        allow_live_confirmed = st.checkbox(
+            "Confirm live Gemini API call using GEMINI_API_KEY from .env",
+            value=False,
+            key="explainer_confirm_live",
+        )
+
+    state_key = f"explainer_result_{incident_id}_{cond_id}"
+    if st.button("Generate explanation", key=f"gen_exp_{incident_id}_{cond_id}"):
+        ctx = build_explainer_context(incident_id, cond_id, ev_entry, include_runbook_notes=False)
+        if use_live and allow_live_confirmed:
+            res = run_gemini_explainer(ctx, allow_live_api=True)
+        else:
+            res = run_fake_explainer(ctx)
+        audit = audit_explanation(res["prompt"], res["explanation"], ctx)
+        st.session_state[state_key] = {"ctx": ctx, "result": res, "audit": audit}
+
+    bundle = st.session_state.get(state_key)
+    if bundle is not None:
+        res = bundle["result"]
+        audit = bundle["audit"]
+        if res["is_fake_or_offline"]:
+            st.warning(
+                "Offline / fake test answer (not a real model — excluded from the 20 evaluation scores)."
+            )
+        st.markdown(res["explanation"])
+        if audit.passed:
+            st.caption("Automated audit: PASS (0 unsupported claims, 0 blinding leaks).")
+        else:
+            st.error(
+                f"Automated audit flagged issues: unsupported={audit.unsupported_claims}, "
+                f"overclaims={audit.overclaims}, missing={audit.missing_caveats}"
+            )
+
+        with st.expander("Inspect text sent to the model", expanded=False):
+            st.code(res["prompt"], language="text")
+
+        st.markdown("**Operator decision on suggested checks (writes locally only; changes no system):**")
+        b_app, b_rej = st.columns([1, 1])
+        with b_app:
+            if st.button("Approve", key=f"approve_{incident_id}_{cond_id}"):
+                log_action_decision(
+                    ACTION_DECISIONS_LOG_PATH,
+                    incident_id,
+                    cond_id,
+                    "Approve",
+                    res["model"],
+                    res["explanation"],
+                )
+                st.success(f"Logged Approve for {incident_id} to {ACTION_DECISIONS_LOG_PATH}.")
+        with b_rej:
+            if st.button("Reject", key=f"reject_{incident_id}_{cond_id}"):
+                log_action_decision(
+                    ACTION_DECISIONS_LOG_PATH,
+                    incident_id,
+                    cond_id,
+                    "Reject",
+                    res["model"],
+                    res["explanation"],
+                )
+                st.info(f"Logged Reject for {incident_id} to {ACTION_DECISIONS_LOG_PATH}.")
 
 
 def _render_service_map_screen(
