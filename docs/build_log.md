@@ -1307,3 +1307,37 @@ A fresh user clones the GitHub repository, creates a Python 3.11 `.venv` using t
    Windows enforces a 260-character path limit by default unless `LongPathsEnabled` is turned on in the registry, and `streamlit` bundles deeply nested skill asset directories.
 3. **Why re-test the updated `README.md` in an empty folder after fixing it rather than marking Row 18 `Done` immediately?**
    Checklist Rule 4 requires the check to pass *after* the final edit before changing status to `Done`, ensuring the documented instructions genuinely work end-to-end.
+
+
+## Task 33 (User Browser & AI Reviewer Sign-Off): Checklist Rows 13, 16, and 17 Marked `Done`
+
+### 1. What was recorded and which files changed
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Marked Rows `13`, `16`, and `17` **`Done`** with exact manual/reviewer evidence; changed nothing else.
+  - **Row 13 (`Keep the true root cause hidden until Reveal`):** You verified in your browser across three incidents that the true cause stayed hidden until `Reveal` and hid again after switching incidents.
+  - **Row 16 (`Never receive the true root cause`):** You confirmed the model text showed no true cause, and an AI reviewer checked the agent code and all `20` saved prompts ([results/part8_explainer_live_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_explainer_live_eval.json)).
+  - **Row 17 (`Change no system and wait for approval`):** You verified `Approve`/`Reject` only logged locally ([results/part8_action_decisions.jsonl](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_action_decisions.jsonl)), and an AI reviewer checked the agent code.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Per `AGENTS.md` Checklist Rule 4, Rows `13`, `16`, and `17` remained `In progress` until you completed the browser switching, prompt inspection, and `Approve`/`Reject` checks yourself.
+- **Alternative rejected**: Marking user-verified checklist items `Done` earlier based solely on automated tests.
+
+### 3. How the verification works, in simple English
+Browser checks verified live Streamlit state resets `Reveal` on incident switch, while independent review of the agent code and all 20 saved prompts confirmed read-only behavior and zero leaked ground-truth labels.
+
+### 4. Check command and expected output
+- Verify checklist CSV parses cleanly with 21 data rows and updated statuses:
+  ```powershell
+  .\.venv\Scripts\python.exe -c "import csv; r=list(csv.DictReader(open('docs/checklist.csv', encoding='utf-8'))); print([(i+1, x['The final project should'], x['Status']) for i, x in enumerate(r) if i+1 in (13, 16, 17)])"
+  ```
+  Expected output: Rows `13`, `16`, and `17` all report `Done`.
+
+### 5. What could break
+- Only updating docs leaves all code, prompts, tests, and saved evaluation outputs untouched; future UI changes to incident selection should still keep resetting `Reveal` state cleanly.
+
+### 6. Three viva questions about this part, with answers
+1. **How does the dashboard ensure switching incidents never leaves the previous incident's true root cause revealed?**
+   The `Reveal` checkbox/toggle is keyed per `incident_id` (and isolated from `incident_index.json` / `incidents/INC-*.json`), so switching to another incident resets to unrevealed by default.
+2. **Why require both automated prompt tests (`140 x 5`) and manual inspection of the `20` live prompts before closing Row 16?**
+   Tests confirm absence of `case_id`s, `.pkl` paths, `ts-` prefixes, and true-answer parameters, while human/reviewer inspection confirms no subtle indirect hint or prompt phrasing leak entered the live requests.
+3. **Why does the AI explainer stop at writing `Approve`/`Reject` to `results/part8_action_decisions.jsonl`?**
+   Root-cause suggestions are probabilistic clues (`5/20` `#1` accuracy on hard eval cases), so autonomous remediation would be unsafe; logging decisions read-only keeps a human engineer in full control.
