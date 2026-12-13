@@ -33,8 +33,8 @@ RUNBOOK_NOTES_BY_SIGNAL: dict[str, str] = {
         "out-of-memory restarts."
     ),
     "disk reads": (
-        "Inspect local disk I/O wait, log flushing, or unexpected file reads; verify "
-        "whether the uninjection baseline stayed constant at zero."
+        "Check disk I/O wait, heavy log writing or unexpected file reads; if this signal "
+        "never varied in history, treat a high score with caution."
     ),
     "network traffic": (
         "Check packet drops, socket limits, payload bloat, or sudden upstream fan-out "
@@ -104,6 +104,10 @@ def assess_weak_evidence(ev: dict[str, Any]) -> list[str]:
     top3 = ev.get("soft_care_top3", [])
     if not top3 or max(float(item.get("soft_care_score", 0.0)) for item in top3) <= 0.0:
         reasons.append("top suspect scores are all zero or unavailable")
+    elif len(top3) >= 2:
+        score_gap = abs(float(top3[0].get("soft_care_score", 0.0)) - float(top3[1].get("soft_care_score", 0.0)))
+        if score_gap < 0.001:
+            reasons.append("top two Soft-CARE scores differ by less than 0.001")
     if not bool(ev.get("care_agrees_top1", False)):
         reasons.append("CARE and Soft-CARE disagree on the #1 suspect")
     return reasons
@@ -113,7 +117,7 @@ def build_explainer_context(
     incident_id: str,
     condition_id: str,
     suspect_evidence_entry: dict[str, Any],
-    include_runbook_notes: bool = False,
+    include_runbook_notes: bool = True,
 ) -> dict[str, Any]:
     """Assemble strictly blinded incident context for the top 3 Soft-CARE suspects only."""
     top3 = list(suspect_evidence_entry.get("soft_care_top3", []))[:3]
@@ -136,20 +140,29 @@ def build_explainer_context(
         calls = int(item.get("calls", 0))
         flagged_req = int(item.get("flagged_requests", 0))
         normal_req = int(item.get("normal_requests", 0))
-        shifted = list(item.get("shifted_signals", []))
+        svc_total_req = int(item.get("total_requests", flagged_req + normal_req))
+        strong_clue_req = int(item.get("strong_clue_requests", 0))
+        comparable = bool(item.get("signals_comparable", flagged_req > 0 and normal_req > 0))
+        shifted = list(item.get("shifted_signals", [])) if comparable else []
         zero_var = list(item.get("zero_variance_history_signals", []))
-        no_evidence = calls == 0 or (flagged_req == 0 and not shifted)
+        strongest_link_raw = item.get("strongest_clue_link")
+        strongest_link = dict(strongest_link_raw) if isinstance(strongest_link_raw, dict) else None
+        no_evidence = calls == 0 or (flagged_req == 0 and strong_clue_req == 0 and not shifted)
         normalized_top3.append(
             {
                 "service": normalize_display_service_name(str(item["service"])),
                 "soft_care_rank": int(item["soft_care_rank"]),
-                "soft_care_score": round(float(item["soft_care_score"]), 4),
+                "soft_care_score": round(float(item["soft_care_score"]), 6),
                 "care_rank": item.get("care_rank"),
                 "calls": calls,
+                "total_requests": svc_total_req,
                 "flagged_requests": flagged_req,
                 "normal_requests": normal_req,
+                "strong_clue_requests": strong_clue_req,
+                "signals_comparable": comparable,
                 "shifted_signals": shifted,
                 "zero_variance_history_signals": zero_var,
+                "strongest_clue_link": strongest_link,
                 "top_links": list(item.get("top_links", [])),
                 "no_supporting_evidence": no_evidence,
             }
@@ -202,21 +215,39 @@ def format_explainer_prompt(context: dict[str, Any]) -> str:
     if not context["soft_care_top3"]:
         lines.append("- No ranked suspects available for this incident.")
     for item in context["soft_care_top3"]:
-        signals_str = ", ".join(item["shifted_signals"]) if item["shifted_signals"] else "none shifted on its links"
+        if not item.get("signals_comparable", True):
+            signals_str = "could not be compared (no flagged or no unflagged requests)"
+        elif item["shifted_signals"]:
+            signals_str = ", ".join(item["shifted_signals"])
+        else:
+            signals_str = "none shifted on its links"
         zero_var_note = (
             f" [zero-variance history: {', '.join(item['zero_variance_history_signals'])}]"
             if item["zero_variance_history_signals"]
             else ""
         )
-        links_str = "; ".join(item["top_links"]) if item["top_links"] else "none"
+        strongest = item.get("strongest_clue_link")
+        if strongest:
+            strongest_str = (
+                f"{strongest['link']} (clue={float(strongest['clue']):.4f}, "
+                f"strong_calls={int(strongest['strong_clue_calls'])}/{int(strongest['calls'])})"
+            )
+        elif item["top_links"]:
+            strongest_str = item["top_links"][0]
+        else:
+            strongest_str = "none"
         evidence_note = (
             " (no supporting request/signal evidence recorded)" if item["no_supporting_evidence"] else ""
         )
+        strong_clue_cnt = int(item.get("strong_clue_requests", 0))
+        total_req_cnt = int(item.get("total_requests", int(item["flagged_requests"]) + int(item["normal_requests"])))
         lines.append(
             f"- #{item['soft_care_rank']} `{item['service']}` (Soft-CARE score {item['soft_care_score']:.4f}, "
             f"CARE rank #{item['care_rank']}): calls={item['calls']}, flagged_requests={item['flagged_requests']}, "
-            f"normal_requests={item['normal_requests']}, shifted_signals=[{signals_str}]{zero_var_note}, "
-            f"links=[{links_str}]{evidence_note}"
+            f"normal_requests={item['normal_requests']}, "
+            f"abnormality_clue>=0.7={strong_clue_cnt}/{total_req_cnt} requests, "
+            f"strongest_clue_link=[{strongest_str}], "
+            f"shifted_signals=[{signals_str}]{zero_var_note}{evidence_note}"
         )
 
     if context["runbook_notes"]:
@@ -267,18 +298,28 @@ def run_fake_explainer(context: dict[str, Any]) -> dict[str, Any]:
     lines.append("")
     lines.append("**Top 3 Soft-CARE suspects:**")
     for item in top3:
+        strongest = item.get("strongest_clue_link")
+        link_phrase = f", strongest clue link: `{strongest['link']}` (clue {float(strongest['clue']):.4f})" if strongest else ""
+        strong_clue_cnt = int(item.get("strong_clue_requests", 0))
+        total_req_cnt = int(item.get("total_requests", int(item["flagged_requests"]) + int(item["normal_requests"])))
+        clue_phrase = f"{strong_clue_cnt}/{total_req_cnt} requests with clue >= 0.7"
         if item["no_supporting_evidence"]:
             lines.append(
                 f"- **#{item['soft_care_rank']} `{item['service']}`** (score {item['soft_care_score']:.4f}, CARE #{item['care_rank']}): "
-                f"calls={item['calls']}, flagged_requests={item['flagged_requests']}, normal_requests={item['normal_requests']}. "
-                "No supporting request or shifted-signal evidence was recorded."
+                f"calls={item['calls']}, flagged_requests={item['flagged_requests']}, normal_requests={item['normal_requests']}, "
+                f"{clue_phrase}{link_phrase}. No supporting request or shifted-signal evidence was recorded."
             )
         else:
-            sig_text = ", ".join(item["shifted_signals"]) if item["shifted_signals"] else "none shifted"
+            if not item.get("signals_comparable", True):
+                sig_text = "could not be compared"
+            elif item["shifted_signals"]:
+                sig_text = ", ".join(item["shifted_signals"])
+            else:
+                sig_text = "none shifted"
             lines.append(
                 f"- **#{item['soft_care_rank']} `{item['service']}`** (score {item['soft_care_score']:.4f}, CARE #{item['care_rank']}): "
-                f"calls={item['calls']}, flagged_requests={item['flagged_requests']}, normal_requests={item['normal_requests']}; "
-                f"shifted signals: {sig_text}."
+                f"calls={item['calls']}, flagged_requests={item['flagged_requests']}, normal_requests={item['normal_requests']}, "
+                f"{clue_phrase}{link_phrase}; shifted signals: {sig_text}."
             )
 
     lines.append("")
@@ -392,7 +433,18 @@ def audit_explanation(
         int(context["strongly_abnormal_requests"]),
     }
     for item in context["soft_care_top3"]:
-        allowed_ints.update({int(item["calls"]), int(item["flagged_requests"]), int(item["normal_requests"])})
+        allowed_ints.update(
+            {
+                int(item["calls"]),
+                int(item["flagged_requests"]),
+                int(item["normal_requests"]),
+                int(item.get("total_requests", 0)),
+                int(item.get("strong_clue_requests", 0)),
+            }
+        )
+        strongest = item.get("strongest_clue_link")
+        if isinstance(strongest, dict):
+            allowed_ints.update({int(strongest.get("calls", 0)), int(strongest.get("strong_clue_calls", 0))})
 
     for num_match in re.finditer(r"\b\d{1,3}(?:,\d{3})+\b|\b\d{5,}\b", explanation):
         raw_token = num_match.group(0)
@@ -405,6 +457,10 @@ def audit_explanation(
     if context.get("care_top1"):
         allowed_services.add(str(context["care_top1"]))
     for item in context["soft_care_top3"]:
+        strongest = item.get("strongest_clue_link")
+        if isinstance(strongest, dict) and strongest.get("link"):
+            for part in re.findall(r"([a-z0-9-]+)\s*→\s*([a-z0-9-]+)", str(strongest["link"])):
+                allowed_services.update(part)
         for link in item.get("top_links", []):
             for part in re.findall(r"([a-z0-9-]+)\s*→\s*([a-z0-9-]+)", link):
                 allowed_services.update(part)

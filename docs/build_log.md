@@ -967,3 +967,48 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
    `select_20_blind_eval_incidents` stratified strictly over blind counts (`flagged_requests`, `strongly_abnormal_requests`, `care_agrees_top1`, `noise` / `real_authors` conditions) from `suspect_evidence.json` using seed `2026`, with zero imports or reads of `reveal_secrets.json`.
 3. **Why does the claim auditor inspect phrase negations like `"not confirmed"` instead of banning single words?**
    Cautious explanations routinely write `"suspect (not confirmed)"` or `"not a failure probability"`. Using negative-lookbehind regexes flags unqualified positive assertions (`"is confirmed"`, `"proves that"`) while permitting accurate hedged disclaimers.
+
+
+## Task 25 (Part 8 Refinements): Suspect Clues, Uncomparable Signals, Near-Tie Weak Flag & Full 140x5 Prompt Check
+
+### 1. What was built and which files changed
+- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py): Updated `disk reads` runbook note to user-approved wording (`"Check disk I/O wait, heavy log writing or unexpected file reads; if this signal never varied in history, treat a high score with caution."`), enabled `include_runbook_notes=True` by default, added `abs(score1 - score2) < 0.001` weak-evidence check, added `"could not be compared"` wording when flagged or unflagged requests are absent, and added per-suspect `abnormality_clue>=0.7` request ratio and `strongest_clue_link`.
+- [scripts/export_part8_suspect_evidence.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/export_part8_suspect_evidence.py): Added Soft-CARE `paper` + logistic (`midpoint=3.5, steepness=2.0`) per-suspect `strong_clue_requests / total_requests`, link-level `strongest_clue_link`, and `signals_comparable` across all `140 x 5` entries while preserving [configs/part8_eval_incidents.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/configs/part8_eval_incidents.json) unchanged.
+- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py) & [scripts/evaluate_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/scripts/evaluate_part8_explainer.py): Turned approved signal runbook notes on (`include_runbook_notes=True` by default; `--no-runbook-notes` opt-out in evaluator).
+- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added tests for the updated `disk reads` note, `"could not be compared"` vs `"none shifted"`, top-2 score gap `< 0.001` weak evidence, prompt-builder signatures/AST having no true-answer input, and all `140 x 5 = 700` prompt leak checks.
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Reverted Row 16 to `In progress` and updated Rows 14 and 15.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Computing per-suspect clue counts and link-level strongest clues from the exact `paper` Stage 1 + logistic (`midpoint=3.5, steepness=2.0`) scores Soft-CARE uses keeps every clue consistent in `[0, 1]`, explains why Soft-CARE elevates suspects even on unflagged (`0`-label) cases like `INC-012`, and avoids misreporting uncomparable metrics (`normal_requests=0` or `flagged_requests=0`) as `"none shifted"`.
+- **Alternative rejected**: Ranking `strongest_clue_link` by `authors` `soft_abn_weight` alone. That mixed noisy `detector_label` flips with unscaled severity sums instead of Soft-CARE's `[0, 1]` telemetry evidence clue.
+
+### 3. How the data flows, in simple English
+`export_part8_suspect_evidence.py` computes both Stage 1 profiles (`authors` for calls/flagged counts/shifts and `paper` + logistic for Soft-CARE's `[0, 1]` clues) without touching `configs/part8_eval_incidents.json`. `build_explainer_context` attaches approved runbook notes for observed shifted signals, flags top-2 score gaps below `0.001`, marks missing flagged/normal comparisons `"could not be compared"`, and formats only blinded clues into the prompt.
+
+### 4. Commands to test and run, and observed output
+- Export blind suspect evidence (`configs/part8_eval_incidents.json` untouched):
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/export_part8_suspect_evidence.py
+  ```
+  Observed: `140/140` exported to [results/dashboard/suspect_evidence.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/dashboard/suspect_evidence.json) (`1.43 MB`; `kept 20 eval IDs unchanged`).
+- Fake 20-incident dry-run with runbook notes enabled:
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake
+  ```
+  Observed: `20/20` audit `PASS` written to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json) (`excluded_from_scores: true`).
+- Test suite (`blend_zero_matches_care` deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`56 passed, 1 deselected in 8.84s`** (`test_blend_zero_matches_care_across_all_200_cases` deselected via `-k`).
+
+### 5. What could break
+- Live `gemini-3.5-flash-lite` accuracy and free-tier rate limits remain untested until `GEMINI_API_KEY` is placed in `.env`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why must unflagged or all-flagged suspects say `"could not be compared"` instead of `"none shifted"`?**
+   Shift tests compare flagged requests against unflagged requests; when either group is empty, no test ran, so claiming `"none shifted"` falsely implies telemetry stayed flat.
+2. **Why add per-suspect `abnormality_clue >= 0.7` counts and `strongest_clue_link` on top of flagged request counts?**
+   Soft-CARE blends trace labels with continuous `paper`-baseline logistic evidence; on incidents with `0` flagged labels (`INC-012`), these telemetry clues explain why Soft-CARE ranked a service and link near the top.
+3. **Why did Row 16 move back to `In progress` despite passing all `700` prompt tests?**
+   Automated tests only prove the prompt builder takes no true-answer parameter and emits no `case_id`s, `.pkl` paths, or `ts-` prefixes across all `140 x 5` cases; final human inspection of the prompt and live outputs is still required.

@@ -429,7 +429,7 @@ def _render_ai_explainer_section(incident_id: str, cond_data: dict[str, Any]) ->
 
     state_key = f"explainer_result_{incident_id}_{cond_id}"
     if st.button("Generate explanation", key=f"gen_exp_{incident_id}_{cond_id}"):
-        ctx = build_explainer_context(incident_id, cond_id, ev_entry, include_runbook_notes=False)
+        ctx = build_explainer_context(incident_id, cond_id, ev_entry, include_runbook_notes=True)
         if use_live and allow_live_confirmed:
             res = run_gemini_explainer(ctx, allow_live_api=True)
         else:

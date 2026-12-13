@@ -44,7 +44,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate Part 8 explainer on 20 committed test cases.")
     parser.add_argument("--mode", choices=["fake", "gemini"], default="fake")
     parser.add_argument("--allow-live-api", action="store_true")
-    parser.add_argument("--include-runbook-notes", action="store_true")
+    parser.add_argument("--no-runbook-notes", action="store_true")
     args = parser.parse_args()
 
     eval_cfg = json.loads(EVAL_CONFIG_PATH.read_text(encoding="utf-8"))
@@ -65,7 +65,7 @@ def main() -> None:
             iid,
             cid,
             evidence_all[iid][cid],
-            include_runbook_notes=args.include_runbook_notes,
+            include_runbook_notes=not args.no_runbook_notes,
         )
         if args.mode == "fake":
             output = run_fake_explainer(ctx)

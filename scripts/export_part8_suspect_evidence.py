@@ -22,11 +22,14 @@ from care_rca.feature_selection import select_affected_metrics
 from care_rca.history_cache import infer_layout_for_metrics, load_or_build_all_history_caches
 from care_rca.noise import flip_trace_labels
 from care_rca.anomaly_detection import detect_and_score_invocations
+from care_rca.soft_care import compute_logistic_evidence
+from care_rca.trace_prioritization import compute_trace_average_alpha
 
 DASHBOARD_DIR = Path("results/dashboard")
 HISTORY_UNINJ_DIR = Path("data/raw/A/uninjection")
 HISTORY_CACHE_DIR = Path("data/processed/history_cache")
 SUSPECT_EVIDENCE_PATH = DASHBOARD_DIR / "suspect_evidence.json"
+HELDOUT_PROTOCOL_PATH = Path("configs/part6_heldout_protocol.json")
 EVAL_INCIDENTS_CONFIG_PATH = Path("configs/part8_eval_incidents.json")
 HUMAN_SCORING_SHEET_PATH = Path("results/part8_human_scoring_sheet.csv")
 
@@ -36,29 +39,31 @@ def _compute_service_link_signals(
     metric_names: tuple[str, ...],
     labels_by_trace: dict[str, int],
     edge_history_lookup: dict[tuple[str, str], dict[str, Any]],
-) -> tuple[list[str], list[str]]:
-    """Compute plain shifted signal names and zero-variance history flags for one suspect."""
+) -> tuple[list[str], list[str], bool]:
+    """Compute plain shifted signal names, zero-variance flags, and whether flagged/normal can be compared."""
     if svc_rows.empty or not metric_names:
-        return [], []
+        return [], [], False
 
     trace_flags = svc_rows["trace_id"].astype(str).map(labels_by_trace).fillna(0).to_numpy(dtype=int)
     abn_mask = trace_flags == 1
     norm_mask = trace_flags == 0
+    comparable = bool(abn_mask.any() and norm_mask.any())
+    if not comparable:
+        return [], [], False
 
     shifted_raw: list[tuple[float, str]] = []
-    if abn_mask.any() and norm_mask.any():
-        for metric_name in metric_names:
-            if metric_name not in svc_rows.columns:
-                continue
-            vals = pd.to_numeric(svc_rows[metric_name], errors="coerce").to_numpy(dtype=float)
-            abn_vals = vals[abn_mask & np.isfinite(vals)]
-            norm_vals = vals[norm_mask & np.isfinite(vals)]
-            if abn_vals.size == 0 or norm_vals.size == 0:
-                continue
-            norm_std = max(float(np.std(norm_vals)), 1e-6)
-            shift = abs(float(np.mean(abn_vals)) - float(np.mean(norm_vals))) / norm_std
-            if shift > 0.25:
-                shifted_raw.append((shift, metric_name))
+    for metric_name in metric_names:
+        if metric_name not in svc_rows.columns:
+            continue
+        vals = pd.to_numeric(svc_rows[metric_name], errors="coerce").to_numpy(dtype=float)
+        abn_vals = vals[abn_mask & np.isfinite(vals)]
+        norm_vals = vals[norm_mask & np.isfinite(vals)]
+        if abn_vals.size == 0 or norm_vals.size == 0:
+            continue
+        norm_std = max(float(np.std(norm_vals)), 1e-6)
+        shift = abs(float(np.mean(abn_vals)) - float(np.mean(norm_vals))) / norm_std
+        if shift > 0.25:
+            shifted_raw.append((shift, metric_name))
 
     shifted_raw.sort(key=lambda item: (-item[0], item[1]))
     shifted_metric_names = [name for _, name in shifted_raw]
@@ -80,15 +85,57 @@ def _compute_service_link_signals(
     return (
         format_plain_metric_list(shifted_metric_names),
         format_plain_metric_list(zero_var_metrics),
+        True,
     )
+
+
+def _compute_edge_evidence_clues(
+    evidence_invocations: pd.DataFrame,
+    midpoint: float,
+    steepness: float,
+) -> dict[tuple[str, str], dict[str, Any]]:
+    """Summarize Soft-CARE logistic abnormality clues (0-1) per directed call link."""
+    edge_acc: dict[tuple[str, str], dict[str, Any]] = {}
+    for src_raw, dst_raw, sev_raw in evidence_invocations[
+        ["source", "target", "anomaly_severity"]
+    ].itertuples(index=False, name=None):
+        key = (str(src_raw), str(dst_raw))
+        sev_f = float(sev_raw)
+        clue = compute_logistic_evidence(sev_f, midpoint, steepness)
+        rec = edge_acc.get(key)
+        if rec is None:
+            edge_acc[key] = {
+                "calls": 1,
+                "max_clue": clue,
+                "max_sev": sev_f,
+                "sum_clue": clue,
+                "strong_clue_calls": 1 if clue >= 0.7 else 0,
+            }
+        else:
+            rec["calls"] += 1
+            if clue > rec["max_clue"]:
+                rec["max_clue"] = clue
+            if sev_f > rec["max_sev"]:
+                rec["max_sev"] = sev_f
+            rec["sum_clue"] += clue
+            if clue >= 0.7:
+                rec["strong_clue_calls"] += 1
+
+    for rec in edge_acc.values():
+        rec["mean_clue"] = rec["sum_clue"] / max(rec["calls"], 1)
+    return edge_acc
 
 
 def export_suspect_evidence() -> dict[str, Any]:
     """Build per-(incident, condition) evidence for Soft-CARE top 3 without altering existing results."""
     index_data = json.loads((DASHBOARD_DIR / "incident_index.json").read_text(encoding="utf-8"))
     secrets = json.loads((DASHBOARD_DIR / "reveal_secrets.json").read_text(encoding="utf-8"))
+    frozen_cfg = json.loads(HELDOUT_PROTOCOL_PATH.read_text(encoding="utf-8"))["frozen_soft_care_config"]
+    midpoint = float(frozen_cfg["midpoint"])
+    steepness = float(frozen_cfg["steepness"])
     history_caches = load_or_build_all_history_caches(HISTORY_UNINJ_DIR, HISTORY_CACHE_DIR)
-    authors_profile = get_profile("authors")
+    authors_profile = get_profile(str(frozen_cfg["ranking_profile"]))
+    evidence_profile = get_profile(str(frozen_cfg["evidence_severity_source"]))
 
     evidence_out: dict[str, Any] = {}
     for seq_idx, row in enumerate(index_data["incidents"], start=1):
@@ -112,6 +159,27 @@ def export_suspect_evidence() -> dict[str, Any]:
         ann["trace_id"] = ann["trace_id"].astype(str)
         ann["source_str"] = ann["source"].astype(str)
         ann["target_str"] = ann["target"].astype(str)
+
+        # Compute Soft-CARE's exact evidence clues (paper Stage 1 + logistic) for requests and links.
+        ev_feat = (
+            feat
+            if evidence_profile.th1 == authors_profile.th1
+            else select_affected_metrics(inv, loaded.summary.metrics, hist, th1=evidence_profile.th1)
+        )
+        ev_det = detect_and_score_invocations(
+            inv,
+            ev_feat.affected_metrics_by_edge,
+            history_stats=hist,
+            baseline_mode=evidence_profile.baseline_mode,
+            th2=evidence_profile.th2,
+            std_floor_mode=evidence_profile.std_floor_mode,
+        )
+        ev_trace_severities = compute_trace_average_alpha(ev_det.annotated_invocations)
+        trace_clue_by_tid = {
+            tid: compute_logistic_evidence(sev, midpoint, steepness)
+            for tid, sev in ev_trace_severities.items()
+        }
+        edge_clues = _compute_edge_evidence_clues(ev_det.annotated_invocations, midpoint, steepness)
 
         dataset_labels = {
             str(tid): int(lbl)
@@ -159,36 +227,63 @@ def export_suspect_evidence() -> dict[str, Any]:
                 svc_tids = set(svc_df["trace_id"].unique())
                 flagged_cnt = sum(1 for tid in svc_tids if labels_by_trace.get(tid, 0) == 1)
                 normal_cnt = sum(1 for tid in svc_tids if labels_by_trace.get(tid, 0) == 0)
-                shifted_plain, zero_var_plain = _compute_service_link_signals(
+                strong_clue_cnt = sum(1 for tid in svc_tids if trace_clue_by_tid.get(tid, 0.0) >= 0.7)
+                shifted_plain, zero_var_plain, signals_comparable = _compute_service_link_signals(
                     svc_df, loaded.summary.metrics, labels_by_trace, hist
                 )
 
-                # Top 2 edges touching this suspect using uniform display names.
-                norm_edges = [
-                    e
-                    for e in cond_json["graph"]["edges"]
-                    if str(e["source"]) == raw_svc or str(e["target"]) == raw_svc
+                # Rank links touching this suspect by Soft-CARE's evidence clue (max_clue -> max_sev -> mean_clue).
+                touching_edges = [
+                    (edge_pair, rec)
+                    for edge_pair, rec in edge_clues.items()
+                    if edge_pair[0] == raw_svc or edge_pair[1] == raw_svc
                 ]
-                norm_edges.sort(key=lambda e: (-float(e.get("soft_abn_weight", 0.0)), -int(e.get("raw_calls", 0))))
+                touching_edges.sort(
+                    key=lambda item: (
+                        -float(item[1]["max_clue"]),
+                        -float(item[1]["max_sev"]),
+                        -float(item[1]["mean_clue"]),
+                        -int(item[1]["calls"]),
+                        normalize_display_service_name(item[0][0]),
+                        normalize_display_service_name(item[0][1]),
+                    )
+                )
+                strongest_clue_link = None
+                if touching_edges:
+                    best_pair, best_rec = touching_edges[0]
+                    strongest_clue_link = {
+                        "link": (
+                            f"{normalize_display_service_name(best_pair[0])} → "
+                            f"{normalize_display_service_name(best_pair[1])}"
+                        ),
+                        "clue": round(float(best_rec["max_clue"]), 4),
+                        "mean_clue": round(float(best_rec["mean_clue"]), 4),
+                        "strong_clue_calls": int(best_rec["strong_clue_calls"]),
+                        "calls": int(best_rec["calls"]),
+                    }
                 top_links = [
-                    f"{normalize_display_service_name(str(e['source']))} → "
-                    f"{normalize_display_service_name(str(e['target']))} "
-                    f"(calls={int(e['raw_calls'])}, abnormal_weight={float(e['soft_abn_weight']):.1f})"
-                    for e in norm_edges[:2]
+                    f"{normalize_display_service_name(pair[0])} → "
+                    f"{normalize_display_service_name(pair[1])} "
+                    f"(clue={float(rec['max_clue']):.4f}, strong_calls={int(rec['strong_clue_calls'])}/{int(rec['calls'])})"
+                    for pair, rec in touching_edges[:2]
                 ]
 
                 suspect_cards.append(
                     {
                         "service": normalize_display_service_name(raw_svc),
                         "soft_care_rank": int(srow["worst_case_rank"]),
-                        "soft_care_score": round(float(srow["score"]), 4),
+                        "soft_care_score": round(float(srow["score"]), 6),
                         "care_rank": care_rank_map.get(raw_svc),
                         "rank_move": str(srow.get("rank_change_vs_care", "— same")),
                         "calls": int(len(svc_df)),
+                        "total_requests": int(len(svc_tids)),
                         "flagged_requests": int(flagged_cnt),
                         "normal_requests": int(normal_cnt),
+                        "strong_clue_requests": int(strong_clue_cnt),
+                        "signals_comparable": signals_comparable,
                         "shifted_signals": shifted_plain,
                         "zero_variance_history_signals": zero_var_plain,
+                        "strongest_clue_link": strongest_clue_link,
                         "top_links": top_links,
                     }
                 )
@@ -349,20 +444,28 @@ def select_20_blind_eval_incidents(suspect_evidence: dict[str, Any]) -> dict[str
 
 
 def main() -> None:
-    """Export suspect evidence and generate committed 20-incident config + blank human sheet."""
+    """Export suspect evidence while keeping the committed 20 eval incident IDs unchanged unless --reselect is passed."""
     import argparse
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--select-only", action="store_true")
+    parser.add_argument("--reselect", action="store_true")
     args = parser.parse_args()
 
     if args.select_only and SUSPECT_EVIDENCE_PATH.is_file():
         evidence = json.loads(SUSPECT_EVIDENCE_PATH.read_text(encoding="utf-8"))
     else:
         evidence = export_suspect_evidence()
-    selection = select_20_blind_eval_incidents(evidence)
+
+    if args.reselect or not EVAL_INCIDENTS_CONFIG_PATH.is_file():
+        selection = select_20_blind_eval_incidents(evidence)
+        count = selection["total_incidents"]
+    else:
+        existing_cfg = json.loads(EVAL_INCIDENTS_CONFIG_PATH.read_text(encoding="utf-8"))
+        count = int(existing_cfg["total_incidents"])
+
     size_mb = SUSPECT_EVIDENCE_PATH.stat().st_size / (1024 * 1024)
-    print(f"Saved {SUSPECT_EVIDENCE_PATH} ({size_mb:.2f} MB) and {selection['total_incidents']} eval IDs.", flush=True)
+    print(f"Saved {SUSPECT_EVIDENCE_PATH} ({size_mb:.2f} MB); kept {count} eval IDs unchanged.", flush=True)
 
 
 if __name__ == "__main__":
