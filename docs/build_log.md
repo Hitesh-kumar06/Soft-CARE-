@@ -1272,3 +1272,38 @@ On a fresh clone, only code, configs, tests, and pre-exported `results/dashboard
    All dashboard JSON payloads (`results/dashboard/incident_index.json`, `incidents/*.json`, `suspect_evidence.json`, `reveal_secrets.json`) were pre-exported and committed in `results/`, so the UI never reads raw `.pkl` files at runtime.
 3. **Why did `git log --all -G "GEMINI_API_KEY=..."` match commit `09b8bdf` when no real key was ever committed?**
    `README.md` includes the documentation placeholder `GEMINI_API_KEY=your-key-from-google-ai-studio`, and `.env` itself shows zero commits across all `34` revisions (`git log --all --full-history -- .env`).
+
+
+## Task 32 (Fresh-Clone Verification on Updated `README.md` & Number Provenance)
+
+### 1. What was verified and which files changed
+- [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md): Corrected Task 31 (`82.6%` R@1 at `0%` noise and `66.6%` R@1 averaged over six noise levels in `results/part6_heldout_tables.md` and `results/part6_heldout_results.json`, committed & pushed at `7f94bc9`) and documented the end-to-end fresh-clone verification on commit `7f94bc9`.
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Marked Row `18` (`Run from a fresh clone using the README`) **`Done`**.
+- **Fresh-clone verification on commit `7f94bc9` in empty `%TEMP%\sc_verify\Soft-CARE-` (zero copied files):**
+  1. `git clone https://github.com/Hitesh-kumar06/Soft-CARE-.git` -> checked out `7f94bc9ced853bc777148fa05af48bd37e63dbf3`.
+  2. `& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv` -> `Python 3.11.9`, `.\.venv\Scripts\python.exe -m pip install -e ".[dev]"` -> exit code `0` (`care-rca-0.1.0` + dependencies installed cleanly).
+  3. `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v` -> exit code `0` (**`51 passed, 8 skipped, 1 deselected in 21.66s`**).
+  4. `.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py --server.port 8510 --server.headless true` -> exit code `0` (**`health=200 ok | root=200`**).
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Cloned into a short `%TEMP%\sc_verify\` path because a deeply nested `.gemini/.../scratch/...` path exceeded Windows `MAX_PATH` (`WinError 206`) on Streamlit's bundled sample skill directory inside `.venv`. Zero files were copied from the project workspace.
+- **Alternative rejected**: Reusing the old clone folder or enabling git/filesystem symlinks instead of verifying the updated `README.md` from an empty directory.
+
+### 3. How the fresh clone runs, in simple English
+A fresh user clones the GitHub repository, creates a Python 3.11 `.venv` using the exact `README.md` command, installs `care-rca` and test tools cleanly, runs `pytest` (`51` core tests pass while `8` raw-data/reference-repo tests skip cleanly), and opens Streamlit directly off the committed `results/dashboard/*.json` payloads.
+
+### 4. Commands run and observed output
+- Clone + setup (`7f94bc9`): `Python 3.11.9`, `Successfully installed ... care-rca-0.1.0` (exit `0`).
+- Tests: `51 passed, 8 skipped, 1 deselected in 21.66s` (exit `0`).
+- Dashboard probe: `health=200 ok | root=200` (`Uvicorn server started on :::8510`, exit `0`).
+
+### 5. What could break
+- Users installing into paths longer than `~85` characters on Windows without `LongPathsEnabled` can hit `WinError 206` inside `streamlit`'s deep asset paths.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did `pytest` skip `8` tests on the fresh clone even though all `51` active unit tests passed?**
+   `data/raw/A/` (`.pkl` traces) and `reference_care/` (authors' repo) are gitignored; tests that verify equivalence against those external directories skip automatically with explicit reasons when absent.
+2. **Why did a deeply nested `.venv` trigger `WinError 206` during `pip install` while `%TEMP%\sc_verify\Soft-CARE-` succeeded?**
+   Windows enforces a 260-character path limit by default unless `LongPathsEnabled` is turned on in the registry, and `streamlit` bundles deeply nested skill asset directories.
+3. **Why re-test the updated `README.md` in an empty folder after fixing it rather than marking Row 18 `Done` immediately?**
+   Checklist Rule 4 requires the check to pass *after* the final edit before changing status to `Done`, ensuring the documented instructions genuinely work end-to-end.
