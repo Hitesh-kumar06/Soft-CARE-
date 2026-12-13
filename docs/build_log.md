@@ -889,3 +889,38 @@ Before calling helper functions in `app/dashboard.py`, Python refreshes `care_rc
    Streamlit re-executes the entrypoint script on file changes, whereas normal `import` statements reuse cached modules already loaded in `sys.modules`.
 3. **Why is `importlib.reload(care_rca.dashboard_data)` safe here?**
    `care_rca.dashboard_data` holds only stateless pure functions and constant lookup dictionaries, so reloading refreshes signatures cleanly without dropping Streamlit session state.
+
+
+---
+
+## Task 23 (Part 7 Blinding & Clarity Polish): Uniform Service Naming, Plain Metrics, Fit-All Map
+
+### 1. What was built and which files changed
+- [src/care_rca/dashboard_data.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/dashboard_data.py):
+  - Added `normalize_display_service_name` (strips `ts-` / `-service` and maps `istio-ingressgateway` -> `ingress` with zero collisions across all 140 held-out cases) and `normalize_incident_condition_for_display` so every UI screen and future Part 8 AI prompts use one uniform naming style without altering saved results files.
+  - Added `METRIC_PLAIN_NAMES` and `format_plain_metric_list` mapping raw metric columns to plain English (`error codes`, `CPU use`, `memory use`, `disk reads`, `network traffic`, `response latency`).
+  - Updated `build_service_map_svg` and `_compute_non_overlapping_coords` (`height=100%`, `preserveAspectRatio="xMidYMid meet"`, staggered multi-row grid) so `"Show all services"` (31–36 nodes) fits completely inside its SVG box.
+- [app/dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/app/dashboard.py): Applied `normalize_incident_condition_for_display` across all incident views and normalized `true_root_causes` in Reveal; replaced `"marked as failing or slow"` with `"flagged by the selected labels"`, named shifted measurements in plain words inside `Incident Summary`, added the explicit sentence explaining why label flags and strongly abnormal counts differ, and fixed `→` rendering inside `Show details` (`no -&gt;`).
+- [tests/test_part7_dashboard.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part7_dashboard.py): Added `test_uniform_service_naming_across_all_140_incidents_and_reveal_matching` verifying uniform names, zero collisions, clean arrows, plain metric names, and exact root-cause rank match across all 140 incidents.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: API and container cases originally used short service names (`basic`, `ticketinfo`) while microservice/double-root cases used `ts-*-service`, which hinted category before `Reveal`. Normalizing strictly at the shared presentation helper (`dashboard_data.py`) fixes every screen and prepares Part 8 without touching frozen `results/` JSONs.
+- **Alternative rejected**: Re-exporting `results/dashboard/` with renamed services, which would violate the display-only constraint ("don't change algorithms, config, rankings or results files").
+
+### 3. How the data flows, in simple English
+`app/dashboard.py` passes each loaded incident condition through `normalize_incident_condition_for_display`, which rewrites all service names and link arrows to one consistent short style, translates metric names to plain English, and computes `agreement` before any tab renders. Reveal normalizes `true_root_causes` the same way so highlighted root causes still match the tables and service map identically.
+
+### 4. Commands to test and verify, and observed output
+- `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v` -> **`50 passed, 1 deselected in 9.99s`**.
+- Live browser screenshots on `http://localhost:8502`: Confirmed uniform short service names on `Incident`, `Service map`, `Ranking`, and `Show details`, clean `→` arrows, plain metric words, separate-count explanation, and full 31-node `"Show all services"` map fitting cleanly inside its frame.
+
+### 5. What could break
+- Part 8's prompt builder must reuse `normalize_display_service_name` / `normalize_incident_condition_for_display` / `format_plain_metric_list` so API/container cases cannot leak naming clues into LLM prompts either.
+
+### 6. Three viva questions about this part, with answers
+1. **How did you remove category hints from service names without modifying any saved results file or breaking Reveal?**
+   We verified across all 140 held-out incidents that stripping `ts-` / `-service` (`ts-basic-service -> basic`) and mapping `istio-ingressgateway -> ingress` produces zero name collisions (`len(raw) == len(normalized)` in every case), then applied `normalize_incident_condition_for_display` purely at read/render time and applied the same normalization to `true_root_causes` on Reveal.
+2. **Why can "flagged by the selected labels" differ from "strongly abnormal requests" in the Incident summary?**
+   Label flags come directly from the active benchmark/noise/detector trace labels, whereas strongly abnormal count comes from Soft-CARE's continuous historical trace severity score (`evidence >= 0.7`), computed independently of label noise.
+3. **Why did `"Show all services"` fit cleanly once `preserveAspectRatio="xMidYMid meet"` and `height="100%"` were added?**
+   Without bounding height inside the fixed-height `iframe`, a wide container scaled SVG height beyond the `iframe` viewport; matching `height="100%"` with `viewBox` keeps the entire graph bordered inside its box at any browser width.

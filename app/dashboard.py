@@ -24,10 +24,13 @@ from care_rca.dashboard_data import (
     build_service_map_svg,
     build_subgroup_dataframe,
     compute_top_k_agreement,
+    format_plain_metric_list,
     load_dashboard_index,
     load_heldout_results,
     load_incident_payload,
     load_reveal_secret,
+    normalize_display_service_name,
+    normalize_incident_condition_for_display,
     select_focused_graph_elements,
 )
 
@@ -207,7 +210,7 @@ def _render_reveal_panel(incident_id: str, cond_data: dict[str, Any]) -> set[str
         return set()
 
     secret = load_reveal_secret(DASHBOARD_DIR, incident_id)
-    roots = list(secret["true_root_causes"])
+    roots = [normalize_display_service_name(svc) for svc in secret["true_root_causes"]]
     care_map = {row["service"]: row["worst_case_rank"] for row in cond_data["ranking_care"]}
     soft_map = {row["service"]: row["worst_case_rank"] for row in cond_data["ranking_soft_care"]}
     rank_notes = [
@@ -262,23 +265,25 @@ def _render_incident_screen(incident_id: str, cond_data: dict[str, Any]) -> None
 
     if flagged == 0:
         what_wrong = (
-            f"No failing or slow requests were marked across all {total} requests in this incident."
+            f"0 of {total} requests were flagged by the selected labels across "
+            f"{overview['observed_service_count']} services."
         )
     else:
-        metric_count = len(overview["dominant_metrics"])
+        plain_metrics = format_plain_metric_list(overview["dominant_metrics"])
         shift_sentence = (
-            f"{metric_count} performance measurements shifted noticeably between normal and failing requests."
-            if metric_count > 0
-            else "No single measurement stood out strongly across all requests."
+            f"Most shifted measurements: {', '.join(plain_metrics)}."
+            if plain_metrics
+            else "No single performance measurement stood out strongly."
         )
         what_wrong = (
-            f"{flagged} of {total} requests were marked as failing or slow across "
+            f"{flagged} of {total} requests were flagged by the selected labels across "
             f"{overview['observed_service_count']} services. {shift_sentence}"
         )
 
     evidence_sentence = (
-        f"{strongly_abnormal_count} of {total} requests look strongly abnormal based on how far "
-        "their measurements sit from normal history (severity score 0.7 or higher out of 1.0)."
+        f"{strongly_abnormal_count} of {total} requests look strongly abnormal based on historical trace "
+        "severity (score 0.7 or higher out of 1.0). Because strongly abnormal is measured separately "
+        "from the selected labels, the two counts can differ."
     )
 
     st.markdown(
@@ -331,21 +336,20 @@ def _render_incident_screen(incident_id: str, cond_data: dict[str, Any]) -> None
     with st.expander("Show details (evidence chart, sample requests, and raw severity numbers)", expanded=False):
         top_link = overview["top_anomalous_link"]
         link_text = (
-            f"{top_link['source']} -> {top_link['target']} ({top_link['max_severity']:.2f})"
+            f"{top_link['source']} → {top_link['target']} ({top_link['max_severity']:.2f})"
             if top_link
             else "none"
         )
+        shifted_plain = format_plain_metric_list(overview["dominant_metrics"])
         shifted_list = (
-            ", ".join(overview["dominant_metrics"])
-            if overview["dominant_metrics"]
+            ", ".join(shifted_plain)
+            if shifted_plain
             else "none above threshold"
         )
         st.markdown(
-            f"""
-            - **Most shifted telemetry columns:** `{escape(shifted_list)}`
-            - **Peak trace severity (historical uninjection baseline, before log compression):** `{overview['max_severity']:,}` (median `{overview['median_severity']}`, 90th pct `{overview['p90_severity']}`)
-            - **Peak call-link severity (current incident window baseline):** `{escape(link_text)}`
-            """
+            f"- **Most shifted measurements:** {shifted_list}\n"
+            f"- **Peak trace severity (historical uninjection baseline, before log compression):** `{overview['max_severity']:,}` (median `{overview['median_severity']}`, 90th pct `{overview['p90_severity']}`)\n"
+            f"- **Peak call-link severity (current incident window baseline):** `{link_text}`"
         )
 
         bin_labels = [f"{i/10:.1f}–{(i+1)/10:.1f}" for i in range(10)]
@@ -416,17 +420,20 @@ def _render_service_map_screen(
         "Teal = top 3 suspect | Amber = rank 4–5 | Slate = other service"
         + (" | Red = revealed root cause" if revealed_roots else "")
     )
+    svg_height = 460 if show_all else 360
+    svg_width = 880 if show_all else 800
     svg_html = build_service_map_svg(
         nodes=nodes,
         edges=edges,
         active_method=active_key,
         revealed_roots=revealed_roots,
-        width=800,
-        height=360,
+        width=svg_width,
+        height=svg_height,
     )
+    frame_height = svg_height + 16
     st.iframe(
-        f'<html><body style="margin:0;padding:0;overflow:hidden;background:#F8FAFC;">{svg_html}</body></html>',
-        height=375,
+        f'<html><body style="margin:0;padding:0;height:{svg_height}px;overflow:hidden;background:#F8FAFC;">{svg_html}</body></html>',
+        height=frame_height,
     )
 
     with st.expander("Show details (call link weights and call counts)", expanded=False):
@@ -786,7 +793,9 @@ def main() -> None:
         )
 
     incident_payload = _cached_incident(selected_incident_id)
-    cond_data = incident_payload["conditions"][selected_cond_id]
+    cond_data = normalize_incident_condition_for_display(
+        incident_payload["conditions"][selected_cond_id]
+    )
 
     tab_inc, tab_map, tab_rank, tab_results = st.tabs(
         ["Incident", "Service map", "Ranking", "Results"]

@@ -20,6 +20,94 @@ METHOD_DISPLAY_NAMES = {
     "ablation_severity_once": "Severity-once ablation",
 }
 
+METRIC_PLAIN_NAMES = {
+    "cpu_use": "CPU use",
+    "mem_use_percent": "memory use",
+    "mem_use_amount": "memory use",
+    "file_read_rate": "disk reads",
+    "net_receive_rate": "network traffic",
+    "net_send_rate": "network traffic",
+    "http_status": "error codes",
+    "latency": "response latency",
+}
+
+
+def normalize_display_service_name(service_name: str) -> str:
+    """Display every service in one uniform short style so naming never hints category."""
+    if service_name.startswith("ts-") and service_name.endswith("-service"):
+        return service_name[3:-8]
+    if service_name.startswith("ts-"):
+        return service_name[3:]
+    if service_name == "istio-ingressgateway":
+        return "ingress"
+    return service_name
+
+
+def format_plain_metric_list(metric_names: Sequence[str]) -> list[str]:
+    """Translate raw telemetry column names into deduplicated plain-English descriptions."""
+    plain_labels: list[str] = []
+    seen: set[str] = set()
+    for metric_name in metric_names:
+        label = METRIC_PLAIN_NAMES.get(metric_name, metric_name.replace("_", " "))
+        if label not in seen:
+            seen.add(label)
+            plain_labels.append(label)
+    return plain_labels
+
+
+def normalize_incident_condition_for_display(cond_data: dict[str, Any]) -> dict[str, Any]:
+    """Return a display-normalized copy of one incident condition with uniform service names."""
+
+    def _norm_ranking(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [{**row, "service": normalize_display_service_name(str(row["service"]))} for row in rows]
+
+    norm_care = _norm_ranking(cond_data["ranking_care"])
+    norm_soft = _norm_ranking(cond_data["ranking_soft_care"])
+
+    overview = dict(cond_data["overview"])
+    top_link = overview.get("top_anomalous_link")
+    if top_link is not None:
+        overview["top_anomalous_link"] = {
+            **top_link,
+            "source": normalize_display_service_name(str(top_link["source"])),
+            "target": normalize_display_service_name(str(top_link["target"])),
+        }
+
+    norm_samples: list[dict[str, Any]] = []
+    for sample in cond_data.get("trace_samples", []):
+        edge_text = str(sample.get("top_edge", ""))
+        if " -> " in edge_text:
+            src_raw, dst_raw = edge_text.split(" -> ", 1)
+            edge_text = (
+                f"{normalize_display_service_name(src_raw)} → "
+                f"{normalize_display_service_name(dst_raw)}"
+            )
+        norm_samples.append({**sample, "top_edge": edge_text})
+
+    graph = cond_data["graph"]
+    norm_nodes = [
+        {**node, "service": normalize_display_service_name(str(node["service"]))}
+        for node in graph["nodes"]
+    ]
+    norm_edges = [
+        {
+            **edge,
+            "source": normalize_display_service_name(str(edge["source"])),
+            "target": normalize_display_service_name(str(edge["target"])),
+        }
+        for edge in graph["edges"]
+    ]
+
+    return {
+        **cond_data,
+        "overview": overview,
+        "agreement": compute_top_k_agreement(norm_care, norm_soft, cutoff=3),
+        "trace_samples": norm_samples,
+        "ranking_care": norm_care,
+        "ranking_soft_care": norm_soft,
+        "graph": {"nodes": norm_nodes, "edges": norm_edges},
+    }
+
 
 def format_rank_change(care_rank: int | None, soft_rank: int | None) -> str:
     """Format rank change from CARE to Soft-CARE in plain words and arrows."""
@@ -87,18 +175,6 @@ def load_heldout_results(results_path: Path) -> dict[str, Any]:
     return json.loads(results_path.read_text(encoding="utf-8"))
 
 
-def _short_service_label(service_name: str) -> str:
-    """Shorten repetitive TrainTicket prefix/suffix for readable map labels."""
-    label = service_name
-    if label.startswith("ts-") and label.endswith("-service"):
-        label = label[3:-8]
-    elif label.startswith("ts-"):
-        label = label[3:]
-    elif label == "istio-ingressgateway":
-        label = "ingress"
-    return label
-
-
 def select_focused_graph_elements(
     nodes: Sequence[dict[str, Any]],
     edges: Sequence[dict[str, Any]],
@@ -125,7 +201,6 @@ def select_focused_graph_elements(
     suspect_set = {str(item["service"]) for item in ordered_nodes[:top_n_suspects]}
     suspect_set |= set(focus_roots)
 
-    # Keep edges between the top suspects first, sorted by abnormal call strength.
     internal_edges = [
         edge
         for edge in edges
@@ -141,7 +216,6 @@ def select_focused_graph_elements(
     )
     selected_edges = internal_edges[:max_edges]
 
-    # Add at most one strongest adjacent link for any top suspect left disconnected.
     connected_services = {
         str(edge["source"]) for edge in selected_edges
     } | {str(edge["target"]) for edge in selected_edges}
@@ -174,7 +248,7 @@ def build_service_map_svg(
     width: int = 800,
     height: int = 360,
 ) -> str:
-    """Render a calm, overlap-free offline SVG service call map from saved nodes and edges."""
+    """Render a calm, overlap-free offline SVG service call map sized to fit cleanly inside its box."""
     if not nodes:
         return (
             '<div style="padding:20px;border:1px solid #CBD5E1;border-radius:10px;'
@@ -195,25 +269,29 @@ def build_service_map_svg(
         if src in node_map and dst in node_map:
             graph.add_edge(src, dst, weight=max(0.1, float(edge.get(weight_field, 0.0))))
 
-    coords = _compute_non_overlapping_coords(graph, node_map, rank_field, width=width, height=height)
+    coords = _compute_non_overlapping_coords(node_map, rank_field, width=width, height=height)
 
     max_edge_weight = max((float(edge.get(weight_field, 0.0)) for edge in edges), default=1.0)
     max_edge_weight = max(max_edge_weight, 1e-6)
     revealed_set = revealed_roots or set()
     edge_pairs = {(str(edge["source"]), str(edge["target"])) for edge in edges}
+    compact_mode = len(node_map) > 12
 
     svg_parts: list[str] = [
-        f'<svg viewBox="0 0 {width} {height}" width="100%" '
-        'style="max-width:100%;height:auto;display:block;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;font-family:sans-serif;" '
+        f'<svg viewBox="0 0 {width} {height}" width="100%" height="100%" '
+        'preserveAspectRatio="xMidYMid meet" '
+        'style="max-width:100%;max-height:100%;display:block;box-sizing:border-box;'
+        'background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;font-family:sans-serif;" '
         'xmlns="http://www.w3.org/2000/svg">',
         "<defs>",
-        '<marker id="arrow-muted" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+        '<marker id="arrow-muted" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
         '<path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" /></marker>',
         '<marker id="arrow-abn" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
         '<path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" /></marker>',
         "</defs>",
     ]
 
+    edge_radius_margin = 14.0 if compact_mode else 20.0
     for edge in edges:
         src = str(edge["source"])
         dst = str(edge["target"])
@@ -226,25 +304,23 @@ def build_service_map_svg(
         dist = math.hypot(dx, dy)
         if dist < 1e-3:
             continue
-        r_margin = 20.0
-        sx = x1 + (dx / dist) * r_margin
-        sy = y1 + (dy / dist) * r_margin
-        ex = x2 - (dx / dist) * r_margin
-        ey = y2 - (dy / dist) * r_margin
+        sx = x1 + (dx / dist) * edge_radius_margin
+        sy = y1 + (dy / dist) * edge_radius_margin
+        ex = x2 - (dx / dist) * edge_radius_margin
+        ey = y2 - (dy / dist) * edge_radius_margin
 
-        # Curve edges gently so bidirectional links and long horizontal jumps stay visually distinct.
         ux, uy = -dy / dist, dx / dist
         has_reverse = (dst, src) in edge_pairs
-        curve_offset = 24.0 if has_reverse else 14.0
+        curve_offset = 18.0 if compact_mode else (24.0 if has_reverse else 14.0)
         cx_ctrl = (sx + ex) / 2.0 + ux * curve_offset
         cy_ctrl = (sy + ey) / 2.0 + uy * curve_offset
 
         w_val = float(edge.get(weight_field, 0.0))
         norm_w = w_val / max_edge_weight
-        stroke_w = 1.3 + 2.8 * norm_w
+        stroke_w = (0.9 + 1.8 * norm_w) if compact_mode else (1.3 + 2.8 * norm_w)
         is_heavy = w_val > 1.0
         stroke_color = "#0F766E" if is_heavy else "#94A3B8"
-        opacity = 0.85 if is_heavy else 0.50
+        opacity = (0.65 if is_heavy else 0.22) if compact_mode else (0.85 if is_heavy else 0.50)
         marker = "url(#arrow-abn)" if is_heavy else "url(#arrow-muted)"
         tooltip = escape(
             f"{src} -> {dst} | calls={edge['raw_calls']} | abnormal weight={w_val:.2f}"
@@ -255,7 +331,6 @@ def build_service_map_svg(
             f'marker-end="{marker}"><title>{tooltip}</title></path>'
         )
 
-    compact_mode = len(node_map) > 12
     font_size = 9.5 if compact_mode else 12.0
     mid_y = height / 2.0
     for svc, row in sorted(node_map.items()):
@@ -263,13 +338,13 @@ def build_service_map_svg(
         rank_val = row.get(rank_field)
         is_revealed_root = svc in revealed_set
         if is_revealed_root:
-            fill, border, radius = "#FECACA", "#DC2626", 17 if compact_mode else 19
+            fill, border, radius = "#FECACA", "#DC2626", 13 if compact_mode else 19
         elif rank_val is not None and rank_val <= 3:
-            fill, border, radius = "#CCFBF1", "#0F766E", 15 if compact_mode else 17
+            fill, border, radius = "#CCFBF1", "#0F766E", 12 if compact_mode else 17
         elif rank_val is not None and rank_val <= 5:
-            fill, border, radius = "#FEF3C7", "#D97706", 14 if compact_mode else 15
+            fill, border, radius = "#FEF3C7", "#D97706", 11 if compact_mode else 15
         else:
-            fill, border, radius = "#E2E8F0", "#64748B", 11 if compact_mode else 13
+            fill, border, radius = "#E2E8F0", "#64748B", 9 if compact_mode else 13
 
         rank_text = f"#{rank_val}" if rank_val is not None else "-"
         tooltip = escape(
@@ -277,13 +352,16 @@ def build_service_map_svg(
         )
         svg_parts.append(
             f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{radius}" fill="{fill}" '
-            f'stroke="{border}" stroke-width="2.2"><title>{tooltip}</title></circle>'
+            f'stroke="{border}" stroke-width="2.0"><title>{tooltip}</title></circle>'
         )
-        short_name = _short_service_label(svc)
-        label = f"{short_name} ({rank_text})" if (rank_val is not None and rank_val <= 5) or is_revealed_root else short_name
-        # Put upper-half labels above nodes so edges between rows never cross label text.
+        short_name = normalize_display_service_name(svc)
+        label = (
+            f"{short_name} ({rank_text})"
+            if (rank_val is not None and rank_val <= 5) or is_revealed_root
+            else short_name
+        )
         place_above = (not compact_mode) and (cy < mid_y)
-        label_y = (cy - radius - 8.0) if place_above else (cy + radius + 14.0)
+        label_y = (cy - radius - 8.0) if place_above else (cy + radius + 12.0)
         svg_parts.append(
             f'<text x="{cx:.1f}" y="{label_y:.1f}" text-anchor="middle" '
             f'font-size="{font_size}" font-weight="600" fill="#0F172A" '
@@ -296,13 +374,12 @@ def build_service_map_svg(
 
 
 def _compute_non_overlapping_coords(
-    graph: nx.DiGraph,
     node_map: dict[str, dict[str, Any]],
     rank_field: str,
     width: int,
     height: int,
 ) -> dict[str, tuple[float, float]]:
-    """Compute spread-out SVG pixel coordinates with label-box overlap repulsion."""
+    """Compute staggered grid SVG coordinates so small and full maps fit inside the frame."""
     ordered = sorted(
         node_map.keys(),
         key=lambda svc: (
@@ -314,60 +391,44 @@ def _compute_non_overlapping_coords(
     if node_count == 1:
         return {ordered[0]: (width / 2.0, height / 2.0)}
 
-    pad_x = 90.0
-    pad_y = 48.0
-    min_x, max_x = pad_x, width - pad_x
-    min_y, max_y = pad_y, height - pad_y - 16.0
-
-    # Stagger <= 12 nodes across 2-3 offset rows so edges never collapse onto one horizontal line.
     if node_count <= 12:
+        pad_x = 90.0
+        pad_y = 48.0
+        min_x, max_x = pad_x, width - pad_x
+        min_y, max_y = pad_y, height - pad_y - 16.0
         row_split = 3 if node_count <= 6 else (4 if node_count <= 8 else 5)
         rows = math.ceil(node_count / row_split)
-        coords: dict[str, list[float]] = {}
+        coords: dict[str, tuple[float, float]] = {}
         for idx, svc in enumerate(ordered):
             row_idx = idx // row_split
             col_idx = idx % row_split
             row_count = row_split if row_idx < rows - 1 else (node_count - row_idx * row_split)
-            # Stagger odd rows slightly so vertical and diagonal calls look crisp and separate.
             x_frac = (col_idx + (0.65 if row_idx % 2 == 1 and row_count < row_split else 0.5)) / max(
                 row_count + (0.3 if row_idx % 2 == 1 and row_count < row_split else 0.0), 1.0
             )
             y_frac = 0.26 if rows == 2 and row_idx == 0 else (0.74 if rows == 2 else (row_idx + 0.5) / max(rows, 1))
-            coords[svc] = [min_x + x_frac * (max_x - min_x), min_y + y_frac * (max_y - min_y)]
-        return {svc: (xy[0], xy[1]) for svc, xy in coords.items()}
+            coords[svc] = (min_x + x_frac * (max_x - min_x), min_y + y_frac * (max_y - min_y))
+        return coords
 
-    # Larger full graphs use grid + spring initialization followed by box repulsion.
-    undirected = graph.to_undirected()
-    raw_pos = nx.spring_layout(undirected, seed=42, k=2.0 / math.sqrt(node_count))
-    xs = [float(coord[0]) for coord in raw_pos.values()]
-    ys = [float(coord[1]) for coord in raw_pos.values()]
-    span_x = max(max(xs) - min(xs), 1e-6)
-    span_y = max(max(ys) - min(ys), 1e-6)
-    lo_x, lo_y = min(xs), min(ys)
-
-    coords = {
-        svc: [
-            min_x + ((float(raw_pos[svc][0]) - lo_x) / span_x) * (max_x - min_x),
-            min_y + ((float(raw_pos[svc][1]) - lo_y) / span_y) * (max_y - min_y),
-        ]
-        for svc in ordered
-    }
-    min_dx = 105.0
-    min_dy = 36.0
-    for _ in range(120):
-        for i in range(node_count):
-            for j in range(i + 1, node_count):
-                s1, s2 = ordered[i], ordered[j]
-                dx = coords[s2][0] - coords[s1][0]
-                dy = coords[s2][1] - coords[s1][1]
-                if abs(dx) < min_dx and abs(dy) < min_dy:
-                    push_x = (min_dx - abs(dx)) * 0.25 * (1.0 if dx >= 0 else -1.0)
-                    push_y = (min_dy - abs(dy)) * 0.25 * (1.0 if dy >= 0 else -1.0)
-                    coords[s1][0] = max(min_x, min(max_x, coords[s1][0] - push_x))
-                    coords[s2][0] = max(min_x, min(max_x, coords[s2][0] + push_x))
-                    coords[s1][1] = max(min_y, min(max_y, coords[s1][1] - push_y))
-                    coords[s2][1] = max(min_y, min(max_y, coords[s2][1] + push_y))
-    return {svc: (xy[0], xy[1]) for svc, xy in coords.items()}
+    # Full-service maps use a clean staggered rank-ordered grid inside generous side/bottom margins.
+    cols = min(7, max(5, math.ceil(math.sqrt(node_count * 1.4))))
+    rows = math.ceil(node_count / cols)
+    pad_x = 85.0
+    pad_top = 34.0
+    pad_bottom = 38.0
+    min_x, max_x = pad_x, width - pad_x
+    min_y, max_y = pad_top, height - pad_bottom
+    coords = {}
+    for idx, svc in enumerate(ordered):
+        row_idx = idx // cols
+        col_idx = idx % cols
+        row_count = cols if row_idx < rows - 1 else (node_count - row_idx * cols)
+        # Subtle horizontal stagger on alternating rows reduces vertical edge overlap.
+        stagger = 0.25 if row_idx % 2 == 1 and row_count < cols else 0.0
+        x_frac = (col_idx + 0.5 + stagger) / max(row_count + stagger, 1.0)
+        y_frac = (row_idx + 0.35) / max(rows - 0.15, 1.0) if rows > 1 else 0.5
+        coords[svc] = (min_x + x_frac * (max_x - min_x), min_y + y_frac * (max_y - min_y))
+    return coords
 
 
 def build_primary_r1_dataframe(heldout_summary: dict[str, Any]) -> pd.DataFrame:

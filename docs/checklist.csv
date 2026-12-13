@@ -17,6 +17,6 @@ AI agent,Say when evidence is weak and invent nothing,Not started,Should,Count u
 AI agent,Never receive the true root cause,Not started,Must,Inspect the text sent to the model,
 AI agent,Change no system and wait for approval,Not started,Must,Review the code and buttons,
 Quality,Run from a fresh clone using the README,Not started,Must,Try it in a new folder,
-Quality,Use readable names and pass its tests,In progress,Should,Code review and test run,"Current SBFL, CARE, Part 6, and Part 7 hot-reload/blinding tests pass (49 passed, 1 deselected in 8.10s); code review and tests for Parts 8-9 remain."
+Quality,Use readable names and pass its tests,In progress,Should,Code review and test run,"Current SBFL, CARE, Part 6, and Part 7 uniform-naming/blinding tests pass (50 passed, 1 deselected in 9.99s) and all 4 tabs + Show-all map verified in browser; code review and tests for Parts 8-9 remain."
 Quality,Keep API keys out of Git,In progress,Must,Search the repository history,Repository history secret scan clean across Parts 1-5; must re-verify after AI agent API integration.
 Viva,Let you explain one incident end to end,Not started,Must,Practise aloud without notes,

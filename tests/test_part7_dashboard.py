@@ -13,11 +13,14 @@ from care_rca.dashboard_data import (
     build_service_map_svg,
     build_subgroup_dataframe,
     compute_top_k_agreement,
+    format_plain_metric_list,
     format_rank_change,
     load_dashboard_index,
     load_heldout_results,
     load_incident_payload,
     load_reveal_secret,
+    normalize_display_service_name,
+    normalize_incident_condition_for_display,
     select_focused_graph_elements,
 )
 
@@ -168,7 +171,12 @@ def test_no_case_names_leak_in_app_code_or_pre_reveal_ui() -> None:
     before_text = " ".join(str(m.value) for m in at.markdown)
     assert "Check first:" in before_text
     assert "What this shows" in before_text
+    assert "flagged by the selected labels" in before_text
+    assert "measured separately from the selected labels" in before_text
     assert "True root cause(s):" not in before_text
+    assert "ts-" not in before_text
+    assert "-&gt;" not in before_text
+    assert "marked as failing or slow" not in dashboard_code
     for cid in all_case_ids:
         assert cid not in before_text, f"Case ID {cid} leaked into rendered UI before Reveal"
 
@@ -179,3 +187,82 @@ def test_no_case_names_leak_in_app_code_or_pre_reveal_ui() -> None:
     after_text = " ".join(str(m.value) for m in at.markdown)
     assert "True root cause(s):" in after_text
     assert secret["case_id"] in after_text
+    for root in secret["true_root_causes"]:
+        assert normalize_display_service_name(root) in after_text
+
+
+def test_uniform_service_naming_across_all_140_incidents_and_reveal_matching() -> None:
+    """Confirm one service naming style everywhere with zero collisions and exact root-cause matching."""
+    if not (DASHBOARD_DIR / "incident_index.json").is_file():
+        pytest.skip("Exported dashboard artifacts missing; run scripts/export_dashboard_data.py first.")
+
+    assert format_plain_metric_list(["cpu_use", "mem_use_percent", "mem_use_amount", "http_status"]) == [
+        "CPU use",
+        "memory use",
+        "error codes",
+    ]
+
+    index = load_dashboard_index(DASHBOARD_DIR)
+    cond_to_slice = {
+        "clean_0": ("care_blend_0__n0.00__s101.json", "soft_care_frozen__n0.00__s101.json"),
+        "noise_20": ("care_blend_0__n0.20__s101.json", "soft_care_frozen__n0.20__s101.json"),
+        "real_authors": ("real_authors__care_blend_0.json", "real_authors__soft_care_frozen.json"),
+    }
+    checkpoint_cache = {
+        fname: {
+            c["case_id"]: c
+            for c in json.loads((CHECKPOINTS_DIR / fname).read_text(encoding="utf-8"))["cases"]
+        }
+        for pair in cond_to_slice.values()
+        for fname in pair
+    }
+
+    def _assert_uniform(name: str) -> None:
+        assert not name.startswith("ts-"), f"Unnormalized prefix in {name}"
+        assert not name.endswith("-service"), f"Unnormalized suffix in {name}"
+        assert name != "istio-ingressgateway", "Unnormalized gateway name"
+
+    for entry in index["incidents"]:
+        inc_id = entry["incident_id"]
+        payload = load_incident_payload(DASHBOARD_DIR, inc_id)
+        secret = load_reveal_secret(DASHBOARD_DIR, inc_id)
+        norm_roots = [normalize_display_service_name(r) for r in secret["true_root_causes"]]
+        for nr in norm_roots:
+            _assert_uniform(nr)
+
+        for cond_id, (care_file, soft_file) in cond_to_slice.items():
+            raw_cond = payload["conditions"][cond_id]
+            norm_cond = normalize_incident_condition_for_display(raw_cond)
+
+            raw_services = [r["service"] for r in raw_cond["ranking_care"]]
+            norm_services = [r["service"] for r in norm_cond["ranking_care"]]
+            assert len(set(norm_services)) == len(raw_services)
+
+            for svc in norm_services:
+                _assert_uniform(svc)
+            for row in norm_cond["ranking_soft_care"]:
+                _assert_uniform(row["service"])
+            for node in norm_cond["graph"]["nodes"]:
+                _assert_uniform(node["service"])
+            for edge in norm_cond["graph"]["edges"]:
+                _assert_uniform(edge["source"])
+                _assert_uniform(edge["target"])
+            top_link = norm_cond["overview"].get("top_anomalous_link")
+            if top_link is not None:
+                _assert_uniform(top_link["source"])
+                _assert_uniform(top_link["target"])
+            for sample in norm_cond["trace_samples"]:
+                edge_str = sample["top_edge"]
+                assert " -> " not in edge_str
+                if " → " in edge_str:
+                    s_part, t_part = edge_str.split(" → ", 1)
+                    _assert_uniform(s_part)
+                    _assert_uniform(t_part)
+
+            care_map = {r["service"]: r["worst_case_rank"] for r in norm_cond["ranking_care"]}
+            soft_map = {r["service"]: r["worst_case_rank"] for r in norm_cond["ranking_soft_care"]}
+            exp_care = checkpoint_cache[care_file][secret["case_id"]]["worst_ranks"]
+            exp_soft = checkpoint_cache[soft_file][secret["case_id"]]["worst_ranks"]
+            for nr, ec, es in zip(norm_roots, exp_care, exp_soft):
+                assert care_map.get(nr) == ec
+                assert soft_map.get(nr) == es
