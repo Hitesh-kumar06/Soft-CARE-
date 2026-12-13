@@ -246,8 +246,8 @@ def test_prompt_builder_never_accepts_true_answers_and_checks_all_140_x_5_prompt
     assert checked_pairs == 140 * 5
 
 
-def test_committed_20_eval_incidents_blank_scoring_sheet_and_fake_dryrun_pass_audit() -> None:
-    """Verify 20 blind IDs, blank user columns, and 20/20 fake explainer audit passes with runbook notes."""
+def test_committed_20_eval_incidents_scoring_sheet_and_fake_dryrun_pass_audit() -> None:
+    """Verify 20 blind IDs, completed yes/no human sheet columns, and 20/20 fake audit isolation."""
     if not SUSPECT_EVIDENCE_PATH.is_file():
         pytest.skip("Run scripts/export_part8_suspect_evidence.py first.")
 
@@ -258,11 +258,13 @@ def test_committed_20_eval_incidents_blank_scoring_sheet_and_fake_dryrun_pass_au
 
     sheet_rows = list(csv.DictReader(HUMAN_SHEET_PATH.open("r", encoding="utf-8")))
     assert len(sheet_rows) == 20
+    assert [(r["incident_id"], r["condition_id"]) for r in sheet_rows] == [
+        (e["incident_id"], e["condition_id"]) for e in eval_cfg["incidents"]
+    ]
     for r in sheet_rows:
-        assert r["correct"] == ""
-        assert r["unsupported_claim"] == ""
-        assert r["useful_next_step"] == ""
-        assert r["notes"] == ""
+        assert r["correct"] in ("yes", "no")
+        assert r["unsupported_claim"] in ("yes", "no")
+        assert r["useful_next_step"] in ("yes", "no")
 
     evidence_all = json.loads(SUSPECT_EVIDENCE_PATH.read_text(encoding="utf-8"))
     for entry in eval_cfg["incidents"]:

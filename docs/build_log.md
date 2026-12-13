@@ -1180,3 +1180,54 @@ Before calling the API, `docs/part8_scoring_rules.md` was committed and pushed. 
    Free-tier rate limits (`429`) triggered the script's backoff/retry handler cleanly without failing the run or losing prior incidents.
 3. **Why did `correct` in the human scoring sheet measure Soft-CARE more than the LLM?**
    The model is strictly constrained never to reorder suspects and only explain Soft-CARE's top-3 ranking; therefore whether #1 matches the true root cause depends primarily on Soft-CARE's ranking accuracy, while `unsupported_claim` and `useful_next_step` measure the LLM's faithfulness and usefulness.
+
+
+## Task 30 (Part 8 Evaluation Results): 20-Incident Human Scoring & Audit Comparison
+
+### 1. What was recorded and which files changed
+- [results/part8_human_scoring_sheet.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_human_scoring_sheet.csv): Filled in two committed steps without changing any saved live answer, prompt, or eval ID:
+  - **Step 1 (committed & pushed at `55e298a` before reading `reveal_secrets.json`)**: Recorded blind `unsupported_claim`, `useful_next_step`, and `notes` verdicts (`6 yes / 14 no` for `unsupported_claim`; `20 yes / 0 no` for `useful_next_step`, noting the low bar where many checks repeat runbook notes).
+  - **Step 2 (this commit)**: Filled `correct` using [docs/part8_scoring_rules.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/part8_scoring_rules.md) against `results/dashboard/reveal_secrets.json`.
+  - **Attribution**: Scoring was AI-assisted (Claude reviewed the answers) and the user made the final decisions.
+- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Updated `test_committed_20_eval_incidents_scoring_sheet_and_fake_dryrun_pass_audit` to assert valid `"yes"`/`"no"` verdicts across all 20 rows while keeping fake dry-runs excluded (`59 passed, 1 deselected in 20.10s`).
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `14`, `15`, `16`, and `19`.
+
+### 2. Totals, Label-Setting Breakdown, and Audit Gaps
+- **Column totals across the 20 evaluation incidents:**
+  - `correct`: **`5 yes` / `15 no`** (`25%`; reflects Soft-CARE's `#1` suspect accuracy on the stratified set, where weak/disagree cases were deliberately oversampled)
+  - `unsupported_claim`: **`6 yes` / `14 no`** (`INC-029`, `INC-022`, `INC-075`, `INC-064`, `INC-006`, plus minor `INC-099`; loose wording noted on `INC-012`)
+  - `useful_next_step`: **`20 yes` / `0 no`** (low bar: many checks repeat the matched signal runbook notes)
+- **`correct` breakdown by label setting (`condition_id`):**
+  - `clean_0`: **`3 / 9`** (`INC-136`, `INC-029`, `INC-131` correct)
+  - `noise_20`: **`1 / 4`** (`INC-064` correct)
+  - `noise_30`: **`0 / 4`**
+  - `real_authors`: **`1 / 3`** (`INC-137` correct)
+- **Automated audit vs human findings:**
+  - The audit's **`5` failures** (`INC-136`, `INC-029`, `INC-131`, `INC-123`, `INC-052`) were **false disagreement alarms** (line-split check missed indented suspect headings or `"no rank disagreement"`).
+  - The automated audit **missed the real errors** in **`INC-029`**, **`INC-022`**, **`INC-075`**, **`INC-064`**, and **`INC-006`** (for example invented `"baseline never varied"` / `"low-variance request distribution"`, reversed `"did not shift"` claim on `price`, wrong count scope on `INC-075`, and assuming unmentioned baselines varied normally).
+
+### 3. How the evaluation workflow completed, in simple English
+First, blinded faithfulness and usefulness were judged strictly against the text sent to `gemini-3.5-flash-lite`, committed, and pushed without opening `reveal_secrets.json`. Only then was `reveal_secrets.json` opened to check whether the `#1` ranked service matched a true root cause (`correct`). Comparing the manual verdicts against the regex audit showed regexes cannot catch semantic paraphrases such as invented variance assumptions or missed per-suspect shifts.
+
+### 4. Commands run and observed output
+- Scoring summary check:
+  ```powershell
+  .\.venv\Scripts\python.exe -c "import csv; from collections import Counter, defaultdict; ..."
+  ```
+  Observed: `correct -> yes: 5 no: 15`, `unsupported_claim -> yes: 6 no: 14`, `useful_next_step -> yes: 20 no: 0`, `correct by condition_id: {'clean_0': '3/9', 'noise_20': '1/4', 'noise_30': '0/4', 'real_authors': '1/3'}`.
+- Test suite (`blend_zero_matches_care` deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`59 passed, 1 deselected in 20.10s`**.
+
+### 5. What could break
+- Relying on regex-only claim auditing in production would miss subtle hallucinations (`INC-029`, `022`, `075`, `064`, `006`) while triggering false disagreement warnings (`5/20`), confirming human review remains essential.
+
+### 6. Three viva questions about this part, with answers
+1. **Why were `unsupported_claim` and `useful_next_step` committed and pushed before opening `reveal_secrets.json`?**
+   Seeing the true root cause first creates hindsight bias when judging whether an explanation hallucinated evidence or gave a sensible verification check; git-committing Step 1 first proves blind grading.
+2. **Why did `correct` only reach `5/20` while `useful_next_step` reached `20/20`?**
+   The 20 evaluation cases intentionally oversampled weak-flag, 20–30% noisy, and method-disagreement cases to stress explanations (so Soft-CARE `#1` was often wrong), whereas `useful_next_step` only required one read-only suspect-grounded check, often echoing the provided runbook hint.
+3. **What does the mismatch between the regex audit (`5` false alarms, `5` missed hallucinations) teach about evaluating LLM explainers?**
+   Simple regex rules guard against known overclaim patterns (`confirmed`, huge numbers, blinding leaks), but semantic errors (inventing baseline stability or misreading `"none"` across suspect vs incident scope) require structured claim verification or human evaluation.
