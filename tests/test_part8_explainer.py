@@ -347,6 +347,71 @@ def test_audit_flags_false_disagreement_and_prompt_states_same_position() -> Non
     assert good_audit.passed, good_audit
 
 
+def test_audit_accepts_multiword_negated_probability_and_rejects_real_claims() -> None:
+    """Allow negated phrases like 'not proof or failure probability' while still rejecting affirmative claims."""
+    ctx = {
+        "incident_id": "INC-002",
+        "condition_id": "clean_0",
+        "condition_title": "0% noise",
+        "total_requests": 100,
+        "flagged_requests": 10,
+        "strongly_abnormal_requests": 10,
+        "care_agrees_top1": True,
+        "care_top1": "travel-plan",
+        "is_weak_evidence": False,
+        "weak_evidence_reasons": [],
+        "zero_variance_signals": [],
+        "runbook_notes": {},
+        "soft_care_top3": [
+            {
+                "service": "travel-plan",
+                "soft_care_rank": 1,
+                "soft_care_score": 0.67,
+                "care_rank": 1,
+                "same_position_as_care": True,
+                "calls": 50,
+                "total_requests": 20,
+                "flagged_requests": 10,
+                "normal_requests": 10,
+                "strong_clue_requests": 10,
+                "signals_comparable": True,
+                "shifted_signals": ["CPU use"],
+                "zero_variance_history_signals": [],
+                "strongest_clue_link": {
+                    "link": "travel-plan → route-plan",
+                    "clue": 0.99,
+                    "mean_clue": 0.9,
+                    "strong_clue_calls": 10,
+                    "calls": 10,
+                },
+                "top_links": ["travel-plan → route-plan (clue=0.9900, strong_calls=10/10)"],
+                "no_supporting_evidence": False,
+            }
+        ],
+    }
+    prompt = format_explainer_prompt(ctx)
+
+    for ok_phrase in (
+        "These scores are clues only, not proof or failure probability for `travel-plan`.",
+        "Treat evidence as hints, never as proof or a failure probability.",
+        "The score shows neither proof nor failure probability; check `travel-plan` on `travel-plan → route-plan`.",
+    ):
+        res_ok = audit_explanation(prompt, ok_phrase, ctx)
+        assert res_ok.passed, (ok_phrase, res_ok)
+
+    for bad_phrase in (
+        "The high score reflects a high failure probability for `travel-plan`.",
+        "Evidence is not proof, but `travel-plan` has a 90% failure probability.",
+        "`travel-plan` is confirmed as the root cause because telemetry proves that it failed.",
+    ):
+        res_bad = audit_explanation(prompt, bad_phrase, ctx)
+        assert not res_bad.passed, bad_phrase
+        assert res_bad.overclaims, (bad_phrase, res_bad)
+
+    assert "Each check must name the suspect it applies to" in explainer_module.EXPLAINER_SYSTEM_INSTRUCTION
+    assert "label the check as a general check" in explainer_module.EXPLAINER_SYSTEM_INSTRUCTION
+
+
 def _load_eval_script_module():
     """Load scripts/evaluate_part8_explainer.py as a module for offline tests."""
     script_path = Path("scripts/evaluate_part8_explainer.py")

@@ -52,11 +52,11 @@ EXPLAINER_SYSTEM_INSTRUCTION = (
     "3. Never quote huge unscaled severity numbers (such as thousands or millions).\n"
     "4. If any signal is listed under zero-variance history, explicitly warn that its baseline never varied in clean history.\n"
     "5. If evidence is marked weak (e.g., 0 flagged requests, all zero/tied scores, or CARE/Soft-CARE disagreement), say so clearly.\n"
-    "6. Only call a suspect or top ranking a disagreement when the given CARE and Soft-CARE ranks actually differ. "
-    "Do not suggest a signal-specific check for a suspect whose signals did not shift or could not be compared, "
-    "unless it is explicitly labelled as a general check.\n"
-    "7. Keep explanations concise: explain each of the top 3 Soft-CARE suspects using its calls, request counts, "
-    "CARE rank agreement, and shifted signals, and propose 2-3 read-only verification checks requiring human approval."
+    "6. Only call a suspect or top ranking a disagreement when the given CARE and Soft-CARE ranks actually differ.\n"
+    "7. Explain each of the top 3 Soft-CARE suspects using its calls, request counts, CARE rank agreement, and shifted signals.\n"
+    "8. Propose 2-3 read-only verification checks requiring human approval. Each check must name the suspect it applies to, "
+    "and name the strongest-clue link where one is given. Only suggest a signal-specific check for a suspect whose signals "
+    "shifted; otherwise explicitly label the check as a general check."
 )
 
 
@@ -464,19 +464,30 @@ def audit_explanation(
                 if cid and cid in blob:
                     blinding.append(f"{blob_label} leaked case_id {cid}")
 
-    # 2. Overclaims: reject affirmative proof/confirmation/probability claims, NOT negated phrases like "not confirmed".
+    # 2. Overclaims: reject affirmative proof/confirmation/probability claims, while permitting negated clauses
+    # such as "not proof or failure probability" or "neither proof nor a failure probability".
     affirmative_patterns = [
-        r"(?<!not\s)(?<!un)\bis\s+confirmed\b",
-        r"(?<!not\s)\bproves\s+that\b",
-        r"(?<!not\s)\bproof\s+that\b",
-        r"(?<!not\s)\bdefinitely\s+(?:the\s+)?(?:root\s+cause|caused)\b",
-        r"(?<!not\s)(?<!not\sa\s)\b\d+(?:\.\d+)?\s*%\s*probability\b",
-        r"(?<!not\s)(?<!not\sa\s)\bfailure\s+probability\b",
+        r"(?<!un)\bis\s+confirmed\b",
+        r"\bproves\s+that\b",
+        r"\bproof\s+that\b",
+        r"\bdefinitely\s+(?:the\s+)?(?:root\s+cause|caused)\b",
+        r"\b\d+(?:\.\d+)?\s*%\s*probability\b",
+        r"\bfailure\s+probability\b",
     ]
+    clause_boundary_pattern = re.compile(
+        r"[,:;.!?\n()\[\]]|\b(?:but|however|though|although|yet|while|whereas)\b"
+    )
+    clause_negation_pattern = re.compile(
+        r"\b(?:not|no|never|neither|nor|without|doesn't|don't|didn't)\b|\brather\s+than\b|\binstead\s+of\b"
+    )
     for pattern in affirmative_patterns:
-        match = re.search(pattern, lower_text)
-        if match:
+        for match in re.finditer(pattern, lower_text):
+            clause_prefix_parts = clause_boundary_pattern.split(lower_text[: match.start()])
+            local_prefix = clause_prefix_parts[-1] if clause_prefix_parts else lower_text[: match.start()]
+            if clause_negation_pattern.search(local_prefix):
+                continue
             overclaims.append(f"Overclaim phrase: '{match.group(0)}'")
+            break
 
     # 3. Raw huge severity numbers (>= 10,000 or matching prompt-absent large integers).
     allowed_ints = {

@@ -1098,3 +1098,44 @@ For each top-3 suspect, `format_explainer_prompt` writes whether CARE puts it in
    Each sentence containing `disagree`/`conflict`/`differs from CARE` is checked for a preceding negation window (`not`/`no`/`do not`/`does not`), and only flagged when `care_agrees_top1` is true for top-scope claims or all mentioned top-3 suspects share equal CARE and Soft-CARE ranks.
 3. **Why keep the rule allowing signal checks if labelled as `"general check"` when signals could not be compared?**
    For suspects with `0` flagged or `0` normal traces, telemetry shifts could not be tested, so claiming a fault came from e.g. CPU/latency would invent evidence; labelling a fallback inspection step as a general read-only check preserves honesty without leaving the operator empty-handed.
+
+
+## Task 28 (Part 8 Final Pre-Freeze Fixes): Clause-Scoped Negation Audit & Rule 8 Check Specificity
+
+### 1. What happened, what was built, and which files changed
+- **Observed second live test feedback (`INC-002`, `0% noise`, outside the `20` eval cases)**: Ranks were accurate, and the audit flagged `"failure probability"` inside a negated phrase (earlier lookbehind only accepted `"not "` or `"not a "` directly before it), while suggested checks stopped naming specific suspects/links.
+- [src/care_rca/explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/src/care_rca/explainer.py):
+  - Generalized Step 2 in `audit_explanation` using clause-local negation scoping (`clause_boundary_pattern` + `clause_negation_pattern`) so negated phrases like `"not proof or failure probability"`, `"never as proof or a failure probability"`, and `"neither proof nor failure probability"` pass cleanly, while un-negated or contrastive claims (`"... high failure probability"`, `"Evidence is not proof, but `travel-plan` has a 90% failure probability"`) still fail.
+  - Updated `EXPLAINER_SYSTEM_INSTRUCTION` Rule 8 requiring each proposed read-only check to name its suspect and strongest-clue link (when given), and allowing signal-specific checks only for suspects whose signals shifted (otherwise labelled explicitly as a general check). Prompt and system instruction are now frozen for the 20-incident run.
+- [tests/test_part8_explainer.py](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/tests/test_part8_explainer.py): Added `test_audit_accepts_multiword_negated_probability_and_rejects_real_claims` checking both accepted negated phrasing and rejected affirmative/contrastive overclaims plus Rule 8 text.
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Rows `15` and `19`.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Splitting by punctuation/contrastive conjunctions (`but`, `however`, commas, colons, sentence breaks) lets multi-word negations like `"not proof or failure probability"` scope accurately inside their clause without accidentally exempting a later positive overclaim in the same sentence.
+- **Alternative rejected**: Whitelisting `"not proof or failure probability"` as a literal substring. A literal exception would miss minor grammatical variations like `"not proof or a failure probability"` or `"neither proof nor failure probability"`.
+
+### 3. How the data flows, in simple English
+When `audit_explanation` scans an output, each matched overclaim (`is confirmed`, `proves that`, `proof that`, `definitely caused`, `% probability`, `failure probability`) checks the local clause slice between the last boundary (`.,:;!?\n()[]` or `but`/`however`/`though`/`yet`/`while`) and the match; if a negation word (`not`, `no`, `never`, `neither`, `nor`, `without`, `instead of`, `rather than`) appears inside that local clause, it is allowed, otherwise it is flagged. `EXPLAINER_SYSTEM_INSTRUCTION` Rule 8 pairs with this to ensure each read-only check names the target suspect and link.
+
+### 4. Commands to test and run, and observed output
+- Test suite (`blend_zero_matches_care` deselected):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
+  ```
+  Observed: **`59 passed, 1 deselected in 25.89s`** (`test_blend_zero_matches_care_across_all_200_cases` deselected via `-k`).
+- Fake dry-run & 20 eval IDs check:
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake --no-resume; git diff configs/part8_eval_incidents.json
+  ```
+  Observed: **`20/20` audit `PASS` (`0` failures)** saved to [results/part8_fake_dryrun_eval.json](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_fake_dryrun_eval.json); `git diff configs/part8_eval_incidents.json` empty.
+
+### 5. What could break
+- Unusual non-standard negation structures spanning across a comma or semicolon (unlikely in concise bulleted output) could still trigger a false audit warning, which stays easy to inspect in `"unsupported_claims"`/`"overclaims"`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did `"not proof or failure probability"` fail the original fixed-width lookbehind regex?**
+   Python's `re` module requires fixed-length lookbehinds, which only matched `"not "` or `"not a "` directly adjacent to `"failure probability"`; inserting `"proof or "` shifted the negation outside the lookbehind.
+2. **How do you prevent a negation early in a sentence from hiding a real overclaim after `"but"`?**
+   Splitting the prefix before each match on punctuation and contrastive conjunctions (`but`, `however`, `though`, `yet`) restricts negation scope strictly to the local subclause containing the phrase.
+3. **Why freeze the prompt and `EXPLAINER_SYSTEM_INSTRUCTION` right before the 20-incident run?**
+   Changing prompts midway across the 20 evaluation cases would make human scores (`correct`, `unsupported_claim`, `useful_next_step`) non-comparable across early and later incidents.
