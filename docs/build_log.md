@@ -1231,3 +1231,44 @@ First, blinded faithfulness and usefulness were judged strictly against the text
    The 20 evaluation cases intentionally oversampled weak-flag, 20–30% noisy, and method-disagreement cases to stress explanations (so Soft-CARE `#1` was often wrong), whereas `useful_next_step` only required one read-only suspect-grounded check, often echoing the provided runbook hint.
 3. **What does the mismatch between the regex audit (`5` false alarms, `5` missed hallucinations) teach about evaluating LLM explainers?**
    Simple regex rules guard against known overclaim patterns (`confirmed`, huge numbers, blinding leaks), but semantic errors (inventing baseline stability or misreading `"none"` across suspect vs incident scope) require structured claim verification or human evaluation.
+
+
+## Task 31 (Post-Part 8 Verification): Top-3 Caveat, Fresh-Clone README Audit, & Git History Secret Scan
+
+### 1. What was built, tested, and which files changed
+- [docs/build_log.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/build_log.md): Documented that the `20` Part 8 evaluation incidents were stratified and weighted toward hard/stress cases (weak flags, method disagreement, and 20–30% label noise), so **`correct = 5/20`** (`25%`) is **not** Soft-CARE's overall held-out accuracy (`58.3%` R@1 at `0%` noise across all `132` single-root held-out cases). Across those same `20` stress-weighted incidents, a true root cause appeared in Soft-CARE's **top 3** suspects for **`9/20`** cases (`INC-075`, `INC-022`, `INC-099`, `INC-136`, `INC-029`, `INC-131`, `INC-064`, `INC-100`, `INC-137`).
+- **Fresh-clone test findings (cloned `origin/main` into `scratch/fresh_clone`, zero files copied from main workspace):**
+  1. **Missing clone step:** `README.md` started at `.venv` creation without `git clone` / `cd`.
+  2. **`python -m venv .venv` failed during install:** Default `python` on `PATH` is `Python 3.13.7` (and `py -3.11` is unregistered), causing `pip install -e ".[dev]"` to fail with `ERROR: Package 'care-rca' requires a different Python: 3.13.7 not in '<3.12,>=3.11'`. Creating `.venv` explicitly with Python 3.11.9 allowed `pip install -e ".[dev]"` to succeed cleanly.
+  3. **Test run in fresh clone:** `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v` finished with **`51 passed, 8 skipped, 1 deselected in 29.62s`** (skipping `6` `reference_care/` tests and `2` `data/raw/A/` tests cleanly).
+  4. **Export commands in `README.md` failed without raw data:** Both `scripts/export_dashboard_data.py` and `scripts/export_part8_suspect_evidence.py` exited `1` with `FileNotFoundError: 'data\\raw\\A\\microservice\\test\\user_abort_1011.pkl'` because `data/raw/` is excluded from Git while pre-exported `results/dashboard/*.json` are already committed.
+  5. **Dashboard startup:** Starting Streamlit directly from the fresh clone (`.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py --server.port 8509 --server.headless true`) served HTTP `200` on both `/_stcore/health` (`200 ok`) and `/` (`200`) with zero copied files.
+- [README.md](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/README.md): Fixed all gaps above (`git clone`, explicit Python 3.11 `.venv` creation, direct `.\.venv\Scripts\python.exe` usage, expected `51 passed, 8 skipped` fresh-clone test behavior, direct Streamlit launch before optional raw-data export, and `--mode gemini --allow-live-api`).
+- **Git history secret scan & decision log inspection:** Verified across all `34` commits in Git history that `.env` was never committed (`0` commits), `.env` is ignored (`.gitignore:3:.env`) and untracked, `0` real API keys or private keys appear in any commit, and inspected [results/part8_action_decisions.jsonl](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/results/part8_action_decisions.jsonl) (`2` lines, untouched).
+- [docs/checklist.csv](file:///c:/Users/NARAYANA/Downloads/CARE_RCA_Project/docs/checklist.csv): Updated Row `18` (`In progress` — fixed `README.md` after recording fresh-clone failures; awaiting clean re-run on updated `README.md` to mark `Done`) and Row `20` (`Done`).
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Following only `README.md` in an isolated clone with zero copied files surfaced real environment/path assumptions (`python` 3.13 vs 3.11 and raw-data export before Streamlit) that would block a fresh user or grader.
+- **Alternative rejected**: Only editing `README.md` by inspection or copying `data/raw/` into the clone, which would have hidden those failures.
+
+### 3. How the data flows, in simple English
+On a fresh clone, only code, configs, tests, and pre-exported `results/dashboard/*.json` payloads exist (`data/raw/A/` and `.env` are excluded from Git). Using Python 3.11 installs `care-rca` cleanly, runs the 51 non-raw unit tests, and lets Streamlit launch straight off `results/dashboard/`, while full `.pkl` re-export requires extracting Zenodo `A.zip` first.
+
+### 4. Commands to verify and observed output
+- Whole Git history secret scan (without reading `.env`):
+  ```powershell
+  git rev-list --all | Measure-Object -Line; git log --all --full-history -- .env; git log --all -G "AIza[0-9A-Za-z_-]{20,}" --oneline; git log --all -G "GEMINI_API_KEY\s*=\s*[A-Za-z0-9_-]{20,}" --oneline; git log --all -G "-----BEGIN .*PRIVATE KEY-----" --oneline; git check-ignore -v .env; git ls-files .env
+  ```
+  Observed: `34` commits scanned, `.env` history empty, `AIza` regex empty, private-key regex empty, `GEMINI_API_KEY=` matched only placeholder `README.md:41:GEMINI_API_KEY=your-key-from-google-ai-studio` in `09b8bdf` (plus `test-only-dummy` in `tests/test_part8_explainer.py`), `.gitignore:3:.env`, empty `git ls-files .env`.
+- Fresh-clone tests & dashboard health check: `51 passed, 8 skipped, 1 deselected in 29.62s`; Streamlit `health=200 ok | root=200`.
+
+### 5. What could break
+- Because `README.md` was updated *after* running the fresh clone on commit `8eb02b1`, one quick fresh clone after this push is needed to confirm the edited README end-to-end before marking checklist Row 18 `Done`.
+
+### 6. Three viva questions about this part, with answers
+1. **Why is `correct = 5/20` on the Part 8 evaluation set much lower than Soft-CARE's `58.3%` held-out `R@1`?**
+   The 20 Part 8 cases were deliberately stratified to oversample weak-flag (`INC-012`), method-disagreement, and 20–30% noisy conditions to stress explanation behavior; a true cause still appeared in the top 3 for `9/20` of those hard cases.
+2. **Why can Streamlit start cleanly on a fresh clone even though `data/raw/` is missing?**
+   All dashboard JSON payloads (`results/dashboard/incident_index.json`, `incidents/*.json`, `suspect_evidence.json`, `reveal_secrets.json`) were pre-exported and committed in `results/`, so the UI never reads raw `.pkl` files at runtime.
+3. **Why did `git log --all -G "GEMINI_API_KEY=..."` match commit `09b8bdf` when no real key was ever committed?**
+   `README.md` includes the documentation placeholder `GEMINI_API_KEY=your-key-from-google-ai-studio`, and `.env` itself shows zero commits across all `34` revisions (`git log --all --full-history -- .env`).
