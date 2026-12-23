@@ -1373,3 +1373,72 @@ Browser checks verified live Streamlit state resets `Reveal` on incident switch,
    Under our pre-registered protocol (`configs/part6_heldout_protocol.json`), Single-Root `R@1` is the sole primary endpoint and Holm–Bonferroni correction (`12` tests) was applied per metric; reporting secondary overall `R@3`/`R@5` p-values explicitly as unadjusted prevents cherry-picking.
 3. **Why describe the Part 8 AI explainer as "experimental" rather than "claim-audited"?**
    Although regex checks verified `0` blinding leaks and `0` huge raw numbers, human scoring caught `6/20` unsupported claims (`INC-029`, `INC-022`, `INC-075`, `INC-064`, `INC-006`, minor `INC-099`), while the regex audit missed `5` of those and raised `5` false disagreement alarms.
+
+
+## Task 35: Decision to Stop Soft-CARE v2 & Exploratory Stage 1 `latency + http_status` Check (`60` Tuning Cases Only)
+
+### 1. What was decided, analyzed, and which files changed
+- **Decision:** Stopped **Soft-CARE v2** before Phase A or any new tuning. All v1 code, frozen configs (`blend=0.25, midpoint=3.5, steepness=2.0`), held-out results, and `README.md` claims remain completely unchanged.
+- **Files changed:** [docs/build_log.md](../docs/build_log.md) only (no source code, configs, or saved result files created or modified).
+- **Why Soft-CARE v2 was stopped (based strictly on the `60` tuning cases, `140` held-out cases untouched):**
+  1. **Tight & risky `0%`-noise vs. `30%`-noise trade-off:** At `0%` clean `dataset_label` on the `57` single-root tuning cases, `CARE` reaches Top-1 on `51/57` (`0.8947`) vs. `Severity only (v1)` on `33/57` (`0.5789`) (`Both=32`, `CARE only=19`, `Severity only=1`, `Neither=5`; double-root `3` cases: `Both=2`, `Neither=1`). Across `Severity only (v1)`'s `25` misses (`24` single-root + `1` double-root), **`11` cases** (`7` API/container 2-metric `delay`, `3` microservice `delay`, `1` borderline microservice `cpu`) had weak continuous fault severity (`abn_ev_mean = 0.002–0.470`, `abn_frac_ge_0.5 = 0.00–0.49`) even at `0%` noise, causing high clean-label miss disagreement (`r_miss(0%) = 0.51–1.00`), while **`10`** others lost to caller/topology confounding despite separated evidence, and only **`3`** `abort` misses (`admin-order_abort_1015`, `verification-code_abort_1015`, `verification-code_abort_1023`) were caused directly by high normal-trace evidence saturation (`norm_frac_ge_0.5 = 0.67–0.81`). Because `11` clean `delay`/`cpu` cases already disagree with evidence at `0%` noise, an adaptive blend risking false escalation on those cases threatens the `0%–10%` non-regression gate.
+  2. **`std == 0` exposure vs. small-shift hiding:** Across the `60` tuning cases, `60/60` cases (`10,213/42,032` edge-metric instances = `24.3%`) hit `hist_std == 0.0` (`file_write_rate`: `4,566/4,566`, `http_status`: `3,826/5,035`, `file_read_rate`: `1,821/4,566`). Although `0/4,223` observed non-zero tuning deviations fell below `max(sigma_emp, 0.05*|mu_hist|, 1.0)`, that floor would hide any shift `<= 1.0` on fractional utilization metrics or `<= 5%` of large-scale baselines.
+  3. **Real Stage 1 detector failure comes from drifted resource metrics, not `std == 0`:** On `274,102` normal (`dataset_label=0`) tuning invocations (`62,216` normal traces), `authors` flagged `49.65%` of normal traces (`33.44%` of normal invocations) and `paper` flagged `78.26%` of normal traces (`66.65%` of normal invocations). Most false-alarm invocations came from `mem_use_amount` (`42.4%` `authors` / `71.2%` `paper`), `mem_use_percent` (`0%` / `54.1%`), `cpu_use` (`28.3%` / `38.4%`), `net_send_rate` (`29.4%` / `37.9%`), and `net_receive_rate` (`32.8%` / `33.8%`), whereas `file_read_rate` (`2.0%` / `1.3%`) and `http_status` (`0.4%` / `1.2%`) were minor. Consequently, replacing only `std == 0` severities could not plausibly recover `real_authors` CARE (`3/57` = `5.3%` Top-1) to within `0.05` of `Severity only` (`0.5789`) unless `blend` saturated near `1.0`.
+- **Exploratory Stage 1 check (`latency + http_status` only, existing `th1=0.1, th2=1.0`, `60` tuning cases only, no tuning):**
+  - **`authors` (all metrics vs. `latency+http_status`):** Trace flagged dropped `51.94% -> 11.19%`, precision improved `0.1723 -> 0.4346`, recall dropped `0.6667 -> 0.3622` (empirical mean absorbs failures), CARE single-root Top-1/3/5 moved `0.0526/0.2105/0.3333 -> 0.1228/0.3684/0.4035` (`MAR 8.9123 -> 8.0877`).
+  - **`paper` (`paper` all metrics vs. `diagnostic_lat_http`):** Trace flagged dropped `80.61%` (`10` all-flagged cases) `-> 21.52%` (`0` all-flagged cases), precision jumped `0.1595 -> 0.5654` (`3.5x`), recall remained `0.9577 -> 0.9067`, and CARE single-root Top-1/3/5 jumped `0.1404/0.5965/0.7719 -> 0.4211/0.7368/0.8070` (`MAR 4.6667 -> 3.0702`), with `abort` Top-1 rising `0.0000 -> 0.4444` and `delay` Top-1 rising `0.0476 -> 0.3333`.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Pre-committing strict `AND` keep rules (`+3.5` points over CARE & v1, `0%–10%` non-regression, asymmetric sweeps, `real_authors` viability) and running a 1-minute diagnostic on the `60` tuning cases exposed why Soft-CARE v2 would overfit or fail its Stage 1 goals, saving ~`1` hour of unnecessary tuning while pointing directly to the real Stage 1 bottleneck (`mem`/`cpu`/`net` drift).
+- **Alternative rejected**: Running Phase A/Phase B sweeps for adaptive blending first despite knowing `11` clean `delay`/`cpu` cases lacked strong severity and `49.65%`–`78.26%` normal-trace false alarms came from resource metrics rather than `std == 0`.
+
+### 3. How the exploratory analysis works, in simple English
+Using [configs/dataset_split.json](../configs/dataset_split.json) (`tuning` split only), read-only Python scripts evaluated frozen `CARE` and `Severity only` case-by-case, attributed every `dataset_label = 0` Stage 1 false-alarm invocation to its triggering metric and `(source -> target)` edge, and compared `authors` and `paper` Stage 1 detectors with `allowed_metrics = None` vs. `("latency", "http_status")` using existing thresholds.
+
+### 4. Command to test / reproduce and expected output
+Read-only inline checks over `split.tuning` verified `57` single-root + `3` double-root cases without modifying any source, config, or result file (`git status --short` shows only `docs/build_log.md` modified plus untracked `results/part8_action_decisions.jsonl`).
+
+### 5. What could break
+- Restricting Stage 1 strictly to `latency + http_status` improves `paper` historical detection to `42.1%` CARE Top-1 on the `60` tuning cases, yet still misses faults that manifest mainly in CPU/resource usage (`50.0%` `cpu` Top-1) and leaves `43.5%` trace false positives (`precision = 0.5654`). Because this was evaluated on the `60` tuning cases only, generalization to unseen runs is not established.
+
+### 6. Three viva questions about this part, with answers
+1. **Why stop Soft-CARE v2 before running Phase B instead of tuning adaptive blend weights anyway?**
+   On the `60` tuning cases, `11/21` `delay` faults had weak severity (`abn_frac_ge_0.5 <= 0.30`) at `0%` noise while `97%` of `authors` Stage 1 false alarms came from drifted/noisy `mem`/`cpu`/`net` metrics rather than `std == 0`. Adaptive blending cannot recover `real_authors` without collapsing to `Severity only`, nor boost low-noise `delay` cases where evidence is absent.
+2. **Why did dropping resource metrics help `paper` (`14.0% -> 42.1%` CARE R@1) far more than `authors` (`5.3% -> 12.3%`)?**
+   `paper` uses `uninjection` historical baselines (`hist_mean, floored_std`), where `latency` and `http_status` stay stable across runs while `mem`/`cpu`/`net` drift badly (`78.26% -> 21.52%` flagged, recall `0.9067`). `authors` uses `empirical` window statistics, so removing resource metrics raises precision (`0.1723 -> 0.4346`) at the cost of recall (`0.6667 -> 0.3622`) because fault-window empirical means absorb sustained latency/error shifts.
+3. **Why did `abort` faults jump from `0.0000` to `0.4444` CARE R@1 under `diagnostic_lat_http`?**
+   Under all-9-metric `paper`, `abort` cases flagged `90.69%` of traces (many cases `100%` flagged, emptying or saturating the normal SCG). Restricting to `latency + http_status` kept `1.0000` recall on `abort` (`http_status` `4xx`/`5xx`) while cutting false flags from `90.69%` to `33.05%` (`precision 0.2455 -> 0.6737`).
+
+
+## Task 36: Post-Hoc Exploratory Check of `diagnostic_lat_http` (`latency + http_status`) Across the `140` Evaluation Cases
+
+> **POST-HOC AND EXPLORATORY ONLY:** The `140` evaluation cases were previously inspected in Parts 3–4, Part 6 v1, and Part 8. Frozen Soft-CARE v1 results ([results/part6_heldout_results.json](../results/part6_heldout_results.json)) remain the primary project results.
+
+### 1. What was built, run, and which files changed
+- [docs/posthoc_detector_protocol.md](../docs/posthoc_detector_protocol.md): Frozen and committed (`183f8fa`) **before** executing the run (`paper` historical baseline, `project_unified` floor, `latency + http_status` only, `th1 = 0.1`, `th2 = 1.0`, zero tuning).
+- [scripts/run_posthoc_lat_http.py](../scripts/run_posthoc_lat_http.py) & [tests/test_posthoc_lat_http.py](../tests/test_posthoc_lat_http.py): Single-pass `140`-case post-hoc runner (`117.16s`, `159.18 MB` peak RAM) comparing `diagnostic_lat_http` against the frozen `paper` checkpoints (`results/part6_heldout_checkpoints/real_paper__*.json` and `severity_only__constant.json`).
+- [results/posthoc_lat_http_results.json](../results/posthoc_lat_http_results.json) & [results/posthoc_lat_http_tables.md](../results/posthoc_lat_http_tables.md): Saved exploratory outputs, per-fault-type metrics, `Fixed`/`Broken` lists, and Holm–Bonferroni paired permutation tests.
+- [docs/build_log.md](../docs/build_log.md) & [docs/checklist.csv](../docs/checklist.csv) (Row `20` updated with latest `62 passed` full `pytest` output; primary v1 results/configs unchanged).
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Freezing and committing the protocol before running `diagnostic_lat_http` once prevents post-run threshold/metric tweaking while reusing frozen `authors` Stage 2–4 ranking and `paper` baseline checkpoints isolates the Stage 1 metric-restriction effect cleanly.
+- **Alternative rejected**: Retuning `th1`/`th2` or `midpoint`/`steepness` on the `140` evaluation cases, which would invalidate even an exploratory comparison.
+
+### 3. How the data flows, in simple English
+`run_posthoc_lat_http.py` streams each of the `140` evaluation `.pkl` files, computes `paper` and `diagnostic_lat_http` trace labels, feeds `diagnostic_lat_http` labels into `Plain SBFL`, `CARE (blend=0)`, and frozen `Soft-CARE v1`, compares against saved `real_paper` and `severity_only` checkpoints, lists fixed/broken cases, and runs `100,000`-resample sign-flip permutation tests + `10,000`-resample bootstrap CIs via `statistics.py`.
+
+### 4. Command to test and expected output
+- Unit tests: `.\.venv\Scripts\python.exe -m pytest tests/test_posthoc_lat_http.py -v` -> `2 passed in 3.88s`.
+- Full test suite after code edits: `.\.venv\Scripts\python.exe -m pytest -q` -> `62 passed in 867.49s (0:14:27)`.
+- Single post-hoc run: `.\.venv\Scripts\python.exe scripts/run_posthoc_lat_http.py` -> `Done in 117.16s, peak RAM=159.18 MB`.
+
+### 5. What could break
+- Despite jumping from `0.0455` (`paper`) to `0.3712` (`CARE`) and `0.4167` (`Soft-CARE v1`) on single-root `R@1` (`Holm p = 0.00003`), **`Severity only` (`0.5152`, ignoring labels) still beats every label-based method**, driven especially by `cpu` faults (`0.8485` vs. `0.5758` `Soft-CARE` / `0.4242` `CARE`). Moreover, `soft_care_frozen - care_blend_0` (`+0.0455`, `p = 0.21008`) is not statistically significant, and all `140` cases were previously seen.
+
+### 6. Three viva questions about this part, with answers
+1. **Why commit `docs/posthoc_detector_protocol.md` before running `run_posthoc_lat_http.py`?**
+   Committing the fixed config (`th1=0.1, th2=1.0`, zero tuning) ahead of execution proves the evaluation methods and statistical tests were fixed before seeing the `140`-case numbers, even though the study remains post-hoc because the `140` cases were previously inspected.
+2. **Why did `diagnostic_lat_http` gain `+40` to `+46` single-root fixes while breaking only `0`–`1` case?**
+   Dropping drifted resource metrics (`mem_*`, `cpu_use`, `net_*`) removed `23` all-flagged cases and raised Stage 1 trace precision nearly `5x` (`0.1043 -> 0.4908`) while preserving `0.8939` recall (`1.0000` on `abort`).
+3. **Why does `Severity only` still beat `CARE` and `Soft-CARE` under `diagnostic_lat_http`?**
+   `diagnostic_lat_http` misses `15%` of `cpu` traces (`recall = 0.8513`) and still flags `46%` overall (`precision = 0.4908`, `12.55%` flagged on `cpu`), whereas `Severity only` uses `paper` continuous 9-metric severity (`cpu` `R@1 = 0.8485` vs. `CARE 0.4242`, `Holm p = 0.01892` for `CARE - Severity only`).

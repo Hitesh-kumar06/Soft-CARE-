@@ -1,6 +1,8 @@
 # Soft-CARE: Severity-Blended Microservice Root-Cause Localization
 
-Spectrum-based fault localization (`SBFL`) and Context-Aware Root-Cause Identification (`CARE`) lose Top-1 accuracy sharply when noisy trace anomaly detectors mislabel normal or failing requests. **Soft-CARE** blends binary trace detector labels with a bounded `[0, 1]` telemetry severity clue from clean historical baselines, alongside a blinded Streamlit incident explorer and an experimental `gemini-3.5-flash-lite` explainer. Across `132` held-out single-root TrainTicket cases using dataset labels, Soft-CARE outperforms CARE at `30%` synthetic label noise (`33.64%` vs. `24.24%` Top-1, `Holm p = 0.00030`) with no significant six-level average Top-1 gain (`66.64%` vs. `65.23%`, `p = 0.21706`). Under the real Stage 1 detector, every label-based method scores about `11%` Top-1 or lower. By contrast, "Severity only" ignores detector labels and scores `51.5%` Top-1 on the same cases (a comparison noted after seeing the results).
+**Contents:** [Research Question & Comparison](#research-question-contributions-and-comparison) | [Method](#method) | [How Initialisation Works](#how-initialisation-works) | [Experimental Setup](#experimental-setup) | [Key Results (v1 Primary)](#key-results-held-out-single-root-132-cases) | [Post-Hoc Exploratory Findings](#exploratory-post-hoc-findings-latency--http_status-only) | [Dashboard](#dashboard) | [Limitations](#limitations) | [Install & Open Dashboard](#install-and-open-the-dashboard) | [References](#project-structure-future-work-ai-disclosure-and-references)
+
+Spectrum-based fault localization (`SBFL`) and Context-Aware Root-Cause Identification (`CARE`) lose Top-1 accuracy sharply when noisy trace anomaly detectors mislabel normal or failing requests. **Soft-CARE** blends binary trace detector labels with a bounded `[0, 1]` telemetry severity clue from clean historical baselines, alongside a blinded Streamlit incident explorer and an experimental `gemini-3.5-flash-lite` explainer. Across `132` held-out single-root TrainTicket cases using dataset labels, Soft-CARE outperforms CARE at `30%` synthetic label noise (`33.64%` vs. `24.24%` Top-1, `Holm p = 0.00030`) with no significant six-level average Top-1 gain (`66.64%` vs. `65.23%`, `p = 0.21706`). Under the real Stage 1 detector, every label-based method scores about `11%` Top-1 or lower. By contrast, "Severity only" ignores detector labels and scores `51.5%` Top-1 on the same cases (a comparison noted after seeing the results). In a separate post-hoc exploratory check restricting `paper` Stage 1 detection to `latency` and `http_status` only, single-root Top-1 rises to `37.12%` (CARE) and `41.67%` (Soft-CARE), though `Severity only` (`51.52%`) still scores higher.
 
 ---
 
@@ -51,6 +53,23 @@ flowchart LR
     F --> G["Blinded Dashboard (Reveal Guard) & Experimental AI Explainer"]
 ```
 
+## How Initialisation Works
+
+Initialisation runs in two distinct stages: preparing the local dataset and streaming history caches on disk, followed by Stage 1 baseline/evidence setup before graph construction.
+
+### 1. Repository, Raw Data, and Cache Initialisation (CPU / 8 GB RAM Safe)
+1. **Raw data layout (`data/raw/A/`):** Unpacking Zenodo `A.zip` (`228,441,873` bytes, MD5 `4714d3e26bff292af37bde33c2f37277`) produces `4` healthy `uninjection` pickles (`552.49 MB`) plus `200` unique fault-injection `.pkl` files (`165` single-root microservice, `11` double-root microservice, `14` API, `10` container). [scripts/inspect_dataset.py](scripts/inspect_dataset.py) and [src/care_rca/data_loader.py](src/care_rca/data_loader.py) skip the `11` duplicate `*+*.pkl` copies inside `microservice/test/` and stream one case at a time.
+2. **Streaming historical baseline caches (`src/care_rca/history_cache.py`):** Rather than loading `552.49 MB` of `uninjection` pickles into one Pandas DataFrame, `load_or_build_all_history_caches` classifies `uninjection/{1..4}.pkl` into `2metric` (`latency, http_status`) and `9metric` layouts and executes two streaming passes one file at a time with `gc.collect()`:
+   - **Pass 1 (`_accumulate_mean_and_m2`):** Welford online `count`, `mean`, and population `std` (`ddof = 0`) per `(source, target, metric)`.
+   - **Pass 2 (`_accumulate_abs_deviation`):** Mean absolute deviation (`MAD`), scale-aware floor `floored_std = max(std, 0.01 * |mean| + 0.01)`, and `alpha_reference = MAD / floored_std`.
+   - Cached outputs are saved as `data/processed/history_cache/history_stats_2metric.json` (`27.4 KB`) and `history_stats_9metric.json` (`231.8 KB`), reused on all subsequent runs.
+3. **Fixed split initialisation:** [configs/dataset_split.json](configs/dataset_split.json) (`src/care_rca/split.py`, `seed = 42`) partitions the `200` unique cases into `60` tuning cases and `140` evaluation cases before any hyperparameter tuning or dashboard export.
+
+### 2. Stage 1 Baseline and Soft-CARE Evidence Initialisation
+1. **Per-edge metric selection (`Eq. 2`, [src/care_rca/feature_selection.py](src/care_rca/feature_selection.py)):** Compares empirical edge deviation against historical `alpha_reference` and retains metrics where `(alpha_empirical - alpha_reference) > th1 * alpha_reference` (`th1 = 0.1`). Edges absent from `uninjection` history (`used_history_fallback = True`) retain all case metrics under empirical statistics.
+2. **Detection and severity (`Algorithm 1`, [src/care_rca/anomaly_detection.py](src/care_rca/anomaly_detection.py)):** Initializes baselines per profile (`authors` uses fault-window `empirical` stats with `0.1` detection / `1e-10` severity floors; `paper` uses cached `uninjection` stats with unified `max(std, 0.01 * |mean| + 0.01)` floor). An invocation is flagged when any selected metric satisfies `|value - mean| / det_std > th2` (`th2 = 1.0`), a trace gets `trace_detector_label = 1` if any of its invocations flags, and per-metric ratios multiply into `anomaly_severity`.
+3. **Continuous evidence initialisation ([src/care_rca/soft_care.py](src/care_rca/soft_care.py)):** `prepare_soft_care_case` averages `paper`-profile `anomaly_severity` across each trace's invocations and maps it to `[0, 1]` via `evidence(T) = logistic(2.0 * (log(mean_severity_paper(T)) - 3.5))` before blending into `p(T)`.
+
 ---
 
 ## Experimental Setup
@@ -89,6 +108,37 @@ All metrics below come directly from [results/part6_heldout_results.json](result
 
 ---
 
+## Exploratory Post-Hoc Findings (`latency + http_status` Only)
+
+> **POST-HOC AND EXPLORATORY ONLY:** Frozen Soft-CARE v1 results above ([results/part6_heldout_results.json](results/part6_heldout_results.json)) remain the **primary project results**. The run below ([docs/posthoc_detector_protocol.md](docs/posthoc_detector_protocol.md), committed before execution; [scripts/run_posthoc_lat_http.py](scripts/run_posthoc_lat_http.py)) was executed once on the `140` evaluation cases after those cases had already been inspected in Parts 3–4, Part 6 v1, and Part 8, restricting `paper` Stage 1 detection (`historical`, `project_unified`, `th1 = 0.1`, `th2 = 1.0`, zero tuning) to `latency` and `http_status` only ([results/posthoc_lat_http_results.json](results/posthoc_lat_http_results.json), [results/posthoc_lat_http_tables.md](results/posthoc_lat_http_tables.md)).
+
+### Stage 1 Detector & Localization Comparison (`140` Evaluation Cases)
+
+- **Detector trace accuracy (`140` cases):** Dropping resource metrics cuts flagged traces from `78.98%` (`23` all-flagged cases) to `15.39%` (`0` all-flagged cases), lifts trace precision from `0.1043` to `0.4908`, and keeps recall at `0.8939` vs. `0.9750` (`abort` recall stays `1.0000`; `cpu` `0.9994 -> 0.8513`; `delay` `0.9219 -> 0.8186`).
+
+| Scope & Detector | Method | `R@1` (`Any` for DR) | `R@3` | `R@5` | `MAR` ↓ | `delay` `R@1` | `abort` `R@1` | `cpu` `R@1` |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Single-root (`132`; `131` MAR)** | | | | | | (`n=59`) | (`n=40`) | (`n=33`) |
+| `paper` (all metrics) | `Plain SBFL` | `0.0455` | `0.1515` | `0.2424` | `11.7023` | `0.1017` | `0.0000` | `0.0000` |
+| `paper` (all metrics) | `CARE (b=0)` | `0.0455` | `0.1439` | `0.2576` | `11.2443` | `0.1017` | `0.0000` | `0.0000` |
+| `paper` (all metrics) | `Soft-CARE v1` | `0.0682` | `0.2500` | `0.3864` | `9.1145` | `0.0847` | `0.0250` | `0.0909` |
+| `diagnostic_lat_http` | `Plain SBFL` | `0.3409` | `0.6591` | `0.7500` | `3.8855` | `0.3220` | `0.3000` | `0.4242` |
+| `diagnostic_lat_http` | `CARE (b=0)` | `0.3712` | `0.6439` | `0.7727` | `3.7710` | `0.3729` | `0.3250` | `0.4242` |
+| `diagnostic_lat_http` | `Soft-CARE v1` | `0.4167` | `0.7348` | `0.8030` | `3.4198` | `0.3729` | `0.3500` | `0.5758` |
+| *Reference (ignores labels)* | `Severity only (b=1)` | **`0.5152`** | `0.7348` | **`0.8409`** | **`3.0534`** | **`0.4237`** | **`0.3750`** | **`0.8485`** |
+| **Double-root (`8` cases, separate)** | | | | | | (`n=2`) | (`n=0`) | (`n=6`) |
+| `paper` (all metrics) | `Plain SBFL` / `CARE` / `Soft-CARE` | `0.0000` / `0.0000` / `0.2500` | `0.125` / `0.125` / `0.500` | `0.375` / `0.500` / `0.625` | `9.44` / `9.13` / `7.69` | `0.00` / `0.00` / `0.00` | — | `0.00` / `0.00` / `0.33` |
+| `diagnostic_lat_http` | `Plain SBFL` | `0.5000` (`FR@2 0.25`) | `0.8750` | `1.0000` | `3.1875` | `0.0000` | — | `0.6667` |
+| `diagnostic_lat_http` | `CARE (b=0)` | `0.6250` (`FR@2 0.25`) | `0.8750` | `1.0000` | `3.3750` | `1.0000` | — | `0.5000` |
+| `diagnostic_lat_http` | `Soft-CARE v1` | `0.7500` (`FR@2 0.125`) | `1.0000` | `1.0000` | `3.0000` | `0.5000` | — | `0.8333` |
+| *Reference (ignores labels)* | `Severity only (b=1)` | **`0.8750`** (`FR@2 0.25`) | `1.0000` | `1.0000` | **`2.5000`** | `0.5000` | — | **`1.0000`** |
+
+### Fixed/Broken Transitions and Comparison Against `Severity only`
+- **Single-root & double-root transitions (`diagnostic_lat_http` vs. `paper`):** `Plain SBFL` fixed `40` single-root (`1` broken: `verification-code_delay_1025`, net `+39`) and `4` double-root (`0` broken); `CARE` fixed `44` single-root (`1` broken: `verification-code_delay_1014`, net `+43`) and `5` double-root (`0` broken); `Soft-CARE v1` fixed `46` single-root (`0` broken, net `+46`) and `4` double-root (`0` broken). All three single-root `R@1` and `MAR` gains are significant under paired permutation tests (`Holm p = 0.00003`, `3`-test family).
+- **`Severity only` still outperforms label-based methods:** Within `diagnostic_lat_http`, `Soft-CARE v1 - CARE` (`+0.0455` `R@1`, `95% CI [-0.0152, +0.1061]`, `p = 0.21008`) is not statistically significant, whereas **`Severity only` (`0.5152`) still beats `CARE` (`-0.1439`, `Holm p = 0.01892`) and `Soft-CARE v1` (`-0.0985`, `raw p = 0.03584`, `Holm p = 0.10752`)**, driven primarily by `cpu` faults (`0.8485` vs. `0.4242` / `0.5758`).
+
+---
+
 ## Dashboard
 
 ![Soft-CARE Root-Cause Explorer](docs/images/dashboard.png)
@@ -110,46 +160,78 @@ All metrics below come directly from [results/part6_heldout_results.json](result
 
 ## Reproducing the Results
 
-### Clone and Setup (`.venv`, Python 3.11 required)
+### Install and Open the Dashboard
 
-`pyproject.toml` requires Python `>=3.11,<3.12`. Explicitly invoke Python 3.11 so default Python 3.12/3.13 installs do not fail during `pip install`:
+Verified from a fresh clone in a temporary directory (`%TEMP%\sc_dash_test\Soft-CARE-`):
 
-```powershell
-git clone https://github.com/Hitesh-kumar06/Soft-CARE-.git
-cd Soft-CARE-
+- **Requirements & disk space:**
+  - **Python:** `>=3.11,<3.12` (verified on `Python 3.11.9`; `pyproject.toml` rejects Python `3.12`/`3.13`).
+  - **Git:** Any recent CLI build (verified on `git version 2.53.0.windows.1`).
+  - **Disk space:** `671.60 MB` measured in our fresh clone (`35.03 MB` working tree + `4.78 MB` `.git` + `631.79 MB` `.venv`). *(Add `217.86 MB` for `A.zip` plus `790.43 MB` extracted `data/raw/A/` only if you download the raw dataset to re-run Stage 1–4 pipelines or re-export payloads.)*
+  - **Saved results vs. raw dataset:** **The dashboard does NOT need `data/raw/A/`.** It reads only the pre-exported files already tracked in Git under [results/dashboard/](results/dashboard/) (`143` files, `25.7 MB`) and [results/part6_heldout_results.json](results/part6_heldout_results.json).
 
-& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv
-.\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-```
+- **Clone, virtual environment, and install (Windows PowerShell):**
+  *(Use a short directory path on Windows, such as `C:\sc`, to avoid Windows path-length errors during installation.)*
 
-### Run Tests
+  ```powershell
+  git clone https://github.com/Hitesh-kumar06/Soft-CARE-.git
+  cd Soft-CARE-
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -v
-```
+  & "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv
+  .\.venv\Scripts\python.exe --version
+  .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+  ```
 
-On a fresh clone (without gitignored `data/raw/A/` or `reference_care/`), `51` tests pass and `8` raw/reference integration tests skip cleanly (`1` slow 200-case equivalence test deselected via `-k`).
+- **Clone, virtual environment, and install (macOS / Linux):**
 
-### Open the Dashboard and Regenerate the Results Chart
+  ```bash
+  git clone https://github.com/Hitesh-kumar06/Soft-CARE-.git
+  cd Soft-CARE-
 
-```powershell
-.\.venv\Scripts\python.exe scripts/plot_heldout_top1_chart.py
-.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py
-```
+  python3.11 -m venv .venv
+  ./.venv/bin/python --version
+  ./.venv/bin/python -m pip install -e ".[dev]"
+  ```
 
-Open the local URL printed by Streamlit (typically `http://localhost:8501`).
+- **Run the non-raw unit tests (optional verification):**
 
-### Optional: Re-export from Raw `.pkl` Data or Run Experimental AI Explainer
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q
+  ```
 
-Re-running full tuning/held-out pipelines or dashboard exports requires extracting `A.zip` from Zenodo (`MD5 4714d3e26bff292af37bde33c2f37277`) into `data/raw/A/`:
+  In our fresh clone (without gitignored `data/raw/A/` or `reference_care/`), this returned `51 passed, 8 skipped, 1 deselected in 22.38s`.
+
+- **Run the dashboard and address to open:**
+
+  ```powershell
+  # Windows PowerShell (macOS/Linux: ./.venv/bin/python -m streamlit run app/dashboard.py)
+  .\.venv\Scripts\python.exe -m streamlit run app/dashboard.py
+  ```
+
+  Open the **Local URL** printed by Streamlit: **`http://localhost:8501`** (on our fresh clone probe with `--server.port 8512`, `/_stcore/health` returned `200:ok` and `/` returned `200`). To regenerate the summary chart beforehand, run `.\.venv\Scripts\python.exe scripts/plot_heldout_top1_chart.py`.
+
+- **Optional AI explainer (`.env` key vs. no-key behavior):**
+  - The key name read by `load_api_key_from_env` is **`GEMINI_API_KEY`** (set inside a gitignored `.env` file in the repo root as `GEMINI_API_KEY=your_key`, or exported as an environment variable).
+  - **Without a key:** [app/dashboard.py](app/dashboard.py) hides live Gemini mode and runs only **`"Fake / offline tester (not a real model)"`**, printing a warning banner (`"Offline / fake test answer (not a real model — excluded from the 20 evaluation scores)."`). Even with a key set, live `gemini-3.5-flash-lite` requests execute only after checking the confirmation box next to `Generate explanation`.
+
+- **Troubleshooting (possible causes):**
+  - **`credentials.toml` `PermissionError` or welcome email prompt (`Email:`):** Observed in our fresh-clone probe when a restricted sandbox blocked `C:\Users\<user>\.streamlit\credentials.toml` (`PermissionError: [Errno 13]` / `[WinError 5]`), pausing Streamlit at its `Email:` prompt before binding the port. **Fix:** Run in a normal writable shell outside restricted sandboxes, press `Enter` at the `Email:` prompt (or pre-create `~/.streamlit/credentials.toml`), or launch with `STREAMLIT_BROWSER_GATHER_USAGE_STATS=false` / `--browser.gatherUsageStats false` in a writable environment.
+  - **Wrong Python (`Requires-Python >=3.11,<3.12` or `infomap` wheel/build failure):** Remove `.venv` and recreate it explicitly with Python `3.11` (`python3.11 -m venv .venv` on macOS/Linux or `$env:LOCALAPPDATA\Programs\Python\Python311\python.exe` on Windows); confirm `python --version` inside `.venv` reports `3.11.x`.
+  - **Missing packages (`ModuleNotFoundError: No module named 'care_rca'` or `'streamlit'`):** Invoke modules through the `.venv` interpreter (`.\.venv\Scripts\python.exe -m ...` or `./.venv/bin/python -m ...`), not global Python, and re-run `pip install -e ".[dev]"`. On Windows, if `pip install` fails with `WinError 206` path-length errors, move the clone to a shorter path (e.g., `C:\sc`).
+  - **Busy port (`Port 8501 is already in use`):** Pass `--server.port 8512` (verified in our probe) to `streamlit run app/dashboard.py --server.port 8512` and open `http://localhost:8512`, or stop the existing Streamlit process.
+  - **Blank page:** Open `http://localhost:8501` directly rather than `0.0.0.0`, confirm `.streamlit/config.toml` is present, and hard-refresh (`Ctrl+Shift+R`).
+  - **Missing `results` folder (`Saved dashboard files not found`):** Run Streamlit from inside the `Soft-CARE-` root directory and verify [results/dashboard/incident_index.json](results/dashboard/incident_index.json) and [results/part6_heldout_results.json](results/part6_heldout_results.json) exist (`git checkout -- results/` restores tracked exports, or re-export from `data/raw/A/` using the commands below).
+
+### Optional: Re-export from Raw `.pkl` Data or Run Experimental Explainer CLI
+
+Re-running full tuning/held-out pipelines (`scripts/run_part6_tuning.py`, `scripts/run_part6_heldout.py`, `scripts/run_posthoc_lat_http.py`) or dashboard exports requires extracting `A.zip` from Zenodo (`MD5 4714d3e26bff292af37bde33c2f37277`) into `data/raw/A/`:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/export_dashboard_data.py
 .\.venv\Scripts\python.exe scripts/export_part8_suspect_evidence.py
 ```
 
-By default, `scripts/evaluate_part8_explainer.py --mode fake` and the dashboard run an offline test stub (`excluded_from_scores = true`). To call `gemini-3.5-flash-lite`, add `GEMINI_API_KEY=...` to a local gitignored `.env` file and run with `--mode gemini --allow-live-api`.
+Running `.\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake` evaluates offline without an API key; pass `--mode gemini --allow-live-api` only when `GEMINI_API_KEY` is configured in `.env`.
 
 ---
 
