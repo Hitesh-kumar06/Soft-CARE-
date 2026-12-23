@@ -199,7 +199,7 @@ Verified from a fresh clone in a temporary directory (`%TEMP%\sc_dash_test\Soft-
   .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q
   ```
 
-  In our fresh clone (without gitignored `data/raw/A/` or `reference_care/`), this returned `51 passed, 8 skipped, 1 deselected in 22.38s`.
+  In a fresh clone of `main` (without gitignored `data/raw/A/` or `reference_care/`), this returned `53 passed, 8 skipped, 1 deselected in 24.61s`.
 
 - **Run the dashboard and address to open:**
 
@@ -215,10 +215,10 @@ Verified from a fresh clone in a temporary directory (`%TEMP%\sc_dash_test\Soft-
   - **Without a key:** [app/dashboard.py](app/dashboard.py) hides live Gemini mode and runs only **`"Fake / offline tester (not a real model)"`**, printing a warning banner (`"Offline / fake test answer (not a real model — excluded from the 20 evaluation scores)."`). Even with a key set, live `gemini-3.5-flash-lite` requests execute only after checking the confirmation box next to `Generate explanation`.
 
 - **Troubleshooting (possible causes):**
-  - **`credentials.toml` `PermissionError` or welcome email prompt (`Email:`):** Observed in our fresh-clone probe when a restricted sandbox blocked `C:\Users\<user>\.streamlit\credentials.toml` (`PermissionError: [Errno 13]` / `[WinError 5]`), pausing Streamlit at its `Email:` prompt before binding the port. **Fix:** Run in a normal writable shell outside restricted sandboxes, press `Enter` at the `Email:` prompt (or pre-create `~/.streamlit/credentials.toml`), or launch with `STREAMLIT_BROWSER_GATHER_USAGE_STATS=false` / `--browser.gatherUsageStats false` in a writable environment.
+  - **`credentials.toml` `PermissionError` or welcome email prompt (`Email:`):** Observed in our fresh-clone probe when a restricted sandbox blocked `C:\Users\<user>\.streamlit\credentials.toml` (`PermissionError: [Errno 13]` / `[WinError 5]`), pausing Streamlit at its `Email:` prompt before binding the port. **Fix:** Run `.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py --server.headless true` in a normal writable shell (verified with an empty temporary home directory to bypass the prompt without touching `credentials.toml`), then open `http://localhost:8501` manually, or press `Enter` at the `Email:` prompt.
   - **Wrong Python (`Requires-Python >=3.11,<3.12` or `infomap` wheel/build failure):** Remove `.venv` and recreate it explicitly with Python `3.11` (`python3.11 -m venv .venv` on macOS/Linux or `$env:LOCALAPPDATA\Programs\Python\Python311\python.exe` on Windows); confirm `python --version` inside `.venv` reports `3.11.x`.
   - **Missing packages (`ModuleNotFoundError: No module named 'care_rca'` or `'streamlit'`):** Invoke modules through the `.venv` interpreter (`.\.venv\Scripts\python.exe -m ...` or `./.venv/bin/python -m ...`), not global Python, and re-run `pip install -e ".[dev]"`. On Windows, if `pip install` fails with `WinError 206` path-length errors, move the clone to a shorter path (e.g., `C:\sc`).
-  - **Busy port (`Port 8501 is already in use`):** Pass `--server.port 8512` (verified in our probe) to `streamlit run app/dashboard.py --server.port 8512` and open `http://localhost:8512`, or stop the existing Streamlit process.
+  - **Busy port (`Port 8501 is already in use`):** Run `.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py --server.port 8512` and open `http://localhost:8512`, or stop the existing Streamlit process.
   - **Blank page:** Open `http://localhost:8501` directly rather than `0.0.0.0`, confirm `.streamlit/config.toml` is present, and hard-refresh (`Ctrl+Shift+R`).
   - **Missing `results` folder (`Saved dashboard files not found`):** Run Streamlit from inside the `Soft-CARE-` root directory and verify [results/dashboard/incident_index.json](results/dashboard/incident_index.json) and [results/part6_heldout_results.json](results/part6_heldout_results.json) exist (`git checkout -- results/` restores tracked exports, or re-export from `data/raw/A/` using the commands below).
 
