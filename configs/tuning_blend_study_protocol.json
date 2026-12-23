@@ -1,0 +1,53 @@
+{
+  "experiment_id": "tuning_blend_study_v1_followup",
+  "status": "DESCRIPTIVE_TUNING_ONLY_DO_NOT_REPLACE_V1",
+  "frozen_v1_untouched_note": "Frozen Soft-CARE v1 (authors ranking profile, b=0.25, m=3.5, s=2.0) and all results/part6_* and configs/part6_* files remain completely untouched as the primary project results. Results from this tuning study are descriptive only: no setting will be selected as a new winner or replace v1.",
+  "held_out_protection_note": "Held-out evaluation cases (140 cases in split.evaluation) will not be touched, loaded, or evaluated in this experiment.",
+  "tuning_optimism_note": "Frozen v1 parameters (b=0.25, m=3.5, s=2.0) were originally tuned on these 60 tuning cases, so comparisons involving v1 on these 60 cases are optimistic.",
+  "scope_note": "Findings describe performance within the tested grid on the 60 tuning cases only (this shows within the tested grid rather than proving general optimality).",
+  "split_path": "configs/dataset_split.json",
+  "partition_used": "tuning",
+  "held_out_partition_untouched": "evaluation",
+  "tuning_case_count": 60,
+  "single_root_tuning_cases": 57,
+  "double_root_tuning_cases": 3,
+  "seeds": [101, 202, 303, 404, 505],
+  "noise_levels": [0.0, 0.05, 0.1, 0.15, 0.2, 0.3],
+  "base_label_source": "dataset_label",
+  "blend_values": [0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0],
+  "main_grid": {
+    "ranking_profile": "paper",
+    "paper_profile_label": "as currently implemented, before the archived Stage 1 comparison",
+    "evidence_severity_source": "paper",
+    "severity_mode": "full_double_count",
+    "risk_factor": "ochiai",
+    "tie_tolerance": 1e-12,
+    "headline_rank": "worst_case_rank",
+    "midpoint_values": [0.5, 2.5, 5.5],
+    "steepness_values": [0.25, 1.0, 4.0],
+    "anchors": [
+      {"label": "v1_anchor", "midpoint": 3.5, "steepness": 2.0}
+    ],
+    "detectors": ["paper", "diagnostic_lat_http"]
+  },
+  "authors_comparison_run": {
+    "description": "Small second run at frozen v1 (midpoint=3.5, steepness=2.0) under the authors ranking profile across all 7 blend values for comparison with v1.",
+    "ranking_profile": "authors",
+    "evidence_severity_source": "paper",
+    "severity_mode": "full_double_count",
+    "risk_factor": "ochiai",
+    "tie_tolerance": 1e-12,
+    "headline_rank": "worst_case_rank",
+    "midpoint": 3.5,
+    "steepness": 2.0,
+    "blend_values": [0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0],
+    "detectors": ["authors", "paper", "diagnostic_lat_http"]
+  },
+  "statistics": {
+    "seed_spread": "report min, max, and sample/population std across the 5 seeds per noisy condition",
+    "bootstrap_ci_level": 0.95,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "beat_both_rule": "A blended cell (0 < blend < 1) is marked as beating both CARE (blend=0) and Severity only (blend=1) only if against BOTH comparators: (1) paired 95% bootstrap CI of per-case differences excludes zero (ci_low > 0 for R@1; ci_high < 0 for MAR), OR (2) mean R@1 gain >= 0.05."
+  }
+}
