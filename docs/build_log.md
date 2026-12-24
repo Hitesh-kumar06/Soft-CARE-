@@ -1442,3 +1442,38 @@ Read-only inline checks over `split.tuning` verified `57` single-root + `3` doub
    Dropping drifted resource metrics (`mem_*`, `cpu_use`, `net_*`) removed `23` all-flagged cases and raised Stage 1 trace precision nearly `5x` (`0.1043 -> 0.4908`) while preserving `0.8939` recall (`1.0000` on `abort`).
 3. **Why does `Severity only` still beat `CARE` and `Soft-CARE` under `diagnostic_lat_http`?**
    `diagnostic_lat_http` misses `15%` of `cpu` traces (`recall = 0.8513`) and still flags `46%` overall (`precision = 0.4908`, `12.55%` flagged on `cpu`), whereas `Severity only` uses `paper` continuous 9-metric severity (`cpu` `R@1 = 0.8485` vs. `CARE 0.4242`, `Holm p = 0.01892` for `CARE - Severity only`).
+
+
+## Task 37: Descriptive Tuning-Only Blend & Sensitivity Study (Option B, 60 Tuning Cases)
+
+### 1. What was built and which files changed
+- Committed protocol first: [configs/tuning_blend_study_protocol.json](configs/tuning_blend_study_protocol.json) (commit `f6b72a5`). Left `src/care_rca/` and frozen Soft-CARE v1 configs/results untouched; left all `140` held-out evaluation cases untouched.
+- Added [scripts/run_tuning_blend_study.py](scripts/run_tuning_blend_study.py): ordered checkpointed 2-worker runner over the `60` tuning cases (`57` single-root observable, `3` double-root) and `5` seeds (`101, 202, 303, 404, 505`), generating `68` per-setting JSON checkpoints under `results/tuning_blend_study_checkpoints/` and aggregating `results/tuning_blend_study_results.json` and `results/tuning_blend_study_tables.md`.
+- Added [scripts/plot_tuning_blend_heatmap.py](scripts/plot_tuning_blend_heatmap.py): renders [docs/images/tuning_blend_noise_heatmap.png](docs/images/tuning_blend_noise_heatmap.png) (paper `m=3.5, s=2.0` anchor panel and optimistic authors `m=3.5, s=2.0` comparison panel).
+- Added [tests/test_tuning_blend_study.py](tests/test_tuning_blend_study.py): `3` unit tests verifying tuning-split isolation, strict vs. raw `beat_both` rules, and synthetic heatmap rendering.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: To map Soft-CARE's sensitivity across `blend` (`0.00–1.00`), `midpoint` (`0.5, 2.5, 5.5` plus anchor `3.5`), and `steepness` (`0.25, 1.0, 4.0` plus anchor `2.0`) under the `paper` profile (`as currently implemented, before the archived Stage 1 comparison`) alongside an optimistic `authors` anchor comparison (`m=3.5, s=2.0`), using paired `10,000`-resample bootstrap intervals (seed `2026`) and strict beat-both criteria. Per-setting checkpoints and priority ordering ensured informative baselines and the anchor finished early and safely on 8 GB RAM (`137.88 MB` parent peak, `455.94 MB` max worker peak; total wall clock `5778.76s` / `1h 37m 9s`).
+- **Alternative rejected**: Replacing frozen Soft-CARE v1 or re-tuning on all `200` cases, which would contaminate the frozen held-out evaluation.
+
+### 3. How the data flows, in simple English
+`run_tuning_blend_study.py` loads `configs/dataset_split.json` (`tuning` IDs only) and `configs/tuning_blend_study_protocol.json`, runs informative CARE/Severity-only/anchor checkpoints before the remaining `(midpoint, steepness)` grid cells in a 2-worker pool, computes per-case `Top-1` (`R@1`) and `MAR`, bootstrap `95%` CIs, seed ranges, and strict/raw beat-both flags into `results/tuning_blend_study_results.json` and `results/tuning_blend_study_tables.md`, and `plot_tuning_blend_heatmap.py` draws the heatmap PNG.
+
+### 4. Command to test and expected output
+- Unit tests: `.\.venv\Scripts\python.exe -m pytest tests/test_tuning_blend_study.py -v` -> `3 passed in 1.88s`.
+- Fast suite: `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q` -> `64 passed, 1 deselected in 17.97s`.
+- Sweep (resumable command): `.\.venv\Scripts\python.exe scripts/run_tuning_blend_study.py --workers 2` -> `68/68` checkpoints completed in `5778.76s` (last line `[65/65] paper__b0.9_m5.5_s4.0 (188.92s CPU) | elapsed=96.1m | ETA=0.0m | peak=451.96MB`).
+- Heatmap: `.\.venv\Scripts\python.exe scripts/plot_tuning_blend_heatmap.py` -> `Saved heatmap to docs\images\tuning_blend_noise_heatmap.png`.
+
+### 5. What could break
+- Under the `paper` profile (`61` settings across `10` `(midpoint, steepness)` pairs), `0` cells pass the strict beat-both rule (`18` raw-only), and `CARE (b=0)` achieves the highest 6-noise average single-root `R@1 = 0.7772` (`MAR = 1.762`), while `Severity only (b=1)` reaches `0.456–0.474` on `paper` and `0.474` on `diagnostic_lat_http` (where `m5.5, s=1.0, b=0.90` gets raw-only `0.4912` vs CARE `0.4386` and SevOnly `0.4737`).
+- Under `authors` (`m=3.5, s=2.0`, optimistic v1 comparison), only `1` cell is strictly beat-both (`b=0.75`, `diagnostic_lat_http`: `0.6316` vs CARE `0.4561` `[+0.0526, +0.3158]` and SevOnly `0.5789` `[-0.0175, +0.1228]`), with `4` raw-only cells (`b=0.10/0.25` at `15%–20%` noise).
+- Double-root results cover only `3` tuning cases and `paper` `real_paper` Stage 1 results remain subject to the archived Stage 1 comparison.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did `0` blended cells pass the strict beat-both rule under the `paper` profile?**
+   Under `paper`, `CARE (b=0)` already holds higher `R@1` from `0%` (`0.965`) through `30%` noise (`0.551`) while `paper` `Severity only (b=1)` reaches only `0.456–0.474`, so blending toward severity pulls accuracy down except in tiny `10%–15%` noise or `lat+http` gains (`+0.7` to `+2.1` pp) whose paired bootstrap CIs cross zero.
+2. **Why does the `authors` comparison show one strict beat-both cell while `paper` shows none?**
+   On `diagnostic_lat_http` under `authors`, `CARE (0.4561)` and `Severity only (0.5789)` are complementary enough that `b=0.75` reaches `0.6316` (`+17.5` pp over CARE, exceeding the `>= +5 pp` margin over both comparators), whereas `paper` CARE (`0.4386`) and SevOnly (`0.4737`) leave much less complementary headroom.
+3. **Why must v1 comparisons on these `60` cases be labelled optimistic?**
+   Because frozen Soft-CARE v1 (`b=0.25, m=3.5, s=2.0`, reproducing `avg6_R1 = 0.7491`) was originally selected on these same `60` tuning cases, so evaluating it here reflects in-sample tuning performance rather than an unseen held-out test.
