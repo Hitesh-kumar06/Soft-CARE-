@@ -1,0 +1,2142 @@
+{
+  "slice_id": "soft_care_frozen__n0.00__s101",
+  "group": "noisy",
+  "method_id": "soft_care_frozen",
+  "noise_rate": 0.0,
+  "seed": 101,
+  "detector_name": null,
+  "blend": 0.25,
+  "midpoint": 3.5,
+  "steepness": 2.0,
+  "ranking_profile": "paper",
+  "evidence_source": "paper",
+  "severity_mode": "full_double_count",
+  "cases": [
+    {
+      "case_id": "admin-order_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        8
+      ],
+      "dense_ranks": [
+        8
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "assurance+seat_cpu_1021",
+      "category": "double_roots",
+      "fault_type": "cpu",
+      "is_double_root": true,
+      "worst_ranks": [
+        1,
+        10
+      ],
+      "dense_ranks": [
+        1,
+        10
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "assurance_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "assurance_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "assurance_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "assurance_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        5
+      ],
+      "dense_ranks": [
+        5
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "assurance_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "auth_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "auth_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic+train_cpu_1021",
+      "category": "double_roots",
+      "fault_type": "cpu",
+      "is_double_root": true,
+      "worst_ranks": [
+        1,
+        2
+      ],
+      "dense_ranks": [
+        1,
+        2
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "basic+train_delay_1021",
+      "category": "double_roots",
+      "fault_type": "delay",
+      "is_double_root": true,
+      "worst_ranks": [
+        5,
+        8
+      ],
+      "dense_ranks": [
+        5,
+        8
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "basic_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_abort_1023",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        5
+      ],
+      "dense_ranks": [
+        5
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_delay_0414",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        4
+      ],
+      "dense_ranks": [
+        4
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_delay_0415",
+      "category": "container",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_delay_0420",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        2
+      ],
+      "dense_ranks": [
+        2
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "basic_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "cancel_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "cancel_abort_1023",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "cancel_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "cancel_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "cancel_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        23
+      ],
+      "dense_ranks": [
+        23
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "cancel_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "cancel_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "config_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "config_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        5
+      ],
+      "dense_ranks": [
+        5
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "config_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "config_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "contacts_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "contacts_cpu_1014",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "contacts_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "contacts_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        2
+      ],
+      "dense_ranks": [
+        2
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food+seat_cpu_1017",
+      "category": "double_roots",
+      "fault_type": "cpu",
+      "is_double_root": true,
+      "worst_ranks": [
+        1,
+        7
+      ],
+      "dense_ranks": [
+        1,
+        7
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "food-map_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food-map_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food-map_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food-map_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        20
+      ],
+      "dense_ranks": [
+        20
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food-map_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        9
+      ],
+      "dense_ranks": [
+        9
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food_cpu_1014",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "food_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "inside-payment_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "inside-payment_cpu_1014",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "inside-payment_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "notification_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "notification_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "notification_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order-other+assurance_cpu_1021",
+      "category": "double_roots",
+      "fault_type": "cpu",
+      "is_double_root": true,
+      "worst_ranks": [
+        3,
+        1
+      ],
+      "dense_ranks": [
+        3,
+        1
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "order-other_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order-other_abort_1023",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order-other_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order-other_delay_0414",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order-other_delay_0420",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        7
+      ],
+      "dense_ranks": [
+        7
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order-other_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_abort_1023",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "order_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "payment_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "payment_cpu_1014",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "payment_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "payment_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "payment_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "payment_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "preserve_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "preserve_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "preserve_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "preserve_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "preserve_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "price+admin-order_cpu_1021",
+      "category": "double_roots",
+      "fault_type": "cpu",
+      "is_double_root": true,
+      "worst_ranks": [
+        5,
+        1
+      ],
+      "dense_ranks": [
+        5,
+        1
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "price_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        2
+      ],
+      "dense_ranks": [
+        2
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "price_abort_1024",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "price_cpu_1014",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "price_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "price_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "route-plan_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "route-plan_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "route_abort_1024",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "route_cpu_1014",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "route_delay_0414",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "route_delay_0415",
+      "category": "container",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "route_delay_0421",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "seat_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "seat_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "seat_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "seat_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "security_abort_1023",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "security_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "security_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "security_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "security_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "station+basic_delay_1021",
+      "category": "double_roots",
+      "fault_type": "delay",
+      "is_double_root": true,
+      "worst_ranks": [
+        4,
+        1
+      ],
+      "dense_ranks": [
+        4,
+        1
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "station_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        2
+      ],
+      "dense_ranks": [
+        2
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "station_abort_1023",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "station_delay_0421",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        12
+      ],
+      "dense_ranks": [
+        12
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "station_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "ticketinfo_abort_1024",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "ticketinfo_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "ticketinfo_delay_0414",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "ticketinfo_delay_0421",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "ticketinfo_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        2
+      ],
+      "dense_ranks": [
+        2
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "ticketinfo_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "train_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "train_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "train_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "train_delay_0415",
+      "category": "container",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        12
+      ],
+      "dense_ranks": [
+        12
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "train_delay_0430",
+      "category": "container",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        18
+      ],
+      "dense_ranks": [
+        18
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "train_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "train_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel-plan_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel-plan_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel-plan_delay_0430",
+      "category": "container",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        7
+      ],
+      "dense_ranks": [
+        7
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel_delay_0415",
+      "category": "container",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "travel_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "user+verification-code_cpu_1021",
+      "category": "double_roots",
+      "fault_type": "cpu",
+      "is_double_root": true,
+      "worst_ranks": [
+        3,
+        1
+      ],
+      "dense_ranks": [
+        3,
+        1
+      ],
+      "tied_counts": [
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "user_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "user_abort_1015",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "user_cpu_1012",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "user_delay_0421",
+      "category": "api",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "user_delay_0430",
+      "category": "container",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        null
+      ],
+      "dense_ranks": [
+        null
+      ],
+      "tied_counts": [
+        null
+      ]
+    },
+    {
+      "case_id": "user_delay_1010",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "user_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "user_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "verification-code_abort_1011",
+      "category": "microservice",
+      "fault_type": "abort",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "verification-code_cpu_1016",
+      "category": "microservice",
+      "fault_type": "cpu",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "verification-code_delay_1014",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        1
+      ],
+      "dense_ranks": [
+        1
+      ],
+      "tied_counts": [
+        0
+      ]
+    },
+    {
+      "case_id": "verification-code_delay_1025",
+      "category": "microservice",
+      "fault_type": "delay",
+      "is_double_root": false,
+      "worst_ranks": [
+        3
+      ],
+      "dense_ranks": [
+        3
+      ],
+      "tied_counts": [
+        0
+      ]
+    }
+  ],
+  "elapsed_seconds": 27.84,
+  "worker_peak_memory_mb": 660.14
+}

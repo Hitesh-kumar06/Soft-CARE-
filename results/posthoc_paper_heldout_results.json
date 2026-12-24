@@ -1,0 +1,3809 @@
+{
+  "protocol": {
+    "experiment_id": "posthoc_paper_profile_heldout_v1_params",
+    "status": "POST_HOC_HELD_OUT_PAPER_PROFILE",
+    "posthoc_note": "POST-HOC AND EXPLORATORY ONLY: The 140 evaluation cases in configs/dataset_split.json (132 single-root with 131 observable + user_delay_0430, and 8 double-root) were previously seen in Parts 3-4, Part 6 v1, Part 8, and the latency+http_status post-hoc run. Frozen Soft-CARE v1 under the authors ranking profile (results/part6_heldout_results.json) remains untouched as the primary v1 result.",
+    "reporting_commitment": "Every method (plain_sbfl, care_blend_0, soft_care_frozen, severity_only) and every condition (all 6 synthetic noise levels, real_paper, and diagnostic_lat_http) will be reported in full, whatever the results show.",
+    "archived_stage1_caveat": "The paper profile is evaluated as currently implemented, before comparison against the archived Stage 1 files (NewLabeld_alpha_final). Results may change after the archived Stage 1 comparison and would then be rerun.",
+    "profile_comparison_rule": "Includes a side-by-side table comparing authors-profile (frozen Soft-CARE v1 from results/part6_heldout_results.json) and paper-profile results across the same 140 cases, with no claim about which profile is correct.",
+    "split_path": "configs/dataset_split.json",
+    "partition_used": "evaluation",
+    "authors_reference_results_path": "results/part6_heldout_results.json",
+    "held_out_case_count": 140,
+    "single_root_cases": 132,
+    "observable_single_root_cases": 131,
+    "unobservable_single_root_cases": [
+      "user_delay_0430"
+    ],
+    "double_root_cases": 8,
+    "noise_levels": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.3
+    ],
+    "seeds": [
+      101,
+      202,
+      303,
+      404,
+      505
+    ],
+    "base_label_source": "dataset_label",
+    "paper_profile_config": {
+      "blend": 0.25,
+      "midpoint": 3.5,
+      "steepness": 2.0,
+      "ranking_profile": "paper",
+      "evidence_severity_source": "paper",
+      "severity_mode": "full_double_count",
+      "risk_factor": "ochiai",
+      "tie_tolerance": 1e-12,
+      "headline_rank": "worst_case_rank"
+    },
+    "methods": [
+      "plain_sbfl",
+      "care_blend_0",
+      "soft_care_frozen",
+      "severity_only"
+    ],
+    "real_detector_conditions": [
+      "paper",
+      "diagnostic_lat_http"
+    ],
+    "checkpoint_design": {
+      "care_blend_0_slices": 28,
+      "soft_care_frozen_slices": 28,
+      "severity_only_slices": 1,
+      "plain_sbfl_combined_slices": 1,
+      "total_checkpoint_slices": 58
+    },
+    "metric_population_rules": {
+      "recall_at_k": "all_132_single_root_cases_user_delay_0430_counts_as_miss",
+      "mar": "131_observable_single_root_cases"
+    },
+    "statistics": {
+      "bootstrap_ci_level": 0.95,
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026,
+      "paired_test": "two_sided_paired_sign_flip_permutation_on_per_case_seed_averaged_differences",
+      "permutation_resamples": 100000,
+      "permutation_seed": 2026,
+      "multiple_testing_correction": "holm_bonferroni",
+      "holm_family_per_metric": "all_12_tests_together_6_noise_levels_x_2_baselines_care_and_plain_sbfl"
+    }
+  },
+  "counts": {
+    "total_heldout": 140,
+    "single_root": 132,
+    "observable_single_root": 131,
+    "double_root": 8
+  },
+  "single_root_main": {
+    "by_noise": {
+      "0.00": {
+        "plain_sbfl": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.8409090909090909,
+            "ci_low": 0.7727272727272727,
+            "ci_high": 0.9015151515151515
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.9393939393939394,
+            "ci_low": 0.8939393939393939,
+            "ci_high": 0.9772727272727273
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9696969696969697,
+            "ci_low": 0.9393939393939394,
+            "ci_high": 0.9924242424242424
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 1.4122137404580153,
+            "ci_low": 1.1982824427480934,
+            "ci_high": 1.6946564885496183
+          }
+        },
+        "care_blend_0": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.8560606060606061,
+            "ci_low": 0.7954545454545454,
+            "ci_high": 0.9166666666666666
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.9545454545454546,
+            "ci_low": 0.9166666666666666,
+            "ci_high": 0.9848484848484849
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9696969696969697,
+            "ci_low": 0.9393939393939394,
+            "ci_high": 0.9924242424242424
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 1.366412213740458,
+            "ci_low": 1.1755725190839694,
+            "ci_high": 1.6106870229007633
+          }
+        },
+        "soft_care_frozen": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.7878787878787878,
+            "ci_low": 0.7196969696969697,
+            "ci_high": 0.8560606060606061
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.8939393939393939,
+            "ci_low": 0.8409090909090909,
+            "ci_high": 0.9393939393939394
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9242424242424242,
+            "ci_low": 0.8787878787878788,
+            "ci_high": 0.9696969696969697
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.1068702290076335,
+            "ci_low": 1.5801526717557253,
+            "ci_high": 2.7251908396946565
+          }
+        },
+        "severity_only": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.45454545454545453,
+            "ci_low": 0.3712121212121212,
+            "ci_high": 0.5378787878787878
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.6590909090909091,
+            "ci_low": 0.5757575757575758,
+            "ci_high": 0.7424242424242424
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.7575757575757576,
+            "ci_low": 0.6818181818181818,
+            "ci_high": 0.8257575757575758
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 4.297709923664122,
+            "ci_low": 3.3740458015267176,
+            "ci_high": 5.297709923664122
+          }
+        }
+      },
+      "0.05": {
+        "plain_sbfl": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.8287878787878789,
+            "ci_low": 0.7651136363636367,
+            "ci_high": 0.8894318181818176
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.9363636363636363,
+            "ci_low": 0.8939393939393939,
+            "ci_high": 0.9712499999999995
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9606060606060607,
+            "ci_low": 0.9257575757575758,
+            "ci_high": 0.9893939393939394
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 1.4961832061068703,
+            "ci_low": 1.2473282442748093,
+            "ci_high": 1.7984732824427483
+          }
+        },
+        "care_blend_0": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.8136363636363637,
+            "ci_low": 0.7545454545454545,
+            "ci_high": 0.8666666666666667
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.9121212121212121,
+            "ci_low": 0.8666666666666666,
+            "ci_high": 0.9515151515151514
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9424242424242425,
+            "ci_low": 0.9030303030303031,
+            "ci_high": 0.9742424242424242
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 1.7083969465648854,
+            "ci_low": 1.4061068702290078,
+            "ci_high": 2.068702290076336
+          }
+        },
+        "soft_care_frozen": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.75,
+            "ci_low": 0.6818181818181818,
+            "ci_high": 0.8151515151515151
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.8606060606060606,
+            "ci_low": 0.803030303030303,
+            "ci_high": 0.9136363636363636
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9166666666666666,
+            "ci_low": 0.8681818181818182,
+            "ci_high": 0.959090909090909
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.2839694656488554,
+            "ci_low": 1.7511450381679388,
+            "ci_high": 2.9068702290076334
+          }
+        },
+        "severity_only": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.45454545454545453,
+            "ci_low": 0.3712121212121212,
+            "ci_high": 0.5378787878787878
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.6590909090909091,
+            "ci_low": 0.5757575757575758,
+            "ci_high": 0.7424242424242424
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.7575757575757576,
+            "ci_low": 0.6818181818181818,
+            "ci_high": 0.8257575757575758
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 4.297709923664122,
+            "ci_low": 3.3740458015267176,
+            "ci_high": 5.297709923664122
+          }
+        }
+      },
+      "0.10": {
+        "plain_sbfl": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.8136363636363636,
+            "ci_low": 0.75,
+            "ci_high": 0.8727272727272727
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.946969696969697,
+            "ci_low": 0.9090909090909091,
+            "ci_high": 0.9787878787878787
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9606060606060606,
+            "ci_low": 0.9272727272727274,
+            "ci_high": 0.9878787878787879
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 1.5129770992366411,
+            "ci_low": 1.2595419847328244,
+            "ci_high": 1.833587786259542
+          }
+        },
+        "care_blend_0": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.7606060606060606,
+            "ci_low": 0.7015151515151514,
+            "ci_high": 0.8166666666666667
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.8848484848484849,
+            "ci_low": 0.8363636363636364,
+            "ci_high": 0.9287878787878787
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9166666666666666,
+            "ci_low": 0.8742424242424243,
+            "ci_high": 0.953030303030303
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 1.9450381679389315,
+            "ci_low": 1.5969465648854961,
+            "ci_high": 2.342022900763358
+          }
+        },
+        "soft_care_frozen": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.703030303030303,
+            "ci_low": 0.6348484848484848,
+            "ci_high": 0.7696969696969697
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.843939393939394,
+            "ci_low": 0.7863636363636363,
+            "ci_high": 0.896969696969697
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.8939393939393939,
+            "ci_low": 0.843939393939394,
+            "ci_high": 0.937878787878788
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.491603053435114,
+            "ci_low": 1.9266793893129772,
+            "ci_high": 3.1312977099236634
+          }
+        },
+        "severity_only": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.45454545454545453,
+            "ci_low": 0.3712121212121212,
+            "ci_high": 0.5378787878787878
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.6590909090909091,
+            "ci_low": 0.5757575757575758,
+            "ci_high": 0.7424242424242424
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.7575757575757576,
+            "ci_low": 0.6818181818181818,
+            "ci_high": 0.8257575757575758
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 4.297709923664122,
+            "ci_low": 3.3740458015267176,
+            "ci_high": 5.297709923664122
+          }
+        }
+      },
+      "0.15": {
+        "plain_sbfl": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.6303030303030303,
+            "ci_low": 0.5545454545454545,
+            "ci_high": 0.7075757575757576
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.8878787878787879,
+            "ci_low": 0.8363636363636364,
+            "ci_high": 0.9333333333333333
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9545454545454546,
+            "ci_low": 0.9196969696969698,
+            "ci_high": 0.9833333333333334
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 1.8564885496183208,
+            "ci_low": 1.5893129770992367,
+            "ci_high": 2.16793893129771
+          }
+        },
+        "care_blend_0": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.7318181818181818,
+            "ci_low": 0.6712121212121211,
+            "ci_high": 0.7894318181818176
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.8560606060606061,
+            "ci_low": 0.8045454545454546,
+            "ci_high": 0.903030303030303
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9136363636363636,
+            "ci_low": 0.8696969696969696,
+            "ci_high": 0.9515151515151514
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.187786259541985,
+            "ci_low": 1.7603053435114506,
+            "ci_high": 2.6931297709923663
+          }
+        },
+        "soft_care_frozen": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.646969696969697,
+            "ci_low": 0.5772727272727273,
+            "ci_high": 0.7151515151515151
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.8090909090909092,
+            "ci_low": 0.746969696969697,
+            "ci_high": 0.8666666666666667
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.8727272727272728,
+            "ci_low": 0.8196969696969697,
+            "ci_high": 0.919734848484848
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.69618320610687,
+            "ci_low": 2.122137404580153,
+            "ci_high": 3.331335877862595
+          }
+        },
+        "severity_only": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.45454545454545453,
+            "ci_low": 0.3712121212121212,
+            "ci_high": 0.5378787878787878
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.6590909090909091,
+            "ci_low": 0.5757575757575758,
+            "ci_high": 0.7424242424242424
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.7575757575757576,
+            "ci_low": 0.6818181818181818,
+            "ci_high": 0.8257575757575758
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 4.297709923664122,
+            "ci_low": 3.3740458015267176,
+            "ci_high": 5.297709923664122
+          }
+        }
+      },
+      "0.20": {
+        "plain_sbfl": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.36060606060606054,
+            "ci_low": 0.2863636363636363,
+            "ci_high": 0.43787878787878787
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.796969696969697,
+            "ci_low": 0.7348484848484849,
+            "ci_high": 0.856060606060606
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.8878787878787879,
+            "ci_low": 0.8409090909090909,
+            "ci_high": 0.9303030303030304
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.6580152671755726,
+            "ci_low": 2.326717557251908,
+            "ci_high": 3.013778625954198
+          }
+        },
+        "care_blend_0": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.6454545454545454,
+            "ci_low": 0.5803030303030302,
+            "ci_high": 0.7075757575757576
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.8227272727272728,
+            "ci_low": 0.7696969696969697,
+            "ci_high": 0.8727272727272727
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.9015151515151515,
+            "ci_low": 0.859090909090909,
+            "ci_high": 0.9394318181818176
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.5114503816793894,
+            "ci_low": 2.035114503816794,
+            "ci_high": 3.062595419847328
+          }
+        },
+        "soft_care_frozen": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.5818181818181818,
+            "ci_low": 0.5090909090909091,
+            "ci_high": 0.653030303030303
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.7666666666666667,
+            "ci_low": 0.7030303030303029,
+            "ci_high": 0.8287878787878789
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.8590909090909091,
+            "ci_low": 0.8045454545454546,
+            "ci_high": 0.9090909090909091
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 2.984732824427481,
+            "ci_low": 2.377099236641221,
+            "ci_high": 3.664122137404579
+          }
+        },
+        "severity_only": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.45454545454545453,
+            "ci_low": 0.3712121212121212,
+            "ci_high": 0.5378787878787878
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.6590909090909091,
+            "ci_low": 0.5757575757575758,
+            "ci_high": 0.7424242424242424
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.7575757575757576,
+            "ci_low": 0.6818181818181818,
+            "ci_high": 0.8257575757575758
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 4.297709923664122,
+            "ci_low": 3.3740458015267176,
+            "ci_high": 5.297709923664122
+          }
+        }
+      },
+      "0.30": {
+        "plain_sbfl": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.04242424242424242,
+            "ci_low": 0.013636363636363637,
+            "ci_high": 0.07575757575757576
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.44090909090909086,
+            "ci_low": 0.36666666666666664,
+            "ci_high": 0.5166666666666667
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.6257575757575757,
+            "ci_low": 0.5545454545454546,
+            "ci_high": 0.696969696969697
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 5.699236641221375,
+            "ci_low": 4.986259541984733,
+            "ci_high": 6.448893129770991
+          }
+        },
+        "care_blend_0": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.46818181818181814,
+            "ci_low": 0.4045454545454546,
+            "ci_high": 0.5318181818181817
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.7075757575757576,
+            "ci_low": 0.6439393939393939,
+            "ci_high": 0.7696969696969697
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.8303030303030302,
+            "ci_low": 0.7772727272727272,
+            "ci_high": 0.8803030303030304
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 3.4748091603053433,
+            "ci_low": 2.8702290076335877,
+            "ci_high": 4.143511450381679
+          }
+        },
+        "soft_care_frozen": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.4893939393939393,
+            "ci_low": 0.4166666666666667,
+            "ci_high": 0.5636363636363637
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.6893939393939394,
+            "ci_low": 0.6166666666666666,
+            "ci_high": 0.7590909090909091
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.793939393939394,
+            "ci_low": 0.7303030303030303,
+            "ci_high": 0.8545454545454546
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 3.7007633587786257,
+            "ci_low": 2.9893129770992366,
+            "ci_high": 4.47175572519084
+          }
+        },
+        "severity_only": {
+          "r1": {
+            "n_cases": 132,
+            "mean": 0.45454545454545453,
+            "ci_low": 0.3712121212121212,
+            "ci_high": 0.5378787878787878
+          },
+          "r3": {
+            "n_cases": 132,
+            "mean": 0.6590909090909091,
+            "ci_low": 0.5757575757575758,
+            "ci_high": 0.7424242424242424
+          },
+          "r5": {
+            "n_cases": 132,
+            "mean": 0.7575757575757576,
+            "ci_low": 0.6818181818181818,
+            "ci_high": 0.8257575757575758
+          },
+          "mar": {
+            "n_cases": 131,
+            "mean": 4.297709923664122,
+            "ci_low": 3.3740458015267176,
+            "ci_high": 5.297709923664122
+          }
+        }
+      }
+    },
+    "overall_avg": {
+      "plain_sbfl": {
+        "r1": {
+          "n_cases": 132,
+          "mean": 0.5861111111111111,
+          "ci_low": 0.5366098484848485,
+          "ci_high": 0.6338383838383839
+        },
+        "r3": {
+          "n_cases": 132,
+          "mean": 0.8247474747474748,
+          "ci_low": 0.7858585858585858,
+          "ci_high": 0.86010101010101
+        },
+        "r5": {
+          "n_cases": 132,
+          "mean": 0.8931818181818182,
+          "ci_low": 0.8606060606060608,
+          "ci_high": 0.9212121212121211
+        },
+        "mar": {
+          "n_cases": 131,
+          "mean": 2.439185750636132,
+          "ci_low": 2.169974554707379,
+          "ci_high": 2.7320674300254453
+        }
+      },
+      "care_blend_0": {
+        "r1": {
+          "n_cases": 132,
+          "mean": 0.7126262626262626,
+          "ci_low": 0.6606060606060608,
+          "ci_high": 0.7616161616161616
+        },
+        "r3": {
+          "n_cases": 132,
+          "mean": 0.8563131313131312,
+          "ci_low": 0.8136363636363637,
+          "ci_high": 0.8952020202020201
+        },
+        "r5": {
+          "n_cases": 132,
+          "mean": 0.9123737373737374,
+          "ci_low": 0.8777777777777778,
+          "ci_high": 0.942929292929293
+        },
+        "mar": {
+          "n_cases": 131,
+          "mean": 2.1989821882951652,
+          "ci_low": 1.8595356234096692,
+          "ci_high": 2.584732824427481
+        }
+      },
+      "soft_care_frozen": {
+        "r1": {
+          "n_cases": 132,
+          "mean": 0.6598484848484848,
+          "ci_low": 0.5949494949494949,
+          "ci_high": 0.7222222222222222
+        },
+        "r3": {
+          "n_cases": 132,
+          "mean": 0.8106060606060606,
+          "ci_low": 0.7553030303030304,
+          "ci_high": 0.8626262626262626
+        },
+        "r5": {
+          "n_cases": 132,
+          "mean": 0.8767676767676769,
+          "ci_low": 0.829040404040404,
+          "ci_high": 0.9196969696969698
+        },
+        "mar": {
+          "n_cases": 131,
+          "mean": 2.7106870229007636,
+          "ci_low": 2.157251908396946,
+          "ci_high": 3.339198473282443
+        }
+      },
+      "severity_only": {
+        "r1": {
+          "n_cases": 132,
+          "mean": 0.45454545454545453,
+          "ci_low": 0.3712121212121212,
+          "ci_high": 0.5378787878787878
+        },
+        "r3": {
+          "n_cases": 132,
+          "mean": 0.6590909090909091,
+          "ci_low": 0.5757575757575758,
+          "ci_high": 0.7424242424242424
+        },
+        "r5": {
+          "n_cases": 132,
+          "mean": 0.7575757575757576,
+          "ci_low": 0.6818181818181818,
+          "ci_high": 0.8257575757575758
+        },
+        "mar": {
+          "n_cases": 131,
+          "mean": 4.297709923664122,
+          "ci_low": 3.3740458015267176,
+          "ci_high": 5.297709923664122
+        }
+      }
+    },
+    "paired_tests_by_metric": {
+      "r1": [
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 23,
+          "mean_difference": -0.06818181818181818,
+          "ci_low": -0.13636363636363635,
+          "ci_high": 0.0,
+          "p_value": 0.0939590604093959,
+          "noise_rate": "0.00",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.3758362416375836
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 21,
+          "mean_difference": -0.05303030303030303,
+          "ci_low": -0.12121212121212122,
+          "ci_high": 0.015151515151515152,
+          "p_value": 0.18772812271877282,
+          "noise_rate": "0.00",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.5631843681563184
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 39,
+          "mean_difference": -0.06363636363636364,
+          "ci_low": -0.10757575757575757,
+          "ci_high": -0.022727272727272728,
+          "p_value": 0.0035399646003539966,
+          "noise_rate": "0.05",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.024779752202477977
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 44,
+          "mean_difference": -0.07878787878787878,
+          "ci_low": -0.14696969696969697,
+          "ci_high": -0.012121212121212113,
+          "p_value": 0.027269727302726973,
+          "noise_rate": "0.05",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.13634863651363485
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 44,
+          "mean_difference": -0.05757575757575757,
+          "ci_low": -0.09848484848484848,
+          "ci_high": -0.018181818181818177,
+          "p_value": 0.006799932000679993,
+          "noise_rate": "0.10",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.04079959200407996
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 57,
+          "mean_difference": -0.11060606060606061,
+          "ci_low": -0.18333333333333332,
+          "ci_high": -0.03939393939393939,
+          "p_value": 0.0030599694003059967,
+          "noise_rate": "0.10",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.024479755202447974
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 44,
+          "mean_difference": -0.08484848484848487,
+          "ci_low": -0.12272727272727275,
+          "ci_high": -0.049999999999999996,
+          "p_value": 1.999980000199998e-05,
+          "noise_rate": "0.15",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.0002199978000219998
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 73,
+          "mean_difference": 0.016666666666666673,
+          "ci_low": -0.07272727272727272,
+          "ci_high": 0.10454545454545455,
+          "p_value": 0.7380726192738073,
+          "noise_rate": "0.15",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.7380726192738073
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 48,
+          "mean_difference": -0.06363636363636366,
+          "ci_low": -0.10454545454545455,
+          "ci_high": -0.024242424242424246,
+          "p_value": 0.0022099779002209977,
+          "noise_rate": "0.20",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.01988980110198898
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 87,
+          "mean_difference": 0.22121212121212122,
+          "ci_low": 0.12575757575757573,
+          "ci_high": 0.31666666666666665,
+          "p_value": 3.999960000399996e-05,
+          "noise_rate": "0.20",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.00039999600003999964
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 63,
+          "mean_difference": 0.021212121212121213,
+          "ci_low": -0.01818181818181818,
+          "ci_high": 0.06212121212121212,
+          "p_value": 0.33871661283387167,
+          "noise_rate": "0.30",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.6774332256677433
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 86,
+          "mean_difference": 0.44696969696969696,
+          "ci_low": 0.3712121212121212,
+          "ci_high": 0.5257575757575756,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.30",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.00011999880001199988
+        }
+      ],
+      "r3": [
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 10,
+          "mean_difference": -0.06060606060606061,
+          "ci_low": -0.10606060606060606,
+          "ci_high": -0.015151515151515152,
+          "p_value": 0.021419785802141978,
+          "noise_rate": "0.00",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.10709892901070989
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 10,
+          "mean_difference": -0.045454545454545456,
+          "ci_low": -0.09090909090909091,
+          "ci_high": 0.0,
+          "p_value": 0.10920890791092089,
+          "noise_rate": "0.00",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.3276267237327627
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 19,
+          "mean_difference": -0.05151515151515151,
+          "ci_low": -0.08636363636363638,
+          "ci_high": -0.019696969696969695,
+          "p_value": 0.002369976300236998,
+          "noise_rate": "0.05",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.02132978670213298
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 27,
+          "mean_difference": -0.07575757575757576,
+          "ci_low": -0.1318181818181818,
+          "ci_high": -0.02424242424242424,
+          "p_value": 0.007309926900730993,
+          "noise_rate": "0.05",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.04385956140438596
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 23,
+          "mean_difference": -0.04090909090909091,
+          "ci_low": -0.06969696969696969,
+          "ci_high": -0.013636363636363636,
+          "p_value": 0.004909950900490995,
+          "noise_rate": "0.10",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.03436965630343696
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 33,
+          "mean_difference": -0.10303030303030303,
+          "ci_low": -0.1606060606060606,
+          "ci_high": -0.048484848484848485,
+          "p_value": 0.0003599964000359996,
+          "noise_rate": "0.10",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.003959960400395996
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 30,
+          "mean_difference": -0.04696969696969698,
+          "ci_low": -0.07731060606060575,
+          "ci_high": -0.018181818181818184,
+          "p_value": 0.0024499755002449974,
+          "noise_rate": "0.15",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.02132978670213298
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 46,
+          "mean_difference": -0.0787878787878788,
+          "ci_low": -0.14545454545454548,
+          "ci_high": -0.01363636363636364,
+          "p_value": 0.02246977530224698,
+          "noise_rate": "0.15",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.10709892901070989
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 31,
+          "mean_difference": -0.05606060606060606,
+          "ci_low": -0.0893939393939394,
+          "ci_high": -0.024242424242424242,
+          "p_value": 0.001089989100108999,
+          "noise_rate": "0.20",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.01089989100108999
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 56,
+          "mean_difference": -0.030303030303030304,
+          "ci_low": -0.10606060606060606,
+          "ci_high": 0.045454545454545456,
+          "p_value": 0.45879541204587954,
+          "noise_rate": "0.20",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.4921950780492195
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 32,
+          "mean_difference": -0.018181818181818184,
+          "ci_low": -0.04696969696969698,
+          "ci_high": 0.009090909090909089,
+          "p_value": 0.24609753902460976,
+          "noise_rate": "0.30",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.4921950780492195
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 75,
+          "mean_difference": 0.24848484848484853,
+          "ci_low": 0.15757575757575756,
+          "ci_high": 0.3378787878787879,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.30",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.00011999880001199988
+        }
+      ],
+      "r5": [
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 10,
+          "mean_difference": -0.045454545454545456,
+          "ci_low": -0.09090909090909091,
+          "ci_high": 0.0,
+          "p_value": 0.11095889041109588,
+          "noise_rate": "0.00",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.35995640043599564
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 8,
+          "mean_difference": -0.045454545454545456,
+          "ci_low": -0.09090909090909091,
+          "ci_high": -0.007575757575757576,
+          "p_value": 0.06972930270697293,
+          "noise_rate": "0.00",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.34864651353486464
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 12,
+          "mean_difference": -0.025757575757575757,
+          "ci_low": -0.05454545454545456,
+          "ci_high": 0.0015151515151515165,
+          "p_value": 0.1055989440105599,
+          "noise_rate": "0.05",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.35995640043599564
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 14,
+          "mean_difference": -0.043939393939393945,
+          "ci_low": -0.08333333333333333,
+          "ci_high": -0.007575757575757578,
+          "p_value": 0.025919740802591976,
+          "noise_rate": "0.05",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.18143818561814384
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 16,
+          "mean_difference": -0.022727272727272728,
+          "ci_low": -0.046969696969696974,
+          "ci_high": 0.0015151515151515165,
+          "p_value": 0.08998910010899891,
+          "noise_rate": "0.10",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.35995640043599564
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 22,
+          "mean_difference": -0.06666666666666667,
+          "ci_low": -0.1106060606060606,
+          "ci_high": -0.027272727272727268,
+          "p_value": 0.001999980000199998,
+          "noise_rate": "0.10",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.01999980000199998
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 22,
+          "mean_difference": -0.04090909090909091,
+          "ci_low": -0.07121212121212123,
+          "ci_high": -0.012121212121212118,
+          "p_value": 0.008239917600823992,
+          "noise_rate": "0.15",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.06591934080659194
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 27,
+          "mean_difference": -0.08181818181818182,
+          "ci_low": -0.1303030303030303,
+          "ci_high": -0.03636363636363637,
+          "p_value": 0.0007199928000719992,
+          "noise_rate": "0.15",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.007919920800791992
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 25,
+          "mean_difference": -0.04242424242424242,
+          "ci_low": -0.07272727272727272,
+          "ci_high": -0.015151515151515152,
+          "p_value": 0.0032099679003209968,
+          "noise_rate": "0.20",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.02888971110288897
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 40,
+          "mean_difference": -0.028787878787878786,
+          "ci_low": -0.08636363636363636,
+          "ci_high": 0.02727272727272727,
+          "p_value": 0.34818651813481866,
+          "noise_rate": "0.20",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.35995640043599564
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 29,
+          "mean_difference": -0.03636363636363636,
+          "ci_low": -0.06818181818181818,
+          "ci_high": -0.004545454545454546,
+          "p_value": 0.03016969830301697,
+          "noise_rate": "0.30",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.18143818561814384
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 68,
+          "mean_difference": 0.16818181818181818,
+          "ci_low": 0.08787878787878786,
+          "ci_high": 0.25,
+          "p_value": 0.00010999890001099989,
+          "noise_rate": "0.30",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.0013199868001319986
+        }
+      ],
+      "mar": [
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 30,
+          "mean_difference": 0.7404580152671756,
+          "ci_low": 0.2595419847328244,
+          "ci_high": 1.297709923664122,
+          "p_value": 0.0018599814001859982,
+          "noise_rate": "0.00",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.009299907000929992
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 30,
+          "mean_difference": 0.6946564885496184,
+          "ci_low": 0.21374045801526717,
+          "ci_high": 1.2595419847328244,
+          "p_value": 0.004649953500464995,
+          "noise_rate": "0.00",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.013949860501394986
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 49,
+          "mean_difference": 0.5755725190839696,
+          "ci_low": 0.21374045801526717,
+          "ci_high": 0.9954198473282443,
+          "p_value": 0.0004999950000499995,
+          "noise_rate": "0.05",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.003359966400335997
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 54,
+          "mean_difference": 0.7877862595419847,
+          "ci_low": 0.3053435114503817,
+          "ci_high": 1.349618320610687,
+          "p_value": 0.00047999520004799953,
+          "noise_rate": "0.05",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.003359966400335997
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 56,
+          "mean_difference": 0.5465648854961832,
+          "ci_low": 0.2427480916030534,
+          "ci_high": 0.9068702290076337,
+          "p_value": 9.99990000099999e-05,
+          "noise_rate": "0.10",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.0008999910000899991
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 67,
+          "mean_difference": 0.9786259541984732,
+          "ci_low": 0.44885496183206103,
+          "ci_high": 1.5755725190839693,
+          "p_value": 8.99991000089999e-05,
+          "noise_rate": "0.10",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.000899991000089999
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 62,
+          "mean_difference": 0.5083969465648854,
+          "ci_low": 0.2641221374045802,
+          "ci_high": 0.7648854961832061,
+          "p_value": 3.999960000399996e-05,
+          "noise_rate": "0.15",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.0004399956000439996
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 89,
+          "mean_difference": 0.8396946564885496,
+          "ci_low": 0.2885114503816797,
+          "ci_high": 1.4595801526717553,
+          "p_value": 0.002699973000269997,
+          "noise_rate": "0.15",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.010799892001079989
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 73,
+          "mean_difference": 0.4732824427480916,
+          "ci_low": 0.22595419847328244,
+          "ci_high": 0.7404961832061063,
+          "p_value": 0.0002099979000209998,
+          "noise_rate": "0.20",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.0016799832001679984
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 108,
+          "mean_difference": 0.32671755725190826,
+          "ci_low": -0.2854961832061068,
+          "ci_high": 1.0045801526717557,
+          "p_value": 0.33277667223327767,
+          "noise_rate": "0.20",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.33277667223327767
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 94,
+          "mean_difference": 0.2259541984732825,
+          "ci_low": -0.001526717557251876,
+          "ci_high": 0.4564885496183207,
+          "p_value": 0.05784942150578494,
+          "noise_rate": "0.30",
+          "baseline": "care_blend_0",
+          "holm_p_value": 0.11569884301156988
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 126,
+          "mean_difference": -1.9984732824427482,
+          "ci_low": -2.897748091603053,
+          "ci_high": -1.0946564885496186,
+          "p_value": 1.999980000199998e-05,
+          "noise_rate": "0.30",
+          "baseline": "plain_sbfl",
+          "holm_p_value": 0.00023999760002399976
+        }
+      ]
+    },
+    "vs_severity_only_by_metric": {
+      "r1": [
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 46,
+          "mean_difference": 0.3333333333333333,
+          "ci_low": 0.25,
+          "ci_high": 0.4166666666666667,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.00",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 52,
+          "mean_difference": 0.29545454545454547,
+          "ci_low": 0.2196969696969697,
+          "ci_high": 0.37272727272727274,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.05",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 54,
+          "mean_difference": 0.24848484848484848,
+          "ci_low": 0.1787878787878788,
+          "ci_high": 0.31670454545454496,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.10",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 55,
+          "mean_difference": 0.19242424242424241,
+          "ci_low": 0.1303030303030303,
+          "ci_high": 0.25606060606060604,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.15",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 51,
+          "mean_difference": 0.1272727272727273,
+          "ci_low": 0.0696969696969697,
+          "ci_high": 0.18484848484848487,
+          "p_value": 4.999950000499995e-05,
+          "noise_rate": "0.20",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 47,
+          "mean_difference": 0.03484848484848485,
+          "ci_low": -0.012121212121212121,
+          "ci_high": 0.08181818181818182,
+          "p_value": 0.17950820491795083,
+          "noise_rate": "0.30",
+          "baseline": "severity_only"
+        }
+      ],
+      "r3": [
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 33,
+          "mean_difference": 0.23484848484848486,
+          "ci_low": 0.1590909090909091,
+          "ci_high": 0.3106060606060606,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.00",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 32,
+          "mean_difference": 0.20151515151515154,
+          "ci_low": 0.13484848484848486,
+          "ci_high": 0.2696969696969697,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.05",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 33,
+          "mean_difference": 0.18484848484848485,
+          "ci_low": 0.12272727272727273,
+          "ci_high": 0.25,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.10",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 32,
+          "mean_difference": 0.15,
+          "ci_low": 0.09393939393939395,
+          "ci_high": 0.20757575757575758,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.15",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 34,
+          "mean_difference": 0.10757575757575757,
+          "ci_low": 0.057575757575757586,
+          "ci_high": 0.16060606060606064,
+          "p_value": 6.999930000699993e-05,
+          "noise_rate": "0.20",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 31,
+          "mean_difference": 0.03030303030303031,
+          "ci_low": -0.010606060606060605,
+          "ci_high": 0.07121212121212121,
+          "p_value": 0.1760182398176018,
+          "noise_rate": "0.30",
+          "baseline": "severity_only"
+        }
+      ],
+      "r5": [
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 24,
+          "mean_difference": 0.16666666666666666,
+          "ci_low": 0.09848484848484848,
+          "ci_high": 0.23484848484848486,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.00",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 25,
+          "mean_difference": 0.1590909090909091,
+          "ci_low": 0.09545454545454546,
+          "ci_high": 0.22575757575757574,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.05",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 28,
+          "mean_difference": 0.13636363636363635,
+          "ci_low": 0.07878787878787878,
+          "ci_high": 0.19848484848484851,
+          "p_value": 1.999980000199998e-05,
+          "noise_rate": "0.10",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 26,
+          "mean_difference": 0.11515151515151516,
+          "ci_low": 0.06363636363636364,
+          "ci_high": 0.1696969696969697,
+          "p_value": 1.999980000199998e-05,
+          "noise_rate": "0.15",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 29,
+          "mean_difference": 0.10151515151515152,
+          "ci_low": 0.05303030303030303,
+          "ci_high": 0.15454545454545454,
+          "p_value": 0.00011999880001199988,
+          "noise_rate": "0.20",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 132,
+          "non_zero_pairs": 24,
+          "mean_difference": 0.03636363636363637,
+          "ci_low": -0.0030303030303030294,
+          "ci_high": 0.07575757575757577,
+          "p_value": 0.08901910980890192,
+          "noise_rate": "0.30",
+          "baseline": "severity_only"
+        }
+      ],
+      "mar": [
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 67,
+          "mean_difference": -2.1908396946564888,
+          "ci_low": -2.9618320610687023,
+          "ci_high": -1.4809160305343512,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.00",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 72,
+          "mean_difference": -2.0137404580152674,
+          "ci_low": -2.729809160305343,
+          "ci_high": -1.3663740458015272,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.05",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 75,
+          "mean_difference": -1.8061068702290077,
+          "ci_low": -2.4748091603053433,
+          "ci_high": -1.2061068702290076,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.10",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 79,
+          "mean_difference": -1.601526717557252,
+          "ci_low": -2.218320610687023,
+          "ci_high": -1.0595419847328245,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.15",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 80,
+          "mean_difference": -1.3129770992366412,
+          "ci_low": -1.8305343511450383,
+          "ci_high": -0.850381679389313,
+          "p_value": 9.99990000099999e-06,
+          "noise_rate": "0.20",
+          "baseline": "severity_only"
+        },
+        {
+          "n_cases": 131,
+          "non_zero_pairs": 84,
+          "mean_difference": -0.5969465648854961,
+          "ci_low": -0.9618320610687021,
+          "ci_high": -0.24580152671755728,
+          "p_value": 0.0008399916000839992,
+          "noise_rate": "0.30",
+          "baseline": "severity_only"
+        }
+      ]
+    },
+    "overall_paired_by_metric": {
+      "r1": {
+        "care_blend_0": {
+          "n_cases": 132,
+          "non_zero_pairs": 98,
+          "mean_difference": -0.052777777777777764,
+          "ci_low": -0.08585858585858586,
+          "ci_high": -0.0212121212121212,
+          "p_value": 0.0018299817001829982
+        },
+        "plain_sbfl": {
+          "n_cases": 132,
+          "non_zero_pairs": 121,
+          "mean_difference": 0.07373737373737374,
+          "ci_low": 0.010101010101010105,
+          "ci_high": 0.13484848484848483,
+          "p_value": 0.02168978310216898
+        },
+        "severity_only": {
+          "n_cases": 132,
+          "non_zero_pairs": 76,
+          "mean_difference": 0.20530303030303032,
+          "ci_low": 0.14545454545454545,
+          "ci_high": 0.2661679292929292,
+          "p_value": 9.99990000099999e-06
+        }
+      },
+      "r3": {
+        "care_blend_0": {
+          "n_cases": 132,
+          "non_zero_pairs": 62,
+          "mean_difference": -0.045707070707070696,
+          "ci_low": -0.06944444444444442,
+          "ci_high": -0.023484848484848483,
+          "p_value": 6.999930000699993e-05
+        },
+        "plain_sbfl": {
+          "n_cases": 132,
+          "non_zero_pairs": 92,
+          "mean_difference": -0.014141414141414146,
+          "ci_low": -0.06793560606060603,
+          "ci_high": 0.03737373737373737,
+          "p_value": 0.6083039169608304
+        },
+        "severity_only": {
+          "n_cases": 132,
+          "non_zero_pairs": 47,
+          "mean_difference": 0.15151515151515152,
+          "ci_low": 0.09823232323232323,
+          "ci_high": 0.20732954545454538,
+          "p_value": 9.99990000099999e-06
+        }
+      },
+      "r5": {
+        "care_blend_0": {
+          "n_cases": 132,
+          "non_zero_pairs": 43,
+          "mean_difference": -0.03560606060606059,
+          "ci_low": -0.058585858585858575,
+          "ci_high": -0.012626262626262624,
+          "p_value": 0.0018199818001819982
+        },
+        "plain_sbfl": {
+          "n_cases": 132,
+          "non_zero_pairs": 77,
+          "mean_difference": -0.016414141414141423,
+          "ci_low": -0.0590909090909091,
+          "ci_high": 0.023989898989898985,
+          "p_value": 0.45553544464555357
+        },
+        "severity_only": {
+          "n_cases": 132,
+          "non_zero_pairs": 37,
+          "mean_difference": 0.11919191919191917,
+          "ci_low": 0.0691919191919192,
+          "ci_high": 0.17297979797979798,
+          "p_value": 9.99990000099999e-06
+        }
+      },
+      "mar": {
+        "care_blend_0": {
+          "n_cases": 131,
+          "non_zero_pairs": 108,
+          "mean_difference": 0.511704834605598,
+          "ci_low": 0.24681297709923666,
+          "ci_high": 0.8033142493638676,
+          "p_value": 8.99991000089999e-05
+        },
+        "plain_sbfl": {
+          "n_cases": 131,
+          "non_zero_pairs": 130,
+          "mean_difference": 0.27150127226463117,
+          "ci_low": -0.2702480916030533,
+          "ci_high": 0.8854961832061069,
+          "p_value": 0.3759762402375976
+        },
+        "severity_only": {
+          "n_cases": 131,
+          "non_zero_pairs": 98,
+          "mean_difference": -1.5870229007633585,
+          "ci_low": -2.1753244274809163,
+          "ci_high": -1.0635941475826973,
+          "p_value": 9.99990000099999e-06
+        }
+      }
+    }
+  },
+  "by_fault_type": {
+    "delay": {
+      "overall_avg": {
+        "plain_sbfl": {
+          "total_cases": 59,
+          "observable_cases": 58,
+          "r1": 0.49378531073446325,
+          "r3": 0.7576271186440678,
+          "r5": 0.848587570621469,
+          "mar": 2.8798850574712644
+        },
+        "care_blend_0": {
+          "total_cases": 59,
+          "observable_cases": 58,
+          "r1": 0.5858757062146892,
+          "r3": 0.7723163841807911,
+          "r5": 0.8502824858757062,
+          "mar": 2.9741379310344827
+        },
+        "soft_care_frozen": {
+          "total_cases": 59,
+          "observable_cases": 58,
+          "r1": 0.5276836158192091,
+          "r3": 0.7293785310734462,
+          "r5": 0.803954802259887,
+          "mar": 3.683908045977011
+        },
+        "severity_only": {
+          "total_cases": 59,
+          "observable_cases": 58,
+          "r1": 0.37288135593220334,
+          "r3": 0.5762711864406781,
+          "r5": 0.7288135593220338,
+          "mar": 5.344827586206897
+        }
+      },
+      "by_noise": {
+        "0.00": {
+          "plain_sbfl": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.711864406779661,
+            "r3": 0.864406779661017,
+            "r5": 0.9322033898305084,
+            "mar": 1.8620689655172413
+          },
+          "care_blend_0": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.7288135593220338,
+            "r3": 0.8983050847457628,
+            "r5": 0.9322033898305084,
+            "mar": 1.7758620689655173
+          },
+          "soft_care_frozen": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.6271186440677966,
+            "r3": 0.8135593220338984,
+            "r5": 0.847457627118644,
+            "mar": 3.1724137931034484
+          },
+          "severity_only": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.3728813559322034,
+            "r3": 0.576271186440678,
+            "r5": 0.7288135593220338,
+            "mar": 5.344827586206897
+          }
+        },
+        "0.05": {
+          "plain_sbfl": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.6949152542372882,
+            "r3": 0.864406779661017,
+            "r5": 0.9152542372881356,
+            "mar": 2.010344827586207
+          },
+          "care_blend_0": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.6745762711864409,
+            "r3": 0.8237288135593219,
+            "r5": 0.8779661016949153,
+            "mar": 2.4034482758620697
+          },
+          "soft_care_frozen": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.5796610169491526,
+            "r3": 0.7694915254237287,
+            "r5": 0.8372881355932205,
+            "mar": 3.396551724137931
+          },
+          "severity_only": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.3728813559322034,
+            "r3": 0.576271186440678,
+            "r5": 0.7288135593220338,
+            "mar": 5.344827586206897
+          }
+        },
+        "0.10": {
+          "plain_sbfl": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.6847457627118645,
+            "r3": 0.8915254237288136,
+            "r5": 0.9186440677966102,
+            "mar": 2.003448275862069
+          },
+          "care_blend_0": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.6271186440677966,
+            "r3": 0.8,
+            "r5": 0.847457627118644,
+            "mar": 2.6793103448275857
+          },
+          "soft_care_frozen": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.5728813559322035,
+            "r3": 0.7728813559322034,
+            "r5": 0.8203389830508474,
+            "mar": 3.4724137931034478
+          },
+          "severity_only": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.3728813559322034,
+            "r3": 0.576271186440678,
+            "r5": 0.7288135593220338,
+            "mar": 5.344827586206897
+          }
+        },
+        "0.15": {
+          "plain_sbfl": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.5186440677966101,
+            "r3": 0.8305084745762712,
+            "r5": 0.9084745762711864,
+            "mar": 2.289655172413793
+          },
+          "care_blend_0": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.6,
+            "r3": 0.7762711864406779,
+            "r5": 0.8440677966101694,
+            "mar": 3.010344827586206
+          },
+          "soft_care_frozen": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.5220338983050848,
+            "r3": 0.7389830508474576,
+            "r5": 0.7966101694915253,
+            "mar": 3.59655172413793
+          },
+          "severity_only": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.3728813559322034,
+            "r3": 0.576271186440678,
+            "r5": 0.7288135593220338,
+            "mar": 5.344827586206897
+          }
+        },
+        "0.20": {
+          "plain_sbfl": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.30169491525423736,
+            "r3": 0.7186440677966102,
+            "r5": 0.8440677966101696,
+            "mar": 3.0896551724137926
+          },
+          "care_blend_0": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.5254237288135594,
+            "r3": 0.7220338983050846,
+            "r5": 0.8271186440677967,
+            "mar": 3.4379310344827583
+          },
+          "soft_care_frozen": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.48135593220338985,
+            "r3": 0.6813559322033897,
+            "r5": 0.7898305084745761,
+            "mar": 3.831034482758621
+          },
+          "severity_only": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.3728813559322034,
+            "r3": 0.576271186440678,
+            "r5": 0.7288135593220338,
+            "mar": 5.344827586206897
+          }
+        },
+        "0.30": {
+          "plain_sbfl": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.05084745762711865,
+            "r3": 0.37627118644067803,
+            "r5": 0.5728813559322034,
+            "mar": 6.024137931034483
+          },
+          "care_blend_0": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.35932203389830497,
+            "r3": 0.6135593220338984,
+            "r5": 0.7728813559322033,
+            "mar": 4.537931034482759
+          },
+          "soft_care_frozen": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.3830508474576271,
+            "r3": 0.6,
+            "r5": 0.7322033898305084,
+            "mar": 4.63448275862069
+          },
+          "severity_only": {
+            "total_cases": 59,
+            "observable_cases": 58,
+            "r1": 0.3728813559322034,
+            "r3": 0.576271186440678,
+            "r5": 0.7288135593220338,
+            "mar": 5.344827586206897
+          }
+        }
+      }
+    },
+    "abort": {
+      "overall_avg": {
+        "plain_sbfl": {
+          "total_cases": 40,
+          "observable_cases": 40,
+          "r1": 0.6749999999999999,
+          "r3": 0.9208333333333333,
+          "r5": 0.9525,
+          "mar": 1.805
+        },
+        "care_blend_0": {
+          "total_cases": 40,
+          "observable_cases": 40,
+          "r1": 0.8275000000000001,
+          "r3": 0.9308333333333333,
+          "r5": 0.9616666666666666,
+          "mar": 1.5899999999999999
+        },
+        "soft_care_frozen": {
+          "total_cases": 40,
+          "observable_cases": 40,
+          "r1": 0.7175000000000001,
+          "r3": 0.87,
+          "r5": 0.92,
+          "mar": 2.0991666666666666
+        },
+        "severity_only": {
+          "total_cases": 40,
+          "observable_cases": 40,
+          "r1": 0.325,
+          "r3": 0.625,
+          "r5": 0.7000000000000001,
+          "mar": 4.5249999999999995
+        }
+      },
+      "by_noise": {
+        "0.00": {
+          "plain_sbfl": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.975,
+            "r3": 1.0,
+            "r5": 1.0,
+            "mar": 1.025
+          },
+          "care_blend_0": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.975,
+            "r3": 1.0,
+            "r5": 1.0,
+            "mar": 1.025
+          },
+          "soft_care_frozen": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.925,
+            "r3": 0.975,
+            "r5": 0.975,
+            "mar": 1.225
+          },
+          "severity_only": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.325,
+            "r3": 0.625,
+            "r5": 0.7,
+            "mar": 4.525
+          }
+        },
+        "0.05": {
+          "plain_sbfl": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.97,
+            "r3": 0.9949999999999999,
+            "r5": 0.9949999999999999,
+            "mar": 1.065
+          },
+          "care_blend_0": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.9400000000000001,
+            "r3": 0.99,
+            "r5": 0.99,
+            "mar": 1.16
+          },
+          "soft_care_frozen": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.8950000000000001,
+            "r3": 0.96,
+            "r5": 0.975,
+            "mar": 1.3699999999999999
+          },
+          "severity_only": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.325,
+            "r3": 0.625,
+            "r5": 0.7,
+            "mar": 4.525
+          }
+        },
+        "0.10": {
+          "plain_sbfl": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.9450000000000001,
+            "r3": 0.99,
+            "r5": 0.99,
+            "mar": 1.1199999999999999
+          },
+          "care_blend_0": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.8950000000000001,
+            "r3": 0.97,
+            "r5": 0.975,
+            "mar": 1.3250000000000004
+          },
+          "soft_care_frozen": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.7750000000000001,
+            "r3": 0.9099999999999999,
+            "r5": 0.95,
+            "mar": 1.8050000000000004
+          },
+          "severity_only": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.325,
+            "r3": 0.625,
+            "r5": 0.7,
+            "mar": 4.525
+          }
+        },
+        "0.15": {
+          "plain_sbfl": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.75,
+            "r3": 0.99,
+            "r5": 0.9949999999999999,
+            "mar": 1.3450000000000002
+          },
+          "care_blend_0": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.85,
+            "r3": 0.915,
+            "r5": 0.9650000000000001,
+            "mar": 1.595
+          },
+          "soft_care_frozen": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.6900000000000001,
+            "r3": 0.8550000000000001,
+            "r5": 0.93,
+            "mar": 2.1300000000000003
+          },
+          "severity_only": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.325,
+            "r3": 0.625,
+            "r5": 0.7,
+            "mar": 4.525
+          }
+        },
+        "0.20": {
+          "plain_sbfl": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.37000000000000005,
+            "r3": 0.9500000000000002,
+            "r5": 0.9800000000000001,
+            "mar": 1.9950000000000006
+          },
+          "care_blend_0": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.7650000000000002,
+            "r3": 0.925,
+            "r5": 0.9650000000000001,
+            "mar": 1.775
+          },
+          "soft_care_frozen": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.5800000000000001,
+            "r3": 0.8149999999999998,
+            "r5": 0.9,
+            "mar": 2.5900000000000003
+          },
+          "severity_only": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.325,
+            "r3": 0.625,
+            "r5": 0.7,
+            "mar": 4.525
+          }
+        },
+        "0.30": {
+          "plain_sbfl": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.04,
+            "r3": 0.6,
+            "r5": 0.7549999999999999,
+            "mar": 4.279999999999999
+          },
+          "care_blend_0": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.54,
+            "r3": 0.7850000000000001,
+            "r5": 0.875,
+            "mar": 2.66
+          },
+          "soft_care_frozen": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.43999999999999995,
+            "r3": 0.7050000000000001,
+            "r5": 0.79,
+            "mar": 3.474999999999999
+          },
+          "severity_only": {
+            "total_cases": 40,
+            "observable_cases": 40,
+            "r1": 0.325,
+            "r3": 0.625,
+            "r5": 0.7,
+            "mar": 4.525
+          }
+        }
+      }
+    },
+    "cpu": {
+      "overall_avg": {
+        "plain_sbfl": {
+          "total_cases": 33,
+          "observable_cases": 33,
+          "r1": 0.6434343434343435,
+          "r3": 0.8282828282828283,
+          "r5": 0.9010101010101009,
+          "mar": 2.433333333333333
+        },
+        "care_blend_0": {
+          "total_cases": 33,
+          "observable_cases": 33,
+          "r1": 0.8000000000000002,
+          "r3": 0.9161616161616162,
+          "r5": 0.9636363636363637,
+          "mar": 1.5747474747474748
+        },
+        "soft_care_frozen": {
+          "total_cases": 33,
+          "observable_cases": 33,
+          "r1": 0.8262626262626264,
+          "r3": 0.8838383838383838,
+          "r5": 0.9545454545454546,
+          "mar": 1.7414141414141415
+        },
+        "severity_only": {
+          "total_cases": 33,
+          "observable_cases": 33,
+          "r1": 0.7575757575757577,
+          "r3": 0.8484848484848485,
+          "r5": 0.8787878787878788,
+          "mar": 2.1818181818181817
+        }
+      },
+      "by_noise": {
+        "0.00": {
+          "plain_sbfl": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.9090909090909091,
+            "r3": 1.0,
+            "r5": 1.0,
+            "mar": 1.0909090909090908
+          },
+          "care_blend_0": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.9393939393939394,
+            "r3": 1.0,
+            "r5": 1.0,
+            "mar": 1.0606060606060606
+          },
+          "soft_care_frozen": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.9090909090909091,
+            "r3": 0.9393939393939394,
+            "r5": 1.0,
+            "mar": 1.303030303030303
+          },
+          "severity_only": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7575757575757576,
+            "r3": 0.8484848484848485,
+            "r5": 0.8787878787878788,
+            "mar": 2.1818181818181817
+          }
+        },
+        "0.05": {
+          "plain_sbfl": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.896969696969697,
+            "r3": 0.9939393939393939,
+            "r5": 1.0,
+            "mar": 1.115151515151515
+          },
+          "care_blend_0": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.9090909090909092,
+            "r3": 0.9757575757575758,
+            "r5": 1.0,
+            "mar": 1.1515151515151516
+          },
+          "soft_care_frozen": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.8787878787878789,
+            "r3": 0.9030303030303031,
+            "r5": 0.9878787878787879,
+            "mar": 1.4363636363636365
+          },
+          "severity_only": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7575757575757576,
+            "r3": 0.8484848484848485,
+            "r5": 0.8787878787878788,
+            "mar": 2.1818181818181817
+          }
+        },
+        "0.10": {
+          "plain_sbfl": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.8848484848484849,
+            "r3": 0.9939393939393939,
+            "r5": 1.0,
+            "mar": 1.1272727272727274
+          },
+          "care_blend_0": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.8363636363636365,
+            "r3": 0.9333333333333333,
+            "r5": 0.9696969696969697,
+            "mar": 1.406060606060606
+          },
+          "soft_care_frozen": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.8484848484848487,
+            "r3": 0.890909090909091,
+            "r5": 0.9575757575757576,
+            "mar": 1.5999999999999999
+          },
+          "severity_only": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7575757575757576,
+            "r3": 0.8484848484848485,
+            "r5": 0.8787878787878788,
+            "mar": 2.1818181818181817
+          }
+        },
+        "0.15": {
+          "plain_sbfl": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.6848484848484849,
+            "r3": 0.8666666666666667,
+            "r5": 0.9878787878787879,
+            "mar": 1.7151515151515149
+          },
+          "care_blend_0": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.8242424242424246,
+            "r3": 0.9272727272727274,
+            "r5": 0.9757575757575758,
+            "mar": 1.460606060606061
+          },
+          "soft_care_frozen": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.8181818181818183,
+            "r3": 0.8787878787878788,
+            "r5": 0.9393939393939394,
+            "mar": 1.8000000000000003
+          },
+          "severity_only": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7575757575757576,
+            "r3": 0.8484848484848485,
+            "r5": 0.8787878787878788,
+            "mar": 2.1818181818181817
+          }
+        },
+        "0.20": {
+          "plain_sbfl": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.4545454545454546,
+            "r3": 0.7515151515151516,
+            "r5": 0.8545454545454545,
+            "mar": 2.7030303030303036
+          },
+          "care_blend_0": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7151515151515152,
+            "r3": 0.8787878787878789,
+            "r5": 0.9575757575757576,
+            "mar": 1.7757575757575756
+          },
+          "soft_care_frozen": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7636363636363637,
+            "r3": 0.8606060606060606,
+            "r5": 0.9333333333333333,
+            "mar": 1.9757575757575758
+          },
+          "severity_only": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7575757575757576,
+            "r3": 0.8484848484848485,
+            "r5": 0.8787878787878788,
+            "mar": 2.1818181818181817
+          }
+        },
+        "0.30": {
+          "plain_sbfl": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.030303030303030304,
+            "r3": 0.3636363636363637,
+            "r5": 0.5636363636363638,
+            "mar": 6.848484848484848
+          },
+          "care_blend_0": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.5757575757575758,
+            "r3": 0.7818181818181819,
+            "r5": 0.8787878787878788,
+            "mar": 2.5939393939393938
+          },
+          "soft_care_frozen": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7393939393939395,
+            "r3": 0.8303030303030303,
+            "r5": 0.9090909090909091,
+            "mar": 2.333333333333333
+          },
+          "severity_only": {
+            "total_cases": 33,
+            "observable_cases": 33,
+            "r1": 0.7575757575757576,
+            "r3": 0.8484848484848485,
+            "r5": 0.8787878787878788,
+            "mar": 2.1818181818181817
+          }
+        }
+      }
+    }
+  },
+  "by_category": {
+    "api": {
+      "overall_avg": {
+        "plain_sbfl": {
+          "total_cases": 10,
+          "observable_cases": 10,
+          "r1": 0.25666666666666665,
+          "r3": 0.6633333333333332,
+          "r5": 0.8066666666666666,
+          "mar": 3.556666666666667
+        },
+        "care_blend_0": {
+          "total_cases": 10,
+          "observable_cases": 10,
+          "r1": 0.48,
+          "r3": 0.7066666666666667,
+          "r5": 0.8066666666666666,
+          "mar": 3.213333333333333
+        },
+        "soft_care_frozen": {
+          "total_cases": 10,
+          "observable_cases": 10,
+          "r1": 0.49666666666666665,
+          "r3": 0.7066666666666667,
+          "r5": 0.8100000000000002,
+          "mar": 3.123333333333333
+        },
+        "severity_only": {
+          "total_cases": 10,
+          "observable_cases": 10,
+          "r1": 0.3,
+          "r3": 0.6,
+          "r5": 0.7000000000000001,
+          "mar": 3.5
+        }
+      },
+      "by_noise": {
+        "0.00": {
+          "plain_sbfl": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6,
+            "r5": 0.8,
+            "mar": 3.7
+          },
+          "care_blend_0": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.7,
+            "r5": 0.8,
+            "mar": 3.3
+          },
+          "soft_care_frozen": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.5,
+            "r3": 0.7,
+            "r5": 0.8,
+            "mar": 3.3
+          },
+          "severity_only": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6,
+            "r5": 0.7,
+            "mar": 3.5
+          }
+        },
+        "0.05": {
+          "plain_sbfl": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6599999999999999,
+            "r5": 0.8,
+            "mar": 3.44
+          },
+          "care_blend_0": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.5199999999999999,
+            "r3": 0.74,
+            "r5": 0.74,
+            "mar": 3.3599999999999994
+          },
+          "soft_care_frozen": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.54,
+            "r3": 0.76,
+            "r5": 0.8,
+            "mar": 3.16
+          },
+          "severity_only": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6,
+            "r5": 0.7,
+            "mar": 3.5
+          }
+        },
+        "0.10": {
+          "plain_sbfl": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.72,
+            "r5": 0.82,
+            "mar": 3.3600000000000003
+          },
+          "care_blend_0": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.5599999999999999,
+            "r3": 0.76,
+            "r5": 0.76,
+            "mar": 3.1399999999999997
+          },
+          "soft_care_frozen": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.5399999999999999,
+            "r3": 0.8,
+            "r5": 0.8,
+            "mar": 3.12
+          },
+          "severity_only": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6,
+            "r5": 0.7,
+            "mar": 3.5
+          }
+        },
+        "0.15": {
+          "plain_sbfl": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.72,
+            "r5": 0.8400000000000001,
+            "mar": 3.22
+          },
+          "care_blend_0": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.6,
+            "r3": 0.72,
+            "r5": 0.8,
+            "mar": 3.0
+          },
+          "soft_care_frozen": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.52,
+            "r3": 0.72,
+            "r5": 0.78,
+            "mar": 2.9200000000000004
+          },
+          "severity_only": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6,
+            "r5": 0.7,
+            "mar": 3.5
+          }
+        },
+        "0.20": {
+          "plain_sbfl": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.7,
+            "r5": 0.8,
+            "mar": 3.0799999999999996
+          },
+          "care_blend_0": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.52,
+            "r3": 0.74,
+            "r5": 0.86,
+            "mar": 2.92
+          },
+          "soft_care_frozen": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.52,
+            "r3": 0.7,
+            "r5": 0.8600000000000001,
+            "mar": 2.68
+          },
+          "severity_only": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6,
+            "r5": 0.7,
+            "mar": 3.5
+          }
+        },
+        "0.30": {
+          "plain_sbfl": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.04,
+            "r3": 0.5800000000000001,
+            "r5": 0.78,
+            "mar": 4.540000000000001
+          },
+          "care_blend_0": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.38,
+            "r3": 0.58,
+            "r5": 0.8800000000000001,
+            "mar": 3.5599999999999996
+          },
+          "soft_care_frozen": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.36,
+            "r3": 0.56,
+            "r5": 0.8200000000000001,
+            "mar": 3.56
+          },
+          "severity_only": {
+            "total_cases": 10,
+            "observable_cases": 10,
+            "r1": 0.3,
+            "r3": 0.6,
+            "r5": 0.7,
+            "mar": 3.5
+          }
+        }
+      }
+    },
+    "container": {
+      "overall_avg": {
+        "plain_sbfl": {
+          "total_cases": 7,
+          "observable_cases": 6,
+          "r1": 0.09523809523809523,
+          "r3": 0.45714285714285713,
+          "r5": 0.5619047619047619,
+          "mar": 5.438888888888889
+        },
+        "care_blend_0": {
+          "total_cases": 7,
+          "observable_cases": 6,
+          "r1": 0.11904761904761903,
+          "r3": 0.3904761904761905,
+          "r5": 0.5095238095238095,
+          "mar": 5.855555555555555
+        },
+        "soft_care_frozen": {
+          "total_cases": 7,
+          "observable_cases": 6,
+          "r1": 0.11904761904761905,
+          "r3": 0.3333333333333333,
+          "r5": 0.4238095238095238,
+          "mar": 7.361111111111111
+        },
+        "severity_only": {
+          "total_cases": 7,
+          "observable_cases": 6,
+          "r1": 0.14285714285714282,
+          "r3": 0.14285714285714282,
+          "r5": 0.42857142857142855,
+          "mar": 9.333333333333334
+        }
+      },
+      "by_noise": {
+        "0.00": {
+          "plain_sbfl": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.5714285714285714,
+            "r5": 0.7142857142857143,
+            "mar": 3.6666666666666665
+          },
+          "care_blend_0": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.5714285714285714,
+            "r5": 0.7142857142857143,
+            "mar": 3.8333333333333335
+          },
+          "soft_care_frozen": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.42857142857142855,
+            "r5": 0.42857142857142855,
+            "mar": 7.333333333333333
+          },
+          "severity_only": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.14285714285714285,
+            "r5": 0.42857142857142855,
+            "mar": 9.333333333333334
+          }
+        },
+        "0.05": {
+          "plain_sbfl": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.08571428571428572,
+            "r3": 0.4857142857142857,
+            "r5": 0.5714285714285714,
+            "mar": 5.366666666666667
+          },
+          "care_blend_0": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.42857142857142855,
+            "r5": 0.5142857142857143,
+            "mar": 5.966666666666666
+          },
+          "soft_care_frozen": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.1142857142857143,
+            "r3": 0.34285714285714286,
+            "r5": 0.42857142857142855,
+            "mar": 7.133333333333334
+          },
+          "severity_only": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.14285714285714285,
+            "r5": 0.42857142857142855,
+            "mar": 9.333333333333334
+          }
+        },
+        "0.10": {
+          "plain_sbfl": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.5714285714285714,
+            "r5": 0.6,
+            "mar": 5.266666666666667
+          },
+          "care_blend_0": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.08571428571428572,
+            "r3": 0.37142857142857144,
+            "r5": 0.42857142857142855,
+            "mar": 6.3999999999999995
+          },
+          "soft_care_frozen": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.39999999999999997,
+            "r5": 0.39999999999999997,
+            "mar": 7.066666666666666
+          },
+          "severity_only": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.14285714285714285,
+            "r5": 0.42857142857142855,
+            "mar": 9.333333333333334
+          }
+        },
+        "0.15": {
+          "plain_sbfl": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.5428571428571428,
+            "r5": 0.5714285714285714,
+            "mar": 5.066666666666666
+          },
+          "care_blend_0": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.39999999999999997,
+            "r5": 0.4571428571428572,
+            "mar": 5.666666666666667
+          },
+          "soft_care_frozen": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.1142857142857143,
+            "r3": 0.3428571428571429,
+            "r5": 0.42857142857142855,
+            "mar": 7.066666666666667
+          },
+          "severity_only": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.14285714285714285,
+            "r5": 0.42857142857142855,
+            "mar": 9.333333333333334
+          }
+        },
+        "0.20": {
+          "plain_sbfl": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.05714285714285715,
+            "r3": 0.34285714285714286,
+            "r5": 0.5428571428571428,
+            "mar": 5.800000000000001
+          },
+          "care_blend_0": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.34285714285714286,
+            "r5": 0.42857142857142855,
+            "mar": 6.766666666666667
+          },
+          "soft_care_frozen": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.1142857142857143,
+            "r3": 0.2571428571428572,
+            "r5": 0.42857142857142855,
+            "mar": 8.033333333333333
+          },
+          "severity_only": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.14285714285714285,
+            "r5": 0.42857142857142855,
+            "mar": 9.333333333333334
+          }
+        },
+        "0.30": {
+          "plain_sbfl": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.0,
+            "r3": 0.2285714285714286,
+            "r5": 0.37142857142857144,
+            "mar": 7.466666666666666
+          },
+          "care_blend_0": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.05714285714285715,
+            "r3": 0.2285714285714286,
+            "r5": 0.5142857142857143,
+            "mar": 6.5
+          },
+          "soft_care_frozen": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.08571428571428573,
+            "r3": 0.2285714285714286,
+            "r5": 0.42857142857142855,
+            "mar": 7.533333333333334
+          },
+          "severity_only": {
+            "total_cases": 7,
+            "observable_cases": 6,
+            "r1": 0.14285714285714285,
+            "r3": 0.14285714285714285,
+            "r5": 0.42857142857142855,
+            "mar": 9.333333333333334
+          }
+        }
+      }
+    },
+    "microservice": {
+      "overall_avg": {
+        "plain_sbfl": {
+          "total_cases": 115,
+          "observable_cases": 115,
+          "r1": 0.6446376811594202,
+          "r3": 0.8611594202898548,
+          "r5": 0.9208695652173913,
+          "mar": 2.1855072463768113
+        },
+        "care_blend_0": {
+          "total_cases": 115,
+          "observable_cases": 115,
+          "r1": 0.7689855072463766,
+          "r3": 0.8976811594202898,
+          "r5": 0.946086956521739,
+          "mar": 1.9199999999999997
+        },
+        "soft_care_frozen": {
+          "total_cases": 115,
+          "observable_cases": 115,
+          "r1": 0.7069565217391304,
+          "r3": 0.848695652173913,
+          "r5": 0.9101449275362318,
+          "mar": 2.4321739130434774
+        },
+        "severity_only": {
+          "total_cases": 115,
+          "observable_cases": 115,
+          "r1": 0.48695652173913045,
+          "r3": 0.6956521739130435,
+          "r5": 0.782608695652174,
+          "mar": 4.104347826086957
+        }
+      },
+      "by_noise": {
+        "0.00": {
+          "plain_sbfl": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.9304347826086956,
+            "r3": 0.991304347826087,
+            "r5": 1.0,
+            "mar": 1.0956521739130434
+          },
+          "care_blend_0": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.9478260869565217,
+            "r3": 1.0,
+            "r5": 1.0,
+            "mar": 1.0695652173913044
+          },
+          "soft_care_frozen": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.8521739130434782,
+            "r3": 0.9391304347826087,
+            "r5": 0.9652173913043478,
+            "mar": 1.7304347826086957
+          },
+          "severity_only": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.48695652173913045,
+            "r3": 0.6956521739130435,
+            "r5": 0.782608695652174,
+            "mar": 4.104347826086957
+          }
+        },
+        "0.05": {
+          "plain_sbfl": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.9199999999999999,
+            "r3": 0.9878260869565217,
+            "r5": 0.9982608695652173,
+            "mar": 1.1252173913043477
+          },
+          "care_blend_0": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.8799999999999997,
+            "r3": 0.9565217391304347,
+            "r5": 0.986086956521739,
+            "mar": 1.3426086956521741
+          },
+          "soft_care_frozen": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.8069565217391301,
+            "r3": 0.9008695652173914,
+            "r5": 0.9565217391304347,
+            "mar": 1.9547826086956517
+          },
+          "severity_only": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.48695652173913045,
+            "r3": 0.6956521739130435,
+            "r5": 0.782608695652174,
+            "mar": 4.104347826086957
+          }
+        },
+        "0.10": {
+          "plain_sbfl": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.8991304347826085,
+            "r3": 0.9895652173913043,
+            "r5": 0.994782608695652,
+            "mar": 1.156521739130435
+          },
+          "care_blend_0": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.8191304347826085,
+            "r3": 0.9269565217391302,
+            "r5": 0.9599999999999999,
+            "mar": 1.6086956521739122
+          },
+          "soft_care_frozen": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.7513043478260867,
+            "r3": 0.874782608695652,
+            "r5": 0.9321739130434781,
+            "mar": 2.198260869565217
+          },
+          "severity_only": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.48695652173913045,
+            "r3": 0.6956521739130435,
+            "r5": 0.782608695652174,
+            "mar": 4.104347826086957
+          }
+        },
+        "0.15": {
+          "plain_sbfl": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.688695652173913,
+            "r3": 0.9234782608695651,
+            "r5": 0.9878260869565215,
+            "mar": 1.5704347826086953
+          },
+          "care_blend_0": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.7791304347826081,
+            "r3": 0.8956521739130431,
+            "r5": 0.9513043478260867,
+            "mar": 1.935652173913043
+          },
+          "soft_care_frozen": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.6904347826086956,
+            "r3": 0.8452173913043476,
+            "r5": 0.9078260869565217,
+            "mar": 2.4486956521739116
+          },
+          "severity_only": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.48695652173913045,
+            "r3": 0.6956521739130435,
+            "r5": 0.782608695652174,
+            "mar": 4.104347826086957
+          }
+        },
+        "0.20": {
+          "plain_sbfl": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.3843478260869565,
+            "r3": 0.8330434782608694,
+            "r5": 0.9165217391304347,
+            "mar": 2.4573913043478255
+          },
+          "care_blend_0": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.6869565217391301,
+            "r3": 0.8591304347826085,
+            "r5": 0.9339130434782608,
+            "mar": 2.253913043478261
+          },
+          "soft_care_frozen": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.6156521739130435,
+            "r3": 0.8034782608695652,
+            "r5": 0.8852173913043476,
+            "mar": 2.7478260869565205
+          },
+          "severity_only": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.48695652173913045,
+            "r3": 0.6956521739130435,
+            "r5": 0.782608695652174,
+            "mar": 4.104347826086957
+          }
+        },
+        "0.30": {
+          "plain_sbfl": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.04521739130434782,
+            "r3": 0.4417391304347826,
+            "r5": 0.6278260869565216,
+            "mar": 5.707826086956522
+          },
+          "care_blend_0": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.5008695652173913,
+            "r3": 0.7478260869565214,
+            "r5": 0.8452173913043478,
+            "mar": 3.309565217391304
+          },
+          "soft_care_frozen": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.525217391304348,
+            "r3": 0.7286956521739129,
+            "r5": 0.8139130434782611,
+            "mar": 3.5130434782608693
+          },
+          "severity_only": {
+            "total_cases": 115,
+            "observable_cases": 115,
+            "r1": 0.48695652173913045,
+            "r3": 0.6956521739130435,
+            "r5": 0.782608695652174,
+            "mar": 4.104347826086957
+          }
+        }
+      }
+    }
+  },
+  "double_root": {
+    "by_noise": {
+      "0.00": {
+        "plain_sbfl": {
+          "total_cases": 8,
+          "r1": 0.875,
+          "r3": 1.0,
+          "r5": 1.0,
+          "fr2": 0.625,
+          "fr3": 0.75,
+          "fr5": 0.875,
+          "mar": 2.1875
+        },
+        "care_blend_0": {
+          "total_cases": 8,
+          "r1": 0.875,
+          "r3": 0.875,
+          "r5": 0.875,
+          "fr2": 0.125,
+          "fr3": 0.375,
+          "fr5": 0.625,
+          "mar": 3.25
+        },
+        "soft_care_frozen": {
+          "total_cases": 8,
+          "r1": 0.875,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.125,
+          "fr3": 0.375,
+          "fr5": 0.625,
+          "mar": 3.375
+        },
+        "severity_only": {
+          "total_cases": 8,
+          "r1": 0.625,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.0,
+          "fr3": 0.25,
+          "fr5": 0.625,
+          "mar": 3.875
+        }
+      },
+      "0.05": {
+        "plain_sbfl": {
+          "total_cases": 8,
+          "r1": 0.85,
+          "r3": 1.0,
+          "r5": 1.0,
+          "fr2": 0.575,
+          "fr3": 0.725,
+          "fr5": 0.85,
+          "mar": 2.3125
+        },
+        "care_blend_0": {
+          "total_cases": 8,
+          "r1": 0.85,
+          "r3": 0.875,
+          "r5": 0.95,
+          "fr2": 0.125,
+          "fr3": 0.425,
+          "fr5": 0.6,
+          "mar": 3.2625
+        },
+        "soft_care_frozen": {
+          "total_cases": 8,
+          "r1": 0.875,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.15,
+          "fr3": 0.375,
+          "fr5": 0.65,
+          "mar": 3.3125
+        },
+        "severity_only": {
+          "total_cases": 8,
+          "r1": 0.625,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.0,
+          "fr3": 0.25,
+          "fr5": 0.625,
+          "mar": 3.875
+        }
+      },
+      "0.10": {
+        "plain_sbfl": {
+          "total_cases": 8,
+          "r1": 0.85,
+          "r3": 1.0,
+          "r5": 1.0,
+          "fr2": 0.55,
+          "fr3": 0.75,
+          "fr5": 0.85,
+          "mar": 2.3125
+        },
+        "care_blend_0": {
+          "total_cases": 8,
+          "r1": 0.8,
+          "r3": 0.85,
+          "r5": 1.0,
+          "fr2": 0.1,
+          "fr3": 0.325,
+          "fr5": 0.6,
+          "mar": 3.6625
+        },
+        "soft_care_frozen": {
+          "total_cases": 8,
+          "r1": 0.8,
+          "r3": 0.85,
+          "r5": 1.0,
+          "fr2": 0.1,
+          "fr3": 0.325,
+          "fr5": 0.6,
+          "mar": 3.5375
+        },
+        "severity_only": {
+          "total_cases": 8,
+          "r1": 0.625,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.0,
+          "fr3": 0.25,
+          "fr5": 0.625,
+          "mar": 3.875
+        }
+      },
+      "0.15": {
+        "plain_sbfl": {
+          "total_cases": 8,
+          "r1": 0.85,
+          "r3": 0.95,
+          "r5": 1.0,
+          "fr2": 0.35,
+          "fr3": 0.7,
+          "fr5": 0.75,
+          "mar": 2.55
+        },
+        "care_blend_0": {
+          "total_cases": 8,
+          "r1": 0.75,
+          "r3": 0.875,
+          "r5": 0.975,
+          "fr2": 0.1,
+          "fr3": 0.325,
+          "fr5": 0.65,
+          "mar": 3.375
+        },
+        "soft_care_frozen": {
+          "total_cases": 8,
+          "r1": 0.775,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.1,
+          "fr3": 0.325,
+          "fr5": 0.625,
+          "mar": 3.425
+        },
+        "severity_only": {
+          "total_cases": 8,
+          "r1": 0.625,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.0,
+          "fr3": 0.25,
+          "fr5": 0.625,
+          "mar": 3.875
+        }
+      },
+      "0.20": {
+        "plain_sbfl": {
+          "total_cases": 8,
+          "r1": 0.675,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.05,
+          "fr3": 0.4,
+          "fr5": 0.75,
+          "mar": 3.2
+        },
+        "care_blend_0": {
+          "total_cases": 8,
+          "r1": 0.725,
+          "r3": 0.925,
+          "r5": 1.0,
+          "fr2": 0.1,
+          "fr3": 0.275,
+          "fr5": 0.55,
+          "mar": 3.575
+        },
+        "soft_care_frozen": {
+          "total_cases": 8,
+          "r1": 0.775,
+          "r3": 0.925,
+          "r5": 1.0,
+          "fr2": 0.1,
+          "fr3": 0.275,
+          "fr5": 0.675,
+          "mar": 3.3625
+        },
+        "severity_only": {
+          "total_cases": 8,
+          "r1": 0.625,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.0,
+          "fr3": 0.25,
+          "fr5": 0.625,
+          "mar": 3.875
+        }
+      },
+      "0.30": {
+        "plain_sbfl": {
+          "total_cases": 8,
+          "r1": 0.15,
+          "r3": 0.45,
+          "r5": 0.9,
+          "fr2": 0.0,
+          "fr3": 0.0,
+          "fr5": 0.175,
+          "mar": 5.425
+        },
+        "care_blend_0": {
+          "total_cases": 8,
+          "r1": 0.7,
+          "r3": 0.8,
+          "r5": 0.95,
+          "fr2": 0.05,
+          "fr3": 0.25,
+          "fr5": 0.55,
+          "mar": 3.95
+        },
+        "soft_care_frozen": {
+          "total_cases": 8,
+          "r1": 0.7,
+          "r3": 0.8,
+          "r5": 1.0,
+          "fr2": 0.05,
+          "fr3": 0.25,
+          "fr5": 0.575,
+          "mar": 3.7
+        },
+        "severity_only": {
+          "total_cases": 8,
+          "r1": 0.625,
+          "r3": 0.875,
+          "r5": 1.0,
+          "fr2": 0.0,
+          "fr3": 0.25,
+          "fr5": 0.625,
+          "mar": 3.875
+        }
+      }
+    },
+    "overall_avg": {
+      "plain_sbfl": {
+        "total_cases": 8,
+        "r1": 0.7083333333333335,
+        "r3": 0.8791666666666668,
+        "r5": 0.9833333333333334,
+        "fr2": 0.35833333333333334,
+        "fr3": 0.5541666666666666,
+        "fr5": 0.7083333333333334,
+        "mar": 2.997916666666667
+      },
+      "care_blend_0": {
+        "total_cases": 8,
+        "r1": 0.7833333333333333,
+        "r3": 0.8666666666666667,
+        "r5": 0.9583333333333335,
+        "fr2": 0.09999999999999999,
+        "fr3": 0.32916666666666666,
+        "fr5": 0.5958333333333333,
+        "mar": 3.5124999999999997
+      },
+      "soft_care_frozen": {
+        "total_cases": 8,
+        "r1": 0.7999999999999999,
+        "r3": 0.8666666666666667,
+        "r5": 1.0,
+        "fr2": 0.10416666666666667,
+        "fr3": 0.3208333333333333,
+        "fr5": 0.625,
+        "mar": 3.452083333333333
+      },
+      "severity_only": {
+        "total_cases": 8,
+        "r1": 0.625,
+        "r3": 0.875,
+        "r5": 1.0,
+        "fr2": 0.0,
+        "fr3": 0.25,
+        "fr5": 0.625,
+        "mar": 3.875
+      }
+    }
+  },
+  "real_detector": {
+    "paper": {
+      "detector_stats": {
+        "precision": 0.10431991440417279,
+        "recall": 0.975,
+        "flagged_fraction": 0.7898332140048592,
+        "fallback_fraction": 0.0011692575561822467,
+        "all_flagged_cases": 23,
+        "total_traces": 170398
+      },
+      "methods": {
+        "plain_sbfl": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.045454545454545456,
+            "r3": 0.15151515151515152,
+            "r5": 0.24242424242424243,
+            "mar": 11.702290076335878
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.0,
+            "r3": 0.125,
+            "r5": 0.375,
+            "fr2": 0.0,
+            "fr3": 0.0,
+            "fr5": 0.0,
+            "mar": 9.4375
+          }
+        },
+        "care_blend_0": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.1590909090909091,
+            "r3": 0.553030303030303,
+            "r5": 0.6818181818181818,
+            "mar": 5.587786259541985
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.625,
+            "r3": 0.75,
+            "r5": 0.875,
+            "fr2": 0.0,
+            "fr3": 0.25,
+            "fr5": 0.5,
+            "mar": 4.125
+          }
+        },
+        "soft_care_frozen": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.18181818181818182,
+            "r3": 0.5833333333333334,
+            "r5": 0.7121212121212122,
+            "mar": 5.2748091603053435
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.625,
+            "r3": 0.75,
+            "r5": 1.0,
+            "fr2": 0.0,
+            "fr3": 0.25,
+            "fr5": 0.5,
+            "mar": 4.0625
+          }
+        },
+        "severity_only": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.45454545454545453,
+            "r3": 0.6590909090909091,
+            "r5": 0.7575757575757576,
+            "mar": 4.297709923664122
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.625,
+            "r3": 0.875,
+            "r5": 1.0,
+            "fr2": 0.0,
+            "fr3": 0.25,
+            "fr5": 0.625,
+            "mar": 3.875
+          }
+        }
+      }
+    },
+    "diagnostic_lat_http": {
+      "detector_stats": {
+        "precision": 0.49081064592389234,
+        "recall": 0.8938888888888888,
+        "flagged_fraction": 0.15391025716264276,
+        "fallback_fraction": 0.0011692575561822467,
+        "all_flagged_cases": 0,
+        "total_traces": 170398
+      },
+      "methods": {
+        "plain_sbfl": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.3409090909090909,
+            "r3": 0.6590909090909091,
+            "r5": 0.75,
+            "mar": 3.885496183206107
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.5,
+            "r3": 0.875,
+            "r5": 1.0,
+            "fr2": 0.25,
+            "fr3": 0.25,
+            "fr5": 0.625,
+            "mar": 3.1875
+          }
+        },
+        "care_blend_0": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.3787878787878788,
+            "r3": 0.6590909090909091,
+            "r5": 0.7727272727272727,
+            "mar": 4.2748091603053435
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.625,
+            "r3": 0.875,
+            "r5": 1.0,
+            "fr2": 0.0,
+            "fr3": 0.125,
+            "fr5": 0.625,
+            "mar": 3.625
+          }
+        },
+        "soft_care_frozen": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.45454545454545453,
+            "r3": 0.6666666666666666,
+            "r5": 0.7803030303030303,
+            "mar": 4.175572519083969
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.625,
+            "r3": 0.875,
+            "r5": 1.0,
+            "fr2": 0.0,
+            "fr3": 0.25,
+            "fr5": 0.625,
+            "mar": 3.625
+          }
+        },
+        "severity_only": {
+          "single_root": {
+            "total_cases": 132,
+            "observable_cases": 131,
+            "r1": 0.45454545454545453,
+            "r3": 0.6590909090909091,
+            "r5": 0.7575757575757576,
+            "mar": 4.297709923664122
+          },
+          "double_root": {
+            "total_cases": 8,
+            "r1": 0.625,
+            "r3": 0.875,
+            "r5": 1.0,
+            "fr2": 0.0,
+            "fr3": 0.25,
+            "fr5": 0.625,
+            "mar": 3.875
+          }
+        }
+      }
+    }
+  },
+  "authors_vs_paper_side_by_side": [
+    {
+      "condition": "0% noise",
+      "authors_care_r1": 0.8257575757575758,
+      "paper_care_r1": 0.8560606060606061,
+      "authors_soft_r1": 0.8257575757575758,
+      "paper_soft_r1": 0.7878787878787878,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 1.5725190839694656,
+      "paper_care_mar": 1.366412213740458,
+      "authors_soft_mar": 1.534351145038168,
+      "paper_soft_mar": 2.1068702290076335,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "5% noise",
+      "authors_care_r1": 0.8363636363636363,
+      "paper_care_r1": 0.8136363636363637,
+      "authors_soft_r1": 0.8075757575757575,
+      "paper_soft_r1": 0.75,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 1.563358778625954,
+      "paper_care_mar": 1.7083969465648854,
+      "authors_soft_mar": 1.6564885496183206,
+      "paper_soft_mar": 2.2839694656488554,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "10% noise",
+      "authors_care_r1": 0.8060606060606061,
+      "paper_care_r1": 0.7606060606060606,
+      "authors_soft_r1": 0.7666666666666666,
+      "paper_soft_r1": 0.703030303030303,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 1.577099236641221,
+      "paper_care_mar": 1.9450381679389315,
+      "authors_soft_mar": 1.616793893129771,
+      "paper_soft_mar": 2.491603053435114,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "15% noise",
+      "authors_care_r1": 0.6757575757575757,
+      "paper_care_r1": 0.7318181818181818,
+      "authors_soft_r1": 0.6878787878787879,
+      "paper_soft_r1": 0.646969696969697,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 1.8732824427480914,
+      "paper_care_mar": 2.187786259541985,
+      "authors_soft_mar": 1.868702290076336,
+      "paper_soft_mar": 2.69618320610687,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "20% noise",
+      "authors_care_r1": 0.5272727272727272,
+      "paper_care_r1": 0.6454545454545454,
+      "authors_soft_r1": 0.5742424242424242,
+      "paper_soft_r1": 0.5818181818181818,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 2.4244274809160307,
+      "paper_care_mar": 2.5114503816793894,
+      "authors_soft_mar": 2.299236641221374,
+      "paper_soft_mar": 2.984732824427481,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "30% noise",
+      "authors_care_r1": 0.24242424242424243,
+      "paper_care_r1": 0.46818181818181814,
+      "authors_soft_r1": 0.33636363636363636,
+      "paper_soft_r1": 0.4893939393939393,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 4.827480916030535,
+      "paper_care_mar": 3.4748091603053433,
+      "authors_soft_mar": 3.8259541984732826,
+      "paper_soft_mar": 3.7007633587786257,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "Avg (6 noise)",
+      "authors_care_r1": 0.6522727272727272,
+      "paper_care_r1": 0.7126262626262626,
+      "authors_soft_r1": 0.6664141414141415,
+      "paper_soft_r1": 0.6598484848484848,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 2.3063613231552162,
+      "paper_care_mar": 2.1989821882951652,
+      "authors_soft_mar": 2.133587786259542,
+      "paper_soft_mar": 2.7106870229007636,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "Real paper (SR)",
+      "authors_care_r1": 0.045454545454545456,
+      "paper_care_r1": 0.1590909090909091,
+      "authors_soft_r1": 0.06818181818181818,
+      "paper_soft_r1": 0.18181818181818182,
+      "authors_sev_r1": 0.5151515151515151,
+      "paper_sev_r1": 0.45454545454545453,
+      "authors_care_mar": 11.244274809160306,
+      "paper_care_mar": 5.587786259541985,
+      "authors_soft_mar": 9.114503816793894,
+      "paper_soft_mar": 5.2748091603053435,
+      "authors_sev_mar": 3.053435114503817,
+      "paper_sev_mar": 4.297709923664122
+    },
+    {
+      "condition": "Double-root Avg (8 cases, Any R@1)",
+      "authors_care_r1": 0.6916666666666668,
+      "paper_care_r1": 0.7833333333333333,
+      "authors_soft_r1": 0.7541666666666668,
+      "paper_soft_r1": 0.7999999999999999,
+      "authors_sev_r1": 0.875,
+      "paper_sev_r1": 0.625,
+      "authors_care_mar": 2.8083333333333336,
+      "paper_care_mar": 3.5124999999999997,
+      "authors_soft_mar": 2.575,
+      "paper_soft_mar": 3.452083333333333,
+      "authors_sev_mar": 2.5,
+      "paper_sev_mar": 3.875,
+      "authors_dr_0pct_r1": 0.875,
+      "paper_dr_0pct_r1": 0.875
+    }
+  ],
+  "runtime_meta": {
+    "total_slices": 58,
+    "wall_seconds": 704.64,
+    "parent_peak_memory_mb": 644.33,
+    "max_worker_peak_memory_mb": 660.14
+  }
+}

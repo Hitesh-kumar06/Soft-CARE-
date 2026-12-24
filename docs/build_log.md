@@ -1477,3 +1477,34 @@ Read-only inline checks over `split.tuning` verified `57` single-root + `3` doub
    On `diagnostic_lat_http` under `authors`, `CARE (0.4561)` and `Severity only (0.5789)` are complementary enough that `b=0.75` reaches `0.6316` (`+17.5` pp over CARE, exceeding the `>= +5 pp` margin over both comparators), whereas `paper` CARE (`0.4386`) and SevOnly (`0.4737`) leave much less complementary headroom.
 3. **Why must v1 comparisons on these `60` cases be labelled optimistic?**
    Because frozen Soft-CARE v1 (`b=0.25, m=3.5, s=2.0`, reproducing `avg6_R1 = 0.7491`) was originally selected on these same `60` tuning cases, so evaluating it here reflects in-sample tuning performance rather than an unseen held-out test.
+
+
+## Task 38: Post-Hoc Held-Out Evaluation Under the `paper` Ranking Profile (`140` Previously Seen Cases)
+
+### 1. What was built and which files changed
+- Added and committed protocol [configs/posthoc_paper_heldout_protocol.json](configs/posthoc_paper_heldout_protocol.json), runner [scripts/run_posthoc_paper_heldout.py](scripts/run_posthoc_paper_heldout.py), and unit tests [tests/test_posthoc_paper_heldout.py](tests/test_posthoc_paper_heldout.py) at commit `3f2a16e` before executing the sweep.
+- Ran `.\.venv\Scripts\python.exe scripts/run_posthoc_paper_heldout.py --workers 2` (`58` checkpoint slices covering `Plain SBFL`, `CARE (b=0)`, frozen Soft-CARE v1 params `b=0.25, m=3.5, s=2.0`, and `Severity only (b=1)` across `6` synthetic noise levels, `real_paper`, and `diagnostic_lat_http` under `paper` ranking). Generated [results/posthoc_paper_heldout_results.json](results/posthoc_paper_heldout_results.json), [results/posthoc_paper_heldout_tables.md](results/posthoc_paper_heldout_tables.md), and `59` JSONs under `results/posthoc_paper_heldout_checkpoints/` (`58` slices + `detector_stats.json`). Left `src/care_rca/`, frozen `part6_*`, and `README.md` untouched.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: To test how frozen Soft-CARE v1 parameters behave on the `140` evaluation cases when CARE and Soft-CARE use the `paper` ranking profile (`as currently implemented, before comparison with archived NewLabeld_alpha_final`) instead of `authors`, reporting all `4` methods and all `8` conditions side by side with `authors` v1 without claiming which profile is right. Explicit post-hoc warnings reflect that these `140` cases were previously viewed and that results would be rerun if archived Stage 1 checks change the `paper` profile.
+- **Alternative rejected**: Overwriting `results/part6_heldout_results.json` or re-tuning `b, m, s` on the `140` cases under `paper`.
+
+### 3. How the data flows, in simple English
+`run_posthoc_paper_heldout.py` prepares the `140` `evaluation` cases under `paper` and `diagnostic_lat_http` profiles in `2` worker processes, runs all `58` slices with atomic checkpoints, and aggregates bootstrap `95%` CIs, `12`-test Holm–Bonferroni sign-flip permutation p-values, double-root metrics (`8` cases), subgroup averages, and the side-by-side table against [results/part6_heldout_results.json](results/part6_heldout_results.json).
+
+### 4. Command to test and expected output
+- Unit tests: `.\.venv\Scripts\python.exe -m pytest tests/test_posthoc_paper_heldout.py -v` -> `2 passed in 5.03s`.
+- Fast suite: `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q` -> `66 passed, 1 deselected in 17.27s`.
+- Held-out run (resumable command): `.\.venv\Scripts\python.exe scripts/run_posthoc_paper_heldout.py --workers 2` -> `58/58` slices completed in `704.64s` (`11m 53s` process wall, parent peak `644.33 MB`, max worker peak `660.14 MB`).
+
+### 5. What could break
+- Under the `paper` ranking profile, `CARE (b=0)` is much stronger on synthetic noise (`Avg R@1 = 0.7126` vs. `0.6523` `authors`), while `Severity only (b=1)` is weaker (`0.4545` vs. `0.5152` `authors`). Consequently, frozen Soft-CARE v1 parameters (`b=0.25, m=3.5, s=2.0`) score **significantly lower** than `CARE (b=0)` on the `6`-noise average (`0.6598 vs. 0.7126`, `Δ = -0.0528`, `95% CI [-0.0859, -0.0212]`, `raw p = 0.00183`) and on `MAR` (`2.711 vs. 2.199`, `Δ = +0.512`), beating `CARE` non-significantly only at `30%` noise (`0.4894 vs. 0.4682`, `Holm p = 0.67743`), `real_paper` (`0.1818 vs. 0.1591`), and `diagnostic_lat_http` (`0.4545 vs. 0.3788`).
+- All `140` cases are post-hoc, and the `paper` profile has not yet been verified against archived `NewLabeld_alpha_final` Stage 1 files.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did Soft-CARE v1 (`b=0.25, m=3.5, s=2.0`) lose to CARE under `paper` ranking when it matched or helped under `authors` at high noise?**
+   Under `paper` ranking, `CARE (b=0)` degrades more gradually across `5%–30%` noise (`0.8136 -> 0.4682`, `avg6 = 0.7126`), whereas `paper` `Severity only` drops to `0.4545`, so mixing `25%` severity evidence tuned on `authors` pulls clean and moderate-noise accuracy down (`-5.8` to `-8.5` pp).
+2. **How do `paper` and `authors` compare on `Severity only` (`b=1`)?**
+   Under `authors` ranking, `Severity only` reaches `0.5152` single-root `R@1` (`MAR = 3.053`) and `0.8750` double-root `Any R@1`; under `paper` ranking, `Severity only` reaches `0.4545` single-root `R@1` (`MAR = 4.298`) and `0.6250` double-root `Any R@1`. Neither profile is claimed to be the "right" one before the archived Stage 1 check.
+3. **Why must results wait for the archived Stage 1 comparison (`NewLabeld_alpha_final`)?**
+   Because `paper` was implemented from the paper text (with fallback/floor choices where the paper is silent); comparing against the authors' archived Stage 1 outputs could reveal mismatches requiring a rerun of the `paper`-profile study.

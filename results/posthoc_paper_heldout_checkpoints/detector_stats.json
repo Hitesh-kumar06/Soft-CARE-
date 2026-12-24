@@ -1,0 +1,18 @@
+{
+  "paper": {
+    "precision": 0.10431991440417279,
+    "recall": 0.975,
+    "flagged_fraction": 0.7898332140048592,
+    "fallback_fraction": 0.0011692575561822467,
+    "all_flagged_cases": 23,
+    "total_traces": 170398
+  },
+  "diagnostic_lat_http": {
+    "precision": 0.49081064592389234,
+    "recall": 0.8938888888888888,
+    "flagged_fraction": 0.15391025716264276,
+    "fallback_fraction": 0.0011692575561822467,
+    "all_flagged_cases": 0,
+    "total_traces": 170398
+  }
+}
