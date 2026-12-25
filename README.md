@@ -1,8 +1,8 @@
 # Soft-CARE: Severity-Blended Microservice Root-Cause Localization
 
-**Contents:** [Research Question & Comparison](#research-question-contributions-and-comparison) | [Method](#method) | [How Initialisation Works](#how-initialisation-works) | [Experimental Setup](#experimental-setup) | [Key Results (v1 Primary)](#key-results-held-out-single-root-132-cases) | [Blend Sensitivity (Tuning Only)](#blend-sensitivity-tuning-cases-only-descriptive) | [Authors vs. Paper Profile](#post-hoc-profile-comparison-authors-v1-vs-paper) | [Post-Hoc Latency + HTTP Findings](#exploratory-post-hoc-findings-latency--http_status-trace-labels-only) | [Dashboard](#dashboard) | [Limitations](#limitations) | [Install & Open Dashboard](#install-and-open-the-dashboard) | [References](#project-structure-future-work-ai-disclosure-and-references)
+**Contents:** [Research Question & Comparison](#research-question-contributions-and-comparison) | [Method](#method) | [How Initialisation Works](#how-initialisation-works) | [Experimental Setup](#experimental-setup) | [Key Results (v1 Primary)](#key-results-held-out-single-root-132-cases) | [Blend Sensitivity (Tuning Only)](#blend-sensitivity-tuning-cases-only-descriptive) | [Authors vs. Paper Profile](#post-hoc-profile-comparison-authors-v1-vs-paper) | [Post-Hoc Latency + HTTP Findings](#exploratory-post-hoc-findings-latency--http_status-trace-labels-only) | [Dataset B (Descriptive)](#dataset-b-production-benchmark-descriptive-only) | [Dashboard](#dashboard) | [Limitations](#limitations) | [Install & Open Dashboard](#install-and-open-the-dashboard) | [References](#project-structure-future-work-ai-disclosure-and-references)
 
-**Soft-CARE** is a codebase and experimental testbed that replaces binary `0/1` trace labels in Context-Aware Root-Cause Identification (`CARE`) with continuous `[0, 1]` trace weights blending detector labels and clean-baseline telemetry severity, alongside a blinded Streamlit incident explorer and an experimental `gemini-3.5-flash-lite` explainer. Across `132` held-out single-root TrainTicket cases using dataset labels and the `authors` ranking profile, frozen Soft-CARE v1 exceeds `authors` CARE at `30%` synthetic label noise (`33.64%` vs. `24.24%` Top-1, `Holm p = 0.00030`) with no significant six-level average Top-1 difference (`66.64%` vs. `65.23%`, `p = 0.21706`). In a post-hoc held-out rerun on the same `132` cases under the `paper` ranking profile (as currently implemented, before the archived Stage 1 comparison), Soft-CARE v1 was not better than CARE (six-level average Top-1 `66.0%` vs. `71.3%`, `raw p = 0.00183` favoring CARE). Under the real Stage 1 detector, every label-based method scores about `11%` Top-1 or lower (`authors` profile) or `18.2%` Top-1 or lower (`paper` profile). By contrast, "Severity only" ignores detector labels and scores `51.5%` Top-1 under `authors` ranking (`45.5%` under `paper` ranking) on the same cases, a comparison noted after seeing the results. In a separate post-hoc exploratory check restricting only Stage 1 trace labels under `paper` to `latency` and `http_status` (while keeping all-metric graph weights and severity clues), single-root Top-1 reaches `37.12%` (CARE) and `41.67%` (Soft-CARE) under `authors` ranking, and `37.88%` and `45.45%` under `paper` ranking, still no higher than all-metrics `Severity only`.
+**Soft-CARE** is a codebase and experimental testbed that replaces binary `0/1` trace labels in Context-Aware Root-Cause Identification (`CARE`) with continuous `[0, 1]` trace weights blending detector labels and clean-baseline telemetry severity, alongside a blinded Streamlit incident explorer and an experimental `gemini-3.5-flash-lite` explainer. Across `132` held-out single-root TrainTicket cases using dataset labels and the `authors` ranking profile, frozen Soft-CARE v1 exceeds `authors` CARE at `30%` synthetic label noise (`33.64%` vs. `24.24%` Top-1, `Holm p = 0.00030`) with no significant six-level average Top-1 difference (`66.64%` vs. `65.23%`, `p = 0.21706`). In a post-hoc held-out rerun on the same `132` cases under our reading of the `paper` profile (with `project_unified` std floor by our own choice, `historical` `th2` despite the paper's `th2` inconsistency, and before archived Stage 1 comparison), Soft-CARE v1 was not better than CARE (six-level average Top-1 `66.0%` vs. `71.3%`, `raw p = 0.00183` favoring CARE). Under the real Stage 1 detector, every label-based method scores about `11%` Top-1 or lower (`authors` profile) or `18.2%` Top-1 or lower (`paper`-reading profile); by contrast, `Severity only` ignores detector labels and scores `51.5%` Top-1 under `authors` ranking (`45.5%` under `paper` ranking), a comparison noted post-hoc. In a separate post-hoc check restricting only Stage 1 trace labels under `paper` to `latency` and `http_status` (keeping all-metric graph weights and severity clues), single-root Top-1 reaches `37.12%` (CARE) and `41.67%` (Soft-CARE) under `authors` ranking, and `37.88%` and `45.45%` under `paper` ranking. On a separate descriptive evaluation of Dataset B (`B.zip`, `latency`-only telemetry, no ground-truth trace labels, `N=25` primary and `N=33` total, with a `15`–`25` two-cluster structure), `Soft-CARE` vs. `CARE` `R@1` is `56.0%` vs. `52.0%` (`N=25`, `authors` Stage 1) and `28.0%` vs. `28.0%` (`paper` reading), while `Severity only` scores `28.0%` (`authors`) and `48.0%` (`paper` reading); these Dataset B results sit below those published for CARE and are not a reproduction.
 
 ---
 
@@ -16,7 +16,7 @@
 - Documented paper-vs-code differences recorded in [docs/discrepancies.md](docs/discrepancies.md).
 
 ### Added in This Project
-- **Flagged CARE reproduction (`authors` vs. `paper` profiles):** Separates empirical vs. historical Stage 1 baselines, std floors, community traversal direction, normal-graph weighting, and spectrum non-coverage counting ([configs/profiles.yaml](configs/profiles.yaml)).
+- **Flagged CARE reproduction (`authors` vs. `paper` reading):** Separates empirical vs. historical Stage 1 baselines, std floors (with `project_unified` as our own choice), community traversal direction, normal-graph weighting, and spectrum non-coverage counting ([configs/profiles.yaml](configs/profiles.yaml)).
 - **Soft-CARE continuous trace weighting:** Splits every trace fractionally between the abnormal (`p(T)`) and normal (`1 - p(T)`) pipelines using tuned parameters frozen on `60` tuning cases ([src/care_rca/soft_care.py](src/care_rca/soft_care.py), [configs/part6_tuning_protocol.json](configs/part6_tuning_protocol.json)).
 - **Held-out evaluation:** Evaluates `140` held-out cases across `6` synthetic noise rates and `5` seeds with `95%` bootstrap confidence intervals, paired sign-flip permutation tests, and Holm–Bonferroni correction ([configs/part6_heldout_protocol.json](configs/part6_heldout_protocol.json), [results/part6_heldout_tables.md](results/part6_heldout_tables.md)).
 - **Blinded explorer and experimental explainer:** Provides a read-only Streamlit dashboard with ground truth hidden behind `Reveal` ([app/dashboard.py](app/dashboard.py)) and an experimental read-only explainer evaluated on `20` stratified incidents ([src/care_rca/explainer.py](src/care_rca/explainer.py), [docs/part8_scoring_rules.md](docs/part8_scoring_rules.md)).
@@ -128,7 +128,7 @@ Full per-condition tables, seed ranges, and bootstrap intervals are saved in [re
 
 > **POST-HOC AND EXPLORATORY ONLY:** Frozen `authors`-profile Soft-CARE v1 ([results/part6_heldout_results.json](results/part6_heldout_results.json)) remains the **primary v1 result**. The `paper`-profile held-out run ([configs/posthoc_paper_heldout_protocol.json](configs/posthoc_paper_heldout_protocol.json), [results/posthoc_paper_heldout_tables.md](results/posthoc_paper_heldout_tables.md)) is **post-hoc** because these `140` evaluation cases were viewed in earlier stages, and uses the `paper` profile **as currently implemented, before the archived Stage 1 comparison** (`NewLabeld_alpha_final`; results may change after that comparison and would then be rerun). **No claim is made about which profile (`authors` or `paper`) is correct.**
 
-The frozen v1 `30%`-noise gain (`+9.39` pp Top-1 over CARE under `authors`) **comes from the `authors`-profile CARE baseline being weaker under label corruption** (`24.24%` vs. `46.82%` at `30%` noise; `65.23%` vs. `71.26%` six-level average). The paper profile follows the settings reported in the CARE paper; the authors profile follows the reference code's per-experiment choices. Under `paper` ranking, `CARE (b = 0)` retains higher accuracy across `0%–20%` noise; `Severity only` does not depend on noise and scores lower under `paper` ranking (`45.45%` vs. `51.52%`), so Soft-CARE v1 (`b = 0.25, m = 3.5, s = 2.0`) scores significantly lower than `paper` CARE on average (`65.98%` vs. `71.26%`, Δ = `-0.0528`, `95% CI [-0.0859, -0.0212]`, `raw p = 0.00183`; Holm-significant losses at `5%–20%` noise) and differs non-significantly at `30%` noise (`48.94%` vs. `46.82%`, `Holm p = 0.67743`).
+The frozen v1 `30%`-noise gain (`+9.39` pp Top-1 over CARE under `authors`) **comes from the `authors`-profile CARE baseline being weaker under label corruption** (`24.24%` vs. `46.82%` at `30%` noise; `65.23%` vs. `71.26%` six-level average). The `paper` profile is **our reading of the CARE paper** (with `std_floor_mode = project_unified` as our own choice because the paper gives no std floor, and `baseline_mode = historical` on `th2` even though the paper is inconsistent—Section II p. 3 defines `th2` using $\mu, \sigma$ *"within a sliding time window"* while pp. 3–5 use historical data for severity); the `authors` profile follows the reference code's per-experiment choices. Under `paper` ranking, `CARE (b = 0)` retains higher accuracy across `0%–20%` noise; `Severity only` does not depend on noise and scores lower under `paper` ranking (`45.45%` vs. `51.52%`), so Soft-CARE v1 (`b = 0.25, m = 3.5, s = 2.0`) scores significantly lower than `paper` CARE on average (`65.98%` vs. `71.26%`, Δ = `-0.0528`, `95% CI [-0.0859, -0.0212]`, `raw p = 0.00183`; Holm-significant losses at `5%–20%` noise) and differs non-significantly at `30%` noise (`48.94%` vs. `46.82%`, `Holm p = 0.67743`).
 
 | Condition | CARE `R@1` (`authors` / `paper`) | Soft-CARE `R@1` (`authors` / `paper`) | SevOnly `R@1` (`authors` / `paper`) | CARE `MAR` (`authors` / `paper`) | Soft-CARE `MAR` (`authors` / `paper`) | SevOnly `MAR` (`authors` / `paper`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -143,6 +143,25 @@ The frozen v1 `30%`-noise gain (`+9.39` pp Top-1 over CARE under `authors`) **co
 | `Double-root Avg (8 cases, Any R@1)` | 0.6917 / 0.7833 | 0.7542 / 0.8000 | 0.8750 / 0.6250 | 2.808 / 3.512 | 2.575 / 3.452 | 2.500 / 3.875 |
 
 Under the `paper` profile on `diagnostic_lat_http` trace labels, single-root `R@1` is `0.3409` (Plain SBFL), `0.3788` (CARE), `0.4545` (Soft-CARE), and `0.4545` (Severity only). Full `paper`-profile tables and subgroup averages are in [results/posthoc_paper_heldout_tables.md](results/posthoc_paper_heldout_tables.md) and [results/posthoc_paper_heldout_results.json](results/posthoc_paper_heldout_results.json).
+
+---
+
+## Dataset B (Production Benchmark, Descriptive Only)
+
+> **DESCRIPTIVE OUT-OF-SAMPLE CHECK ONLY:** Dataset B ([configs/dataset_b_protocol.json](configs/dataset_b_protocol.json)) contains **only `latency` telemetry** (no CPU, memory, disk, network, or HTTP status) and **no per-trace ground-truth labels**, so Stage 1 automatic detector splits are used without a synthetic noise sweep, and Soft-CARE uses frozen `midpoint = 3.5, steepness = 2.0` calibrated on 9-metric Dataset A without retuning. Reporting is strictly descriptive (`N=25` primary matching the authors' 25 stems, `N=33` total separate, 95% bootstrap CIs with 10,000 resamples, no significance tests or profile claims). **Our Dataset B results are below those published for CARE (`72%` Top-1 in CARE Table V) and are not a reproduction.**
+
+- **Gate checks & two-cluster structure ([results/dataset_b_gates.md](results/dataset_b_gates.md), [results/dataset_b_gate1_diagnosis.md](results/dataset_b_gate1_diagnosis.md)):**
+  - `historical_data.csv` (`81.18M` rows) has hourly counts repeating across days (used as released); `27/33` cases overlap by the first-to-last timestamp check; for cases `15`–`25` that range also spans the gap between the two clusters. Active-minute overlap sits at cluster boundary minutes (plus `1,160` interior rows in `4docker_004`), with **`0` shared `trace_id`s** and **`0` full-row matches**.
+  - In cases `15`–`25` (`5` in `N=25`, `11` in `N=33`), each CSV holds two 5-minute time clusters sharing `100%` of `trace_id`s, shifted `+12.0h` (`15`–`20`) or `+30.0h` (`21`–`25`), matching on `trace_id/source/target/succ` while `latency` differs only where Cluster 1 is `0.0` and Cluster 2 is positive (`10,434`–`44,500` rows/case, cause unknown). `primary_full` uses the released files (both clusters merged under shared `trace_id`s); `cluster_1_only_15_to_25` and `cluster_2_only_15_to_25` are reported alongside it as pre-declared secondary runs ([results/dataset_b_ranking_report.md](results/dataset_b_ranking_report.md)). All `33/33` root causes are present (`0` misses, `0` failures).
+
+| Run (`N=25` primary / `N=33` total) | Profile | Plain SBFL `R@1` | CARE (`b=0`) `R@1` | Soft-CARE (`b=0.25`) `R@1` | Severity only (`b=1`) `R@1` |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `primary_full` (`N=25`) | `authors` | 24.0% [8.0%, 40.0%] | 52.0% [32.0%, 72.0%] | 56.0% [36.0%, 76.0%] | 28.0% [12.0%, 48.0%] |
+| `primary_full` (`N=25`) | `paper` (reading) | 12.0% [0.0%, 28.0%] | 28.0% [12.0%, 48.0%] | 28.0% [12.0%, 48.0%] | 48.0% [28.0%, 68.0%] |
+| `primary_full` (`N=33`) | `authors` | 18.2% [6.1%, 30.3%] | 39.4% [24.2%, 57.6%] | 42.4% [27.3%, 60.6%] | 21.2% [9.1%, 36.4%] |
+| `primary_full` (`N=33`) | `paper` (reading) | 9.1% [0.0%, 18.2%] | 21.2% [9.1%, 36.4%] | 21.2% [9.1%, 36.4%] | 36.4% [21.2%, 51.5%] |
+| `cluster_1_only_15_to_25` (`N=25`) | `authors` / `paper` | 24.0% / 16.0% | 52.0% / 28.0% | 56.0% / 28.0% | 28.0% / 48.0% |
+| `cluster_2_only_15_to_25` (`N=25`) | `authors` / `paper` | 24.0% / 12.0% | 48.0% / 28.0% | 52.0% / 28.0% | 28.0% / 48.0% |
 
 ---
 
@@ -193,9 +212,10 @@ Under the `paper` profile on `diagnostic_lat_http` trace labels, single-root `R@
 4. **CARE is only partly reproduced:** Stages 2–4 match the authors' `Noise/0/Ochiai.xlsx` closely when given `dataset_label` (`85.1%` Worst / `89.9%` Dense `R@1` across `188` single-root cases, `175/188` exact rank matches, `MAE = 0.0087`), whereas Stage 1 (`4.3%` `authors` / `15.4%` `paper` vs. `88.8%` in `all.xlsx`) cannot be reproduced end-to-end because the authors' precomputed `D:\NewLabeld_alpha_final` pickles are not published ([docs/discrepancies.md](docs/discrepancies.md)).
 5. **Experimental AI explainer findings (`20` stress-weighted incidents, `gemini-3.5-flash-lite`):** All `20/20` live calls succeeded (`0` API failures). AI-assisted scoring with final decisions by the author yielded `correct = 5/20` (`clean_0`: `3/9`, `noise_20`: `1/4`, `noise_30`: `0/4`, `real_authors`: `1/3`; true cause in top `3` for `9/20`, reflecting hard-case oversampling rather than overall held-out accuracy), `unsupported_claim = 6/20` (`INC-029`, `INC-022`, `INC-075`, `INC-064`, `INC-006`, plus minor `INC-099`), and `useful_next_step = 20/20` (a low bar where checks often repeat matched runbook notes). Regex audit post-checks raised `5` false disagreement alarms (`INC-136`, `INC-029`, `INC-131`, `INC-123`, `INC-052`) while missing the `5` substantive unsupported claims flagged in human scoring (`INC-029`, `INC-022`, `INC-075`, `INC-064`, `INC-006`) ([results/part8_human_scoring_sheet.csv](results/part8_human_scoring_sheet.csv), [results/part8_explainer_live_eval.json](results/part8_explainer_live_eval.json), [docs/build_log.md](docs/build_log.md)).
 6. **Held-out overlap with earlier diagnostics:** The 140 held-out cases were not used to tune Soft-CARE, but they were included in the earlier CARE reproduction and diagnostic runs (Parts 3-4), so they are not completely unseen ([docs/build_log.md](docs/build_log.md)).
-7. **`paper` profile before archived Stage 1 check:** The `paper` profile is evaluated as currently implemented, before the archived Stage 1 comparison (`NewLabeld_alpha_final`); results may change after that comparison and would then be rerun ([configs/posthoc_paper_heldout_protocol.json](configs/posthoc_paper_heldout_protocol.json)).
+7. **`paper` profile is our reading with unverified Stage 1:** Our `paper` preset reflects our reading of the CARE paper, uses `std_floor_mode = project_unified` by our own choice (the paper specifies no floor), and uses `historical` `th2` even though the paper itself is inconsistent on the `th2` baseline (sliding window on p. 3 vs. historical severity on pp. 3–5). It also precedes the archived `NewLabeld_alpha_final` comparison ([docs/discrepancies.md](docs/discrepancies.md)).
 8. **v1 parameter tuning scope:** Frozen Soft-CARE v1 parameters (`blend = 0.25, midpoint = 3.5, steepness = 2.0`) were tuned under the `authors` ranking profile rather than the `paper` profile ([configs/part6_tuning_protocol.json](configs/part6_tuning_protocol.json)).
 9. **Post-hoc `paper`-profile held-out run:** The `paper`-profile held-out evaluation is post-hoc because the `140` evaluation cases were previously viewed in earlier stages ([results/posthoc_paper_heldout_tables.md](results/posthoc_paper_heldout_tables.md)).
+10. **Dataset B constraints (descriptive only, not a reproduction):** Dataset B has `latency` only and no per-trace ground-truth labels; Soft-CARE uses frozen 9-metric parameters from Dataset A; `historical_data.csv` has repeating hourly counts and `27/33` cases overlap by the first-to-last timestamp check (`0` shared `trace_id`s); cases `15`–`25` merge two clusters whose `latency` differs in `10,434`–`44,500` rows per case; and our results are below those published for CARE and are not a reproduction ([results/dataset_b_ranking_report.md](results/dataset_b_ranking_report.md)).
 
 ---
 
@@ -234,13 +254,15 @@ Verified from a fresh clone in a temporary directory (`%TEMP%\sc_dash_test\Soft-
   ./.venv/bin/python -m pip install -e ".[dev]"
   ```
 
-- **Run the non-raw unit tests (optional verification):**
+- **Run the unit tests (optional verification):**
 
   ```powershell
+  .\.venv\Scripts\python.exe -m pytest -q
+  # Or skip only the slow 200-case check when raw data is extracted:
   .\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q
   ```
 
-  In a fresh clone of `main` (without gitignored `data/raw/A/` or `reference_care/`), this returned `53 passed, 8 skipped, 1 deselected in 24.61s`.
+  Without gitignored `data/raw/A/` or `reference_care/`, raw-data integration tests skip automatically via `pytest.skip(...)` (the Task 37 fresh-clone check before adding `tests/test_dataset_b_loader.py` returned `53 passed, 8 skipped, 1 deselected in 24.61s`; locally with raw data and Dataset B synthetic tests present, the `-k "not blend_zero_matches_care"` suite passes `72` tests).
 
 - **Run the dashboard and address to open:**
 
@@ -263,13 +285,21 @@ Verified from a fresh clone in a temporary directory (`%TEMP%\sc_dash_test\Soft-
   - **Blank page:** Open `http://localhost:8501` directly rather than `0.0.0.0`, confirm `.streamlit/config.toml` is present, and hard-refresh (`Ctrl+Shift+R`).
   - **Missing `results` folder (`Saved dashboard files not found`):** Run Streamlit from inside the `Soft-CARE-` root directory and verify [results/dashboard/incident_index.json](results/dashboard/incident_index.json) and [results/part6_heldout_results.json](results/part6_heldout_results.json) exist (`git checkout -- results/` restores tracked exports, or re-export from `data/raw/A/` using the commands below).
 
-### Optional: Re-export from Raw `.pkl` Data or Run Experimental Explainer CLI
+### Optional: Re-run Pipelines from Raw Data or Experimental Explainer CLI
 
-Re-running full tuning/held-out pipelines (`scripts/run_part6_tuning.py`, `scripts/run_part6_heldout.py`, `scripts/run_posthoc_lat_http.py`) or dashboard exports requires extracting `A.zip` from Zenodo (`MD5 4714d3e26bff292af37bde33c2f37277`) into `data/raw/A/`:
+Re-running Dataset A pipelines (`scripts/run_part6_tuning.py`, `scripts/run_part6_heldout.py`, `scripts/run_posthoc_paper_heldout.py`, `scripts/run_posthoc_lat_http.py`) or dashboard exports requires extracting `A.zip` from Zenodo (`MD5 4714d3e26bff292af37bde33c2f37277`) into `data/raw/A/`:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/export_dashboard_data.py
 .\.venv\Scripts\python.exe scripts/export_part8_suspect_evidence.py
+```
+
+To re-run Dataset B gates and ranking (`data/raw/B.zip`, MD5 `3dc940749e433e8497d1dc972812b2a9`, kept zipped and streamed under `4 GB` RAM) — **warning: these commands can overwrite committed files in `results/`**:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_dataset_b_gates.py
+.\.venv\Scripts\python.exe scripts/check_dataset_b_cluster_copies.py
+.\.venv\Scripts\python.exe scripts/run_dataset_b_ranking.py
 ```
 
 Running `.\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake` evaluates offline without an API key; pass `--mode gemini --allow-live-api` only when `GEMINI_API_KEY` is configured in `.env`.
@@ -282,12 +312,12 @@ Running `.\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode f
 
 ```text
 app/dashboard.py                 # Blinded Streamlit explorer + Approve/Reject JSONL logging
-configs/                         # Fixed split, tuning/held-out protocols, profiles, 20 eval IDs
+configs/                         # Fixed split, tuning/held-out/Dataset B protocols, profiles, 20 eval IDs
 docs/                            # Build log, checklist, paper discrepancies, scoring rules, images
-results/                         # Held-out tables/JSON, dashboard payloads, Part 8 eval & human scores
-scripts/                         # Stage 1-4 runners, Part 6 sweeps, exporters, explainer eval, chart script
+results/                         # Dataset A & B tables/JSON, dashboard payloads, Part 8 eval & human scores
+scripts/                         # Stage 1-4, Part 6/post-hoc & Dataset B runners, exporters, explainer eval, charts
 src/care_rca/                    # Modular CARE, Soft-CARE, evaluation, dashboard helpers, and explainer
-tests/                           # Unit and integration tests covering Stages 1-4, noise, UI, and explainer
+tests/                           # Unit and integration tests covering Stages 1-4, noise, Dataset B, UI, and explainer
 ```
 
 ### Future Work

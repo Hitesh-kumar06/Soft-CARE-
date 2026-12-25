@@ -1646,3 +1646,34 @@ Read-only inline checks over `split.tuning` verified `57` single-root + `3` doub
    It ran both `run_care_case` and `run_soft_care_detailed_from_prepared(blend=0.0)` per `(case, profile)` and asserted identical ranked service ordering, scores within `1e-12`, `worst_case_rank`, `dense_rank`, and `tied_service_count`.
 3. **What was the peak memory during execution?**
    `252.09 MB` (`0.246 GB`), well under the `4.0 GB` protocol ceiling and `8 GB` hardware limit.
+
+
+
+## Task 43: README Dataset B, `paper`-Reading Clarification & Walkthrough Update
+
+### 1. What was built and which files changed
+- Updated [README.md](README.md):
+  - Added the descriptive Dataset B section (`primary_full` `N=25` / `N=33`, `cluster_1_only_15_to_25` and `cluster_2_only_15_to_25`, Gate 1 `27/33` first-to-last overlap / `0` shared `trace_id`s, `15`–`25` two-cluster `latency` issue, and note that Dataset B results are below published CARE results and are not a reproduction).
+  - Updated `paper` profile descriptions to state explicitly that `paper` is our reading of the CARE paper, `std_floor_mode = project_unified` is our own choice, and the CARE paper is inconsistent on the `th2` baseline (sliding window on p. 3 vs. historical severity on pp. 3–5).
+  - Updated `Reproducing the Results` and `Project Structure` to include `run_posthoc_paper_heldout.py`, Dataset B scripts (`run_dataset_b_gates.py`, `check_dataset_b_cluster_copies.py`, `run_dataset_b_ranking.py`) with a warning that they can overwrite committed `results/` files, and clarified `pytest -q` vs. `-k "not blend_zero_matches_care"`.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: To align the public README accurately with every saved result, clarify `paper` profile assumptions vs. paper inconsistencies, and prevent contributors from overwriting committed `results/` files unintentionally.
+- **Alternative rejected**: Adding a Dataset B link without reporting numbers or omitting the two-cluster/not-a-reproduction caveats.
+
+### 3. How the data flows, in simple English
+No code or data pipelines changed; `README.md` now points directly to saved Dataset A (`part6_heldout_results.json`, `posthoc_paper_heldout_results.json`, `posthoc_lat_http_results.json`) and Dataset B (`dataset_b_gates.md`, `dataset_b_gate1_diagnosis.md`, `dataset_b_ranking_report.md`) reports.
+
+### 4. Command to test and expected output
+- Link and status check across `README.md` and Git working tree (`git status --short`), confirming `results/part8_action_decisions.jsonl` remains untracked and `0` secrets/raw data exist in `git ls-files`.
+
+### 5. What could break
+- Running Dataset B or Part 6 scripts from `README.md` without committing or saving existing outputs first will overwrite committed files under `results/` (explicitly warned above the Dataset B commands).
+
+### 6. Three viva questions about this part, with answers
+1. **Why is the `paper` preset called "our reading" instead of an exact implementation of the CARE paper?**
+   Because the paper leaves zero-variance `std` floors, PageRank `alpha=0.85`, community supergraph directionality, and tie-breaking unspecified, contradicts itself on Algorithm 2 sort order (`ascending` vs. highest-weight-first prose), and is inconsistent on the `th2` baseline (`sliding time window` on p. 3 vs. historical severity on pp. 3–5).
+2. **Are Dataset B results a reproduction of CARE Table V?**
+   No. Our Dataset B runs sit below CARE's published `72%` Table V `R@1` (`52.0%` under `authors` CARE and `28.0%` under `paper`-reading CARE at `N=25`) and remain strictly descriptive (`latency`-only telemetry, no per-trace ground-truth labels, `27/33` boundary-window overlap, and merged two-cluster files in `15`–`25`).
+3. **Which sensitive or large files stay out of Git?**
+   `.env`, `data/` (`A.zip`, `B.zip`, extracted `.pkl`s, history caches), `reference_care/`, and `results/part8_action_decisions.jsonl` (`git ls-files` verified `0` tracked `.env` or raw files).
