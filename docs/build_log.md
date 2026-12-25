@@ -1574,3 +1574,36 @@ Read-only inline checks over `split.tuning` verified `57` single-root + `3` doub
    No (`ALL_11_EXACT_COPIES: False`). While `100%` of `trace_id`s, `(source, target)` edges, `succ`, and constant time offsets (`+12h`/`+30h`) match, `10,434`–`44,500` rows per case have `latency = 0.0` in Cluster 1 and positive latency in Cluster 2.
 3. **Why declare `cluster 1 only` and `cluster 2 only` before running ranking?**
    So sensitivity to the two-cluster merging in `15`–`25` is pre-registered rather than analyzed post-hoc, while leaving the unmodified released files as the single primary result.
+
+
+
+## Task 41: Dataset B Ranking Runner, Cluster Selector & Synthetic Tests (Pre-Run)
+
+### 1. What was built and which files changed
+- Updated [scripts/dataset_b_loader.py](scripts/dataset_b_loader.py): added `filter_dataframe_by_cluster` and `cluster_mode` (`"all" | "cluster_1" | "cluster_2"`) preserving original CSV row order, plus `validate_history_cache_payload` (`built_by` tag on newly built caches and `compute_std_floor` invariant verification across all `34` edges).
+- Added [scripts/run_dataset_b_ranking.py](scripts/run_dataset_b_ranking.py): Dataset B runner executing `primary_full`, `cluster_1_only_15_to_25`, and `cluster_2_only_15_to_25` via existing `src/care_rca/` functions (`compute_trace_spectrum`, `rank_services`, `run_care_case`, `prepare_soft_care_case`, `run_soft_care_detailed_from_prepared`, `evaluate_case`, `summarize_evaluations`, `compute_paired_bootstrap_ci`). Checks `blend == 0` parity against `run_care_case` on every case, keys checkpoints to `(git_commit, protocol_sha256, code_digest, history_cache_sha256)`, enforces `4.0 GB` peak RAM guard, records misses/failures with reasons (matching Dataset A: `R@K` + CIs include misses as `0.0`; `MAR` + CI exclude `rank=None`), and validates/records cache metadata.
+- Updated [tests/test_dataset_b_loader.py](tests/test_dataset_b_loader.py): added `3` synthetic-only tests (`test_cluster_filtering_preserves_order_and_selects_right_rows`, `test_care_blend_zero_parity_assertion_and_checkpoint_key`, `test_synthetic_ranking_runner_handles_misses_failures_and_metadata`).
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Reusing `src/care_rca/` directly guarantees zero algorithmic drift between Dataset A and Dataset B, asserting `run_care_case == blend=0` catches any profile/tie regression immediately, and version-keyed checkpoints prevent reusing stale results after protocol or code changes.
+- **Alternative rejected**: Caching intermediate DataFrames in RAM across all runs or reimplementing SBFL/CARE scoring loops inside `scripts/run_dataset_b_ranking.py`.
+
+### 3. How the data flows, in simple English
+`run_dataset_b_ranking.py` validates `B.zip` MD5 and the `34`-edge latency history cache, builds a commit/protocol/code/cache checkpoint key, loads each case one at a time via `load_dataset_b_case_from_zip` (applying `cluster_mode` to `15`–`25` on secondary runs while reusing unchanged `22` single-cluster results), runs all `4` methods x `2` profiles via `src/care_rca/`, asserts `CARE == blend=0`, aggregates `N=25` and `N=33` with `10,000`-resample bootstrap CIs, and writes JSON + Markdown reports.
+
+### 4. Command to test and expected output
+- Synthetic unit tests only (no real Dataset B run yet):
+  `.\.venv\Scripts\python.exe -m pytest tests/test_dataset_b_loader.py -v` -> `6 passed`
+  `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q` -> `72 passed, 1 deselected`
+- History cache validation: `validate_history_cache_payload(..., expected_edge_count=34)` -> `True ok edges= 34 keys_sorted= True`.
+
+### 5. What could break
+- If a two-cluster case (`15`–`25`) loses its root cause when filtered to `cluster_1` or `cluster_2`, that run marks it `status="miss"` (`miss_reason="root_cause_absent_from_services"`), counting `0` in `R@K` and omitting it from `MAR`; if `B.zip` or `history_stats_latency.json` fails schema/MD5 checks, the run stops or rebuilds the cache rather than using corrupt stats.
+
+### 6. Three viva questions about this part, with answers
+1. **Why preserve original CSV row order when selecting `cluster_1` or `cluster_2`?**
+   Because CARE Stage 3 (`cluster_traces_by_sequence`) builds each trace's `(source, target)` invocation sequence in DataFrame row order; re-sorting by timestamp could change trace sequence clustering and alter results unrelated to cluster filtering.
+2. **How are misses and failed cases treated in `R@K`, `MAR`, and `95%` bootstrap CIs?**
+   Matching Dataset A, `R@1/@3/@5` and their bootstrap CIs resample over all `N` cases (`25` or `33`) with misses/failures (`rank=None`) scored `0.0`, while `MAR` and its bootstrap CI resample only over observable cases (`rank is not None`), recording every miss/failure explicitly.
+3. **Why key checkpoints to both Git commit, protocol SHA-256, code digest, and cache SHA-256?**
+   So editing `src/care_rca/`, `scripts/`, `configs/dataset_b_protocol.json`, or rebuilding the history cache immediately invalidates old checkpoints rather than silently mixing stale results with new code.

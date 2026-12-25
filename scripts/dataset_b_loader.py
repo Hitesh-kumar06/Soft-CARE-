@@ -8,7 +8,7 @@ import json
 import math
 from pathlib import Path
 import re
-from typing import Any
+from typing import Any, Literal
 import zipfile
 
 import numpy as np
@@ -36,10 +36,45 @@ def _parse_iso_timestamps_epoch(raw_timestamps: pd.Series) -> pd.Series:
     return (parsed - epoch_origin).dt.total_seconds().astype(float)
 
 
+ClusterMode = Literal["all", "cluster_1", "cluster_2"]
+DEFAULT_CLUSTER_GAP_SECONDS = 300.0
+
+
+def filter_dataframe_by_cluster(
+    raw_df: pd.DataFrame,
+    cluster_mode: ClusterMode = "all",
+    gap_seconds: float = DEFAULT_CLUSTER_GAP_SECONDS,
+) -> pd.DataFrame:
+    """Filter a two-cluster case DataFrame to cluster 1 or 2, preserving row order."""
+    if cluster_mode not in ("all", "cluster_1", "cluster_2"):
+        raise ValueError(f"Unsupported cluster_mode: {cluster_mode}")
+    if cluster_mode == "all" or raw_df.empty:
+        return raw_df
+
+    epochs = _parse_iso_timestamps_epoch(raw_df["timestamp"]).to_numpy(dtype=np.float64)
+    if not np.isfinite(epochs).all():
+        raise ValueError("Cannot split clusters when invalid timestamps are present.")
+
+    order = np.argsort(epochs, kind="mergesort")
+    sorted_epochs = epochs[order]
+    split_positions = np.where(np.diff(sorted_epochs) > gap_seconds)[0] + 1
+    if len(split_positions) != 1:
+        raise ValueError(
+            f"Expected 2 time clusters separated by >{gap_seconds}s, found {len(split_positions) + 1}."
+        )
+
+    split_at = int(split_positions[0])
+    selected_positions = order[:split_at] if cluster_mode == "cluster_1" else order[split_at:]
+    keep_mask = np.zeros(len(raw_df), dtype=bool)
+    keep_mask[selected_positions] = True
+    return raw_df.loc[keep_mask].copy()
+
+
 def load_dataset_b_case_from_zip(
     zip_path: Path,
     case_id: str,
     case_zip_prefix: str = "B/PreparedData/",
+    cluster_mode: ClusterMode = "all",
 ) -> LoadedFaultCase:
     """Load one Dataset B fault-case CSV directly from B.zip into LoadedFaultCase."""
     entry_name = f"{case_zip_prefix}{case_id}.csv"
@@ -58,6 +93,7 @@ def load_dataset_b_case_from_zip(
             )
 
     raw_df = raw_df.dropna(subset=["trace_id", "source", "target"]).copy()
+    raw_df = filter_dataframe_by_cluster(raw_df, cluster_mode=cluster_mode)
     invocations_df = pd.DataFrame(
         {
             "trace_id": raw_df["trace_id"].astype(str),
@@ -336,26 +372,74 @@ def build_dataset_b_history_stats_from_zip(
     return history_stats
 
 
+def validate_history_cache_payload(
+    payload: dict[str, Any],
+    expected_edge_count: int | None = None,
+) -> tuple[bool, str]:
+    """Check whether a serialized latency history cache matches loader invariants."""
+    if payload.get("metrics") != ["latency"]:
+        return False, f"unexpected metrics field: {payload.get('metrics')}"
+    built_by = payload.get("built_by")
+    if built_by is not None and built_by != "scripts/dataset_b_loader.py":
+        return False, f"unexpected built_by tag: {built_by}"
+    edges = payload.get("edges")
+    if not isinstance(edges, dict) or payload.get("edge_count") != len(edges):
+        return False, f"edge_count mismatch: {payload.get('edge_count')} vs {len(edges) if isinstance(edges, dict) else 'invalid'}"
+    if expected_edge_count is not None and len(edges) != expected_edge_count:
+        return False, f"expected {expected_edge_count} edges, found {len(edges)}"
+
+    for flat_key, metric_map in edges.items():
+        if EDGE_KEY_SEPARATOR not in flat_key or not isinstance(metric_map, dict):
+            return False, f"invalid edge entry: {flat_key}"
+        lat_entry = metric_map.get("latency")
+        if not isinstance(lat_entry, dict):
+            return False, f"missing latency stats for {flat_key}"
+        try:
+            stats = EdgeMetricStats(**lat_entry)
+        except TypeError as exc:
+            return False, f"invalid EdgeMetricStats for {flat_key}: {exc}"
+        if stats.count <= 0 or stats.std < 0.0 or stats.floored_std <= 0.0:
+            return False, f"non-positive stats on {flat_key}"
+        if not all(
+            math.isfinite(val)
+            for val in (stats.mean, stats.std, stats.floored_std, stats.alpha_reference)
+        ):
+            return False, f"non-finite float on {flat_key}"
+        expected_floor = compute_std_floor(stats.mean, stats.std)
+        if not math.isclose(stats.floored_std, expected_floor, rel_tol=0.0, abs_tol=1e-12):
+            return False, f"floored_std mismatch on {flat_key}"
+
+    return True, "ok"
+
+
 def load_or_build_dataset_b_history_cache(
     zip_path: Path,
     cache_path: Path,
     historical_entry: str = "B/PreparedData/historical_data.csv",
     chunk_size: int = DEFAULT_CHUNK_SIZE,
+    expected_edge_count: int | None = None,
+    force_rebuild: bool = False,
 ) -> dict[tuple[str, str], dict[str, EdgeMetricStats]]:
     """Load cached Dataset B latency history stats JSON or build them streaming from B.zip."""
-    if cache_path.is_file():
+    if cache_path.is_file() and not force_rebuild:
         payload = json.loads(cache_path.read_text(encoding="utf-8"))
-        loaded: dict[tuple[str, str], dict[str, EdgeMetricStats]] = {}
-        for flat_key, metric_map in payload["edges"].items():
-            src, tgt = flat_key.split(EDGE_KEY_SEPARATOR, maxsplit=1)
-            loaded[(src, tgt)] = {
-                m_name: EdgeMetricStats(**vals) for m_name, vals in metric_map.items()
-            }
-        return loaded
+        is_valid, reason = validate_history_cache_payload(
+            payload, expected_edge_count=expected_edge_count
+        )
+        if is_valid:
+            loaded: dict[tuple[str, str], dict[str, EdgeMetricStats]] = {}
+            for flat_key, metric_map in payload["edges"].items():
+                src, tgt = flat_key.split(EDGE_KEY_SEPARATOR, maxsplit=1)
+                loaded[(src, tgt)] = {
+                    m_name: EdgeMetricStats(**vals) for m_name, vals in metric_map.items()
+                }
+            return loaded
+        print(f"Rebuilding Dataset B history cache ({cache_path}): {reason}", flush=True)
 
     stats = build_dataset_b_history_stats_from_zip(zip_path, historical_entry, chunk_size)
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     serialized = {
+        "built_by": "scripts/dataset_b_loader.py",
         "metrics": ["latency"],
         "edge_count": len(stats),
         "edges": {
