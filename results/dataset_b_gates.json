@@ -1,0 +1,1611 @@
+{
+  "archive_path": "data\\raw\\B.zip",
+  "archive_md5": "3dc940749e433e8497d1dc972812b2a9",
+  "runtime_seconds": 711.05,
+  "peak_memory_mb": 1613.25,
+  "gate_1_historical_overlap": {
+    "total_historical_rows": 81177418,
+    "historical_min_epoch": 1587398400.017,
+    "historical_max_epoch": 1587851977.759,
+    "historical_min_iso": "2020-04-21 00:00:00.017000+08:00",
+    "historical_max_iso": "2020-04-26 05:59:37.759000+08:00",
+    "overlapping_case_count": 27,
+    "overlapping_cases": {
+      "0docker_007": 1983,
+      "10docker_006": 1194,
+      "12docker_006": 1407,
+      "13docker_005": 1337,
+      "15docker_001": 19440229,
+      "16docker_007": 19424213,
+      "17docker_006": 19424213,
+      "18docker_001": 19424213,
+      "19docker_001": 19424857,
+      "1docker_001": 898,
+      "20docker_002": 19424860,
+      "21docker_001": 19424213,
+      "22docker_008": 19425427,
+      "23docker_004": 19424213,
+      "24docker_008": 19425877,
+      "25docker_002": 19425434,
+      "26docker_003": 525,
+      "28docker_004": 3067,
+      "2docker_008": 419,
+      "30docker_006": 2232,
+      "31docker_001": 2259,
+      "3docker_008": 1745,
+      "4docker_004": 1160,
+      "5docker_006": 1381,
+      "6docker_006": 705,
+      "8docker_004": 2685,
+      "9docker_004": 9922
+    },
+    "case_windows": {
+      "0docker_007": {
+        "min_epoch": 1587399420.022,
+        "max_epoch": 1587399734.855,
+        "min_iso": "2020-04-21 00:17:00.022000+08:00",
+        "max_iso": "2020-04-21 00:22:14.855000+08:00",
+        "rows": 50174
+      },
+      "1docker_001": {
+        "min_epoch": 1587401220.034,
+        "max_epoch": 1587401522.664,
+        "min_iso": "2020-04-21 00:47:00.034000+08:00",
+        "max_iso": "2020-04-21 00:52:02.664000+08:00",
+        "rows": 142220
+      },
+      "2docker_008": {
+        "min_epoch": 1587404820.0140002,
+        "max_epoch": 1587405121.4129999,
+        "min_iso": "2020-04-21 01:47:00.014000+08:00",
+        "max_iso": "2020-04-21 01:52:01.413000+08:00",
+        "rows": 91417
+      },
+      "3docker_008": {
+        "min_epoch": 1587406620.015,
+        "max_epoch": 1587406933.508,
+        "min_iso": "2020-04-21 02:17:00.015000+08:00",
+        "max_iso": "2020-04-21 02:22:13.508000+08:00",
+        "rows": 62763
+      },
+      "4docker_004": {
+        "min_epoch": 1587413820.0140002,
+        "max_epoch": 1587414180.0049999,
+        "min_iso": "2020-04-21 04:17:00.014000+08:00",
+        "max_iso": "2020-04-21 04:23:00.005000+08:00",
+        "rows": 59656
+      },
+      "5docker_006": {
+        "min_epoch": 1587415625.019,
+        "max_epoch": 1587415933.537,
+        "min_iso": "2020-04-21 04:47:05.019000+08:00",
+        "max_iso": "2020-04-21 04:52:13.537000+08:00",
+        "rows": 58352
+      },
+      "6docker_006": {
+        "min_epoch": 1587417420.022,
+        "max_epoch": 1587417721.259,
+        "min_iso": "2020-04-21 05:17:00.022000+08:00",
+        "max_iso": "2020-04-21 05:22:01.259000+08:00",
+        "rows": 110699
+      },
+      "7docker_003": {
+        "min_epoch": 1587419280.018,
+        "max_epoch": 1587419548.325,
+        "min_iso": "2020-04-21 05:48:00.018000+08:00",
+        "max_iso": "2020-04-21 05:52:28.325000+08:00",
+        "rows": 171517
+      },
+      "8docker_004": {
+        "min_epoch": 1587485100.033,
+        "max_epoch": 1587485441.465,
+        "min_iso": "2020-04-22 00:05:00.033000+08:00",
+        "max_iso": "2020-04-22 00:10:41.465000+08:00",
+        "rows": 41431
+      },
+      "9docker_004": {
+        "min_epoch": 1587493500.023,
+        "max_epoch": 1587493840.8700001,
+        "min_iso": "2020-04-22 02:25:00.023000+08:00",
+        "max_iso": "2020-04-22 02:30:40.870000+08:00",
+        "rows": 137727
+      },
+      "10docker_006": {
+        "min_epoch": 1587495600.0310001,
+        "max_epoch": 1587495905.352,
+        "min_iso": "2020-04-22 03:00:00.031000+08:00",
+        "max_iso": "2020-04-22 03:05:05.352000+08:00",
+        "rows": 31668
+      },
+      "11docker_001": {
+        "min_epoch": 1587499920.024,
+        "max_epoch": 1587500217.5379999,
+        "min_iso": "2020-04-22 04:12:00.024000+08:00",
+        "max_iso": "2020-04-22 04:16:57.538000+08:00",
+        "rows": 134570
+      },
+      "12docker_006": {
+        "min_epoch": 1587502020.027,
+        "max_epoch": 1587502332.1699998,
+        "min_iso": "2020-04-22 04:47:00.027000+08:00",
+        "max_iso": "2020-04-22 04:52:12.170000+08:00",
+        "rows": 84920
+      },
+      "13docker_005": {
+        "min_epoch": 1587504000.027,
+        "max_epoch": 1587504306.772,
+        "min_iso": "2020-04-22 05:20:00.027000+08:00",
+        "max_iso": "2020-04-22 05:25:06.772000+08:00",
+        "rows": 40523
+      },
+      "14docker_007": {
+        "min_epoch": 1587506100.0249999,
+        "max_epoch": 1587506399.782,
+        "min_iso": "2020-04-22 05:55:00.025000+08:00",
+        "max_iso": "2020-04-22 05:59:59.782000+08:00",
+        "rows": 95197
+      },
+      "15docker_001": {
+        "min_epoch": 1587617220.02,
+        "max_epoch": 1587660751.638,
+        "min_iso": "2020-04-23 12:47:00.020000+08:00",
+        "max_iso": "2020-04-24 00:52:31.638000+08:00",
+        "rows": 72402
+      },
+      "16docker_007": {
+        "min_epoch": 1587619020.0140002,
+        "max_epoch": 1587662519.258,
+        "min_iso": "2020-04-23 13:17:00.014000+08:00",
+        "max_iso": "2020-04-24 01:21:59.258000+08:00",
+        "rows": 268438
+      },
+      "18docker_001": {
+        "min_epoch": 1587626225.0300002,
+        "max_epoch": 1587669713.152,
+        "min_iso": "2020-04-23 15:17:05.030000+08:00",
+        "max_iso": "2020-04-24 03:21:53.152000+08:00",
+        "rows": 242676
+      },
+      "20docker_002": {
+        "min_epoch": 1587633420.021,
+        "max_epoch": 1587676921.692,
+        "min_iso": "2020-04-23 17:17:00.021000+08:00",
+        "max_iso": "2020-04-24 05:22:01.692000+08:00",
+        "rows": 229704
+      },
+      "22docker_008": {
+        "min_epoch": 1587644220.0140002,
+        "max_epoch": 1587752524.443,
+        "min_iso": "2020-04-23 20:17:00.014000+08:00",
+        "max_iso": "2020-04-25 02:22:04.443000+08:00",
+        "rows": 63454
+      },
+      "26docker_003": {
+        "min_epoch": 1587831180.021,
+        "max_epoch": 1587831480.9550002,
+        "min_iso": "2020-04-26 00:13:00.021000+08:00",
+        "max_iso": "2020-04-26 00:18:00.955000+08:00",
+        "rows": 55756
+      },
+      "27docker_006": {
+        "min_epoch": 1587832980.012,
+        "max_epoch": 1587833278.544,
+        "min_iso": "2020-04-26 00:43:00.012000+08:00",
+        "max_iso": "2020-04-26 00:47:58.544000+08:00",
+        "rows": 104601
+      },
+      "28docker_004": {
+        "min_epoch": 1587836580.018,
+        "max_epoch": 1587836885.666,
+        "min_iso": "2020-04-26 01:43:00.018000+08:00",
+        "max_iso": "2020-04-26 01:48:05.666000+08:00",
+        "rows": 126692
+      },
+      "30docker_006": {
+        "min_epoch": 1587843780.019,
+        "max_epoch": 1587844121.669,
+        "min_iso": "2020-04-26 03:43:00.019000+08:00",
+        "max_iso": "2020-04-26 03:48:41.669000+08:00",
+        "rows": 29290
+      },
+      "32docker_002": {
+        "min_epoch": 1587850980.015,
+        "max_epoch": 1587851278.2099998,
+        "min_iso": "2020-04-26 05:43:00.015000+08:00",
+        "max_iso": "2020-04-26 05:47:58.210000+08:00",
+        "rows": 143566
+      },
+      "17docker_006": {
+        "min_epoch": 1587622620.0140002,
+        "max_epoch": 1587666119.656,
+        "min_iso": "2020-04-23 14:17:00.014000+08:00",
+        "max_iso": "2020-04-24 02:21:59.656000+08:00",
+        "rows": 268672
+      },
+      "19docker_001": {
+        "min_epoch": 1587628020.055,
+        "max_epoch": 1587671521.8470001,
+        "min_iso": "2020-04-23 15:47:00.055000+08:00",
+        "max_iso": "2020-04-24 03:52:01.847000+08:00",
+        "rows": 89626
+      },
+      "21docker_001": {
+        "min_epoch": 1587637020.0259998,
+        "max_epoch": 1587745295.641,
+        "min_iso": "2020-04-23 18:17:00.026000+08:00",
+        "max_iso": "2020-04-25 00:21:35.641000+08:00",
+        "rows": 247358
+      },
+      "23docker_004": {
+        "min_epoch": 1587646020.017,
+        "max_epoch": 1587754309.0979998,
+        "min_iso": "2020-04-23 20:47:00.017000+08:00",
+        "max_iso": "2020-04-25 02:51:49.098000+08:00",
+        "rows": 258244
+      },
+      "24docker_008": {
+        "min_epoch": 1587651420.019,
+        "max_epoch": 1587759733.915,
+        "min_iso": "2020-04-23 22:17:00.019000+08:00",
+        "max_iso": "2020-04-25 04:22:13.915000+08:00",
+        "rows": 172156
+      },
+      "25docker_002": {
+        "min_epoch": 1587653220.023,
+        "max_epoch": 1587761522.763,
+        "min_iso": "2020-04-23 22:47:00.023000+08:00",
+        "max_iso": "2020-04-25 04:52:02.763000+08:00",
+        "rows": 265068
+      },
+      "29docker_005": {
+        "min_epoch": 1587840180.013,
+        "max_epoch": 1587840466.483,
+        "min_iso": "2020-04-26 02:43:00.013000+08:00",
+        "max_iso": "2020-04-26 02:47:46.483000+08:00",
+        "rows": 26445
+      },
+      "31docker_001": {
+        "min_epoch": 1587845580.024,
+        "max_epoch": 1587845907.692,
+        "min_iso": "2020-04-26 04:13:00.024000+08:00",
+        "max_iso": "2020-04-26 04:18:27.692000+08:00",
+        "rows": 52741
+      }
+    }
+  },
+  "gate_2_root_cause_presence": {
+    "present_n25": 25,
+    "present_n8": 8,
+    "missing_cases": [],
+    "cases": [
+      {
+        "case_id": "0docker_007",
+        "is_primary_n25": true,
+        "expected_root": "docker_007",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 865,
+        "invocation_count": 49309
+      },
+      {
+        "case_id": "1docker_001",
+        "is_primary_n25": true,
+        "expected_root": "docker_001",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2452,
+        "invocation_count": 139768
+      },
+      {
+        "case_id": "2docker_008",
+        "is_primary_n25": true,
+        "expected_root": "docker_008",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1576,
+        "invocation_count": 89841
+      },
+      {
+        "case_id": "3docker_008",
+        "is_primary_n25": true,
+        "expected_root": "docker_008",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1082,
+        "invocation_count": 61681
+      },
+      {
+        "case_id": "4docker_004",
+        "is_primary_n25": true,
+        "expected_root": "docker_004",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1032,
+        "invocation_count": 58624
+      },
+      {
+        "case_id": "5docker_006",
+        "is_primary_n25": true,
+        "expected_root": "docker_006",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1006,
+        "invocation_count": 57346
+      },
+      {
+        "case_id": "6docker_006",
+        "is_primary_n25": true,
+        "expected_root": "docker_006",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2014,
+        "invocation_count": 108685
+      },
+      {
+        "case_id": "7docker_003",
+        "is_primary_n25": true,
+        "expected_root": "docker_003",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2957,
+        "invocation_count": 168560
+      },
+      {
+        "case_id": "8docker_004",
+        "is_primary_n25": true,
+        "expected_root": "docker_004",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 718,
+        "invocation_count": 40713
+      },
+      {
+        "case_id": "9docker_004",
+        "is_primary_n25": true,
+        "expected_root": "docker_004",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2375,
+        "invocation_count": 135352
+      },
+      {
+        "case_id": "10docker_006",
+        "is_primary_n25": true,
+        "expected_root": "docker_006",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 546,
+        "invocation_count": 31122
+      },
+      {
+        "case_id": "11docker_001",
+        "is_primary_n25": true,
+        "expected_root": "docker_001",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2320,
+        "invocation_count": 132250
+      },
+      {
+        "case_id": "12docker_006",
+        "is_primary_n25": true,
+        "expected_root": "docker_006",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1464,
+        "invocation_count": 83456
+      },
+      {
+        "case_id": "13docker_005",
+        "is_primary_n25": true,
+        "expected_root": "docker_005",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 700,
+        "invocation_count": 39823
+      },
+      {
+        "case_id": "14docker_007",
+        "is_primary_n25": true,
+        "expected_root": "docker_007",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1641,
+        "invocation_count": 93556
+      },
+      {
+        "case_id": "15docker_001",
+        "is_primary_n25": true,
+        "expected_root": "docker_001",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 626,
+        "invocation_count": 71150
+      },
+      {
+        "case_id": "16docker_007",
+        "is_primary_n25": true,
+        "expected_root": "docker_007",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2314,
+        "invocation_count": 263810
+      },
+      {
+        "case_id": "18docker_001",
+        "is_primary_n25": true,
+        "expected_root": "docker_001",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2092,
+        "invocation_count": 238492
+      },
+      {
+        "case_id": "20docker_002",
+        "is_primary_n25": true,
+        "expected_root": "docker_002",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1980,
+        "invocation_count": 225744
+      },
+      {
+        "case_id": "22docker_008",
+        "is_primary_n25": true,
+        "expected_root": "docker_008",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 547,
+        "invocation_count": 62360
+      },
+      {
+        "case_id": "26docker_003",
+        "is_primary_n25": true,
+        "expected_root": "docker_003",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 963,
+        "invocation_count": 54783
+      },
+      {
+        "case_id": "27docker_006",
+        "is_primary_n25": true,
+        "expected_root": "docker_006",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1804,
+        "invocation_count": 102797
+      },
+      {
+        "case_id": "28docker_004",
+        "is_primary_n25": true,
+        "expected_root": "docker_004",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2184,
+        "invocation_count": 124508
+      },
+      {
+        "case_id": "30docker_006",
+        "is_primary_n25": true,
+        "expected_root": "docker_006",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 538,
+        "invocation_count": 28752
+      },
+      {
+        "case_id": "32docker_002",
+        "is_primary_n25": true,
+        "expected_root": "docker_002",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2475,
+        "invocation_count": 141091
+      },
+      {
+        "case_id": "17docker_006",
+        "is_primary_n25": false,
+        "expected_root": "docker_006",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2316,
+        "invocation_count": 264040
+      },
+      {
+        "case_id": "19docker_001",
+        "is_primary_n25": false,
+        "expected_root": "docker_001",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 778,
+        "invocation_count": 88070
+      },
+      {
+        "case_id": "21docker_001",
+        "is_primary_n25": false,
+        "expected_root": "docker_001",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2134,
+        "invocation_count": 243090
+      },
+      {
+        "case_id": "23docker_004",
+        "is_primary_n25": false,
+        "expected_root": "docker_004",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2227,
+        "invocation_count": 253790
+      },
+      {
+        "case_id": "24docker_008",
+        "is_primary_n25": false,
+        "expected_root": "docker_008",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 1484,
+        "invocation_count": 169188
+      },
+      {
+        "case_id": "25docker_002",
+        "is_primary_n25": false,
+        "expected_root": "docker_002",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 2285,
+        "invocation_count": 260498
+      },
+      {
+        "case_id": "29docker_005",
+        "is_primary_n25": false,
+        "expected_root": "docker_005",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 563,
+        "invocation_count": 25882
+      },
+      {
+        "case_id": "31docker_001",
+        "is_primary_n25": false,
+        "expected_root": "docker_001",
+        "present_in_services": true,
+        "service_count": 13,
+        "trace_count": 910,
+        "invocation_count": 51831
+      }
+    ]
+  },
+  "gate_3_stage1_splits": {
+    "authors_all_flagged": 0,
+    "authors_zero_flagged": 0,
+    "paper_all_flagged": 0,
+    "paper_zero_flagged": 0,
+    "cases": [
+      {
+        "case_id": "0docker_007",
+        "is_primary_n25": true,
+        "trace_count": 865,
+        "selected_edges_with_latency": 8,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 572,
+          "abnormal_traces": 293,
+          "abnormal_fraction": 0.33872832369942196,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 49309,
+          "missing_history_edges_count": 0,
+          "max_alpha": 42.140096990421085,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 426,
+          "abnormal_traces": 439,
+          "abnormal_fraction": 0.507514450867052,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 49309,
+          "missing_history_edges_count": 0,
+          "max_alpha": 106.87762236898087,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "1docker_001",
+        "is_primary_n25": true,
+        "trace_count": 2452,
+        "selected_edges_with_latency": 4,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2128,
+          "abnormal_traces": 324,
+          "abnormal_fraction": 0.13213703099510604,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 139768,
+          "missing_history_edges_count": 0,
+          "max_alpha": 50.69419155637763,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1326,
+          "abnormal_traces": 1126,
+          "abnormal_fraction": 0.45921696574225124,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 139768,
+          "missing_history_edges_count": 0,
+          "max_alpha": 18.397321422002793,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "2docker_008",
+        "is_primary_n25": true,
+        "trace_count": 1576,
+        "selected_edges_with_latency": 7,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1197,
+          "abnormal_traces": 379,
+          "abnormal_fraction": 0.24048223350253808,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 89841,
+          "missing_history_edges_count": 0,
+          "max_alpha": 50.950899413855964,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 823,
+          "abnormal_traces": 753,
+          "abnormal_fraction": 0.47779187817258884,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 89841,
+          "missing_history_edges_count": 0,
+          "max_alpha": 254.53871949329485,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "3docker_008",
+        "is_primary_n25": true,
+        "trace_count": 1082,
+        "selected_edges_with_latency": 6,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 544,
+          "abnormal_traces": 538,
+          "abnormal_fraction": 0.49722735674676527,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 61681,
+          "missing_history_edges_count": 0,
+          "max_alpha": 9.583775196648043,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 603,
+          "abnormal_traces": 479,
+          "abnormal_fraction": 0.44269870609981515,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 61681,
+          "missing_history_edges_count": 0,
+          "max_alpha": 92.20272773504364,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "4docker_004",
+        "is_primary_n25": true,
+        "trace_count": 1032,
+        "selected_edges_with_latency": 9,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 712,
+          "abnormal_traces": 320,
+          "abnormal_fraction": 0.31007751937984496,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 58624,
+          "missing_history_edges_count": 0,
+          "max_alpha": 44.447036651030736,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 413,
+          "abnormal_traces": 619,
+          "abnormal_fraction": 0.5998062015503876,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 58624,
+          "missing_history_edges_count": 0,
+          "max_alpha": 3760.0316843712953,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "5docker_006",
+        "is_primary_n25": true,
+        "trace_count": 1006,
+        "selected_edges_with_latency": 6,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 443,
+          "abnormal_traces": 563,
+          "abnormal_fraction": 0.5596421471172962,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 57346,
+          "missing_history_edges_count": 0,
+          "max_alpha": 16.80243772661202,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 359,
+          "abnormal_traces": 647,
+          "abnormal_fraction": 0.643141153081511,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 57346,
+          "missing_history_edges_count": 0,
+          "max_alpha": 106.04196720924968,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "6docker_006",
+        "is_primary_n25": true,
+        "trace_count": 2014,
+        "selected_edges_with_latency": 8,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1781,
+          "abnormal_traces": 233,
+          "abnormal_fraction": 0.1156901688182721,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 108685,
+          "missing_history_edges_count": 0,
+          "max_alpha": 79.13945041580826,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 562,
+          "abnormal_traces": 1452,
+          "abnormal_fraction": 0.7209533267130089,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 108685,
+          "missing_history_edges_count": 0,
+          "max_alpha": 1575.9293321721052,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "7docker_003",
+        "is_primary_n25": true,
+        "trace_count": 2957,
+        "selected_edges_with_latency": 3,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2780,
+          "abnormal_traces": 177,
+          "abnormal_fraction": 0.05985796415285763,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 168560,
+          "missing_history_edges_count": 0,
+          "max_alpha": 54.44898789312999,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1496,
+          "abnormal_traces": 1461,
+          "abnormal_fraction": 0.4940818397024011,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 168560,
+          "missing_history_edges_count": 0,
+          "max_alpha": 196.51687911637651,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "8docker_004",
+        "is_primary_n25": true,
+        "trace_count": 718,
+        "selected_edges_with_latency": 9,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 315,
+          "abnormal_traces": 403,
+          "abnormal_fraction": 0.5612813370473537,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 40713,
+          "missing_history_edges_count": 0,
+          "max_alpha": 49.81397705771063,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 243,
+          "abnormal_traces": 475,
+          "abnormal_fraction": 0.6615598885793872,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 40713,
+          "missing_history_edges_count": 0,
+          "max_alpha": 2086.9688794600806,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "9docker_004",
+        "is_primary_n25": true,
+        "trace_count": 2375,
+        "selected_edges_with_latency": 9,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1112,
+          "abnormal_traces": 1263,
+          "abnormal_fraction": 0.5317894736842105,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 135352,
+          "missing_history_edges_count": 0,
+          "max_alpha": 55.74034882547874,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 759,
+          "abnormal_traces": 1616,
+          "abnormal_fraction": 0.6804210526315789,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 135352,
+          "missing_history_edges_count": 0,
+          "max_alpha": 350246.96211533016,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "10docker_006",
+        "is_primary_n25": true,
+        "trace_count": 546,
+        "selected_edges_with_latency": 6,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 364,
+          "abnormal_traces": 182,
+          "abnormal_fraction": 0.3333333333333333,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 31122,
+          "missing_history_edges_count": 0,
+          "max_alpha": 32.54381182700154,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 62,
+          "abnormal_traces": 484,
+          "abnormal_fraction": 0.8864468864468864,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 31122,
+          "missing_history_edges_count": 0,
+          "max_alpha": 115.18406370112845,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "11docker_001",
+        "is_primary_n25": true,
+        "trace_count": 2320,
+        "selected_edges_with_latency": 5,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1518,
+          "abnormal_traces": 802,
+          "abnormal_fraction": 0.3456896551724138,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 132250,
+          "missing_history_edges_count": 0,
+          "max_alpha": 64.97210054525424,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 933,
+          "abnormal_traces": 1387,
+          "abnormal_fraction": 0.5978448275862069,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 132250,
+          "missing_history_edges_count": 0,
+          "max_alpha": 26.276077427889145,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "12docker_006",
+        "is_primary_n25": true,
+        "trace_count": 1464,
+        "selected_edges_with_latency": 8,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 718,
+          "abnormal_traces": 746,
+          "abnormal_fraction": 0.5095628415300546,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 83456,
+          "missing_history_edges_count": 0,
+          "max_alpha": 41.41093903888783,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 186,
+          "abnormal_traces": 1278,
+          "abnormal_fraction": 0.8729508196721312,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 83456,
+          "missing_history_edges_count": 0,
+          "max_alpha": 491.54019225850817,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "13docker_005",
+        "is_primary_n25": true,
+        "trace_count": 700,
+        "selected_edges_with_latency": 6,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 187,
+          "abnormal_traces": 513,
+          "abnormal_fraction": 0.7328571428571429,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 39823,
+          "missing_history_edges_count": 0,
+          "max_alpha": 29.518529613839704,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 188,
+          "abnormal_traces": 512,
+          "abnormal_fraction": 0.7314285714285714,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 39823,
+          "missing_history_edges_count": 0,
+          "max_alpha": 147.8557620356755,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "14docker_007",
+        "is_primary_n25": true,
+        "trace_count": 1641,
+        "selected_edges_with_latency": 11,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1158,
+          "abnormal_traces": 483,
+          "abnormal_fraction": 0.2943327239488117,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 93556,
+          "missing_history_edges_count": 0,
+          "max_alpha": 39.89536486609753,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 733,
+          "abnormal_traces": 908,
+          "abnormal_fraction": 0.5533211456429007,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 93556,
+          "missing_history_edges_count": 0,
+          "max_alpha": 305.79227010055,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "15docker_001",
+        "is_primary_n25": true,
+        "trace_count": 626,
+        "selected_edges_with_latency": 9,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 493,
+          "abnormal_traces": 133,
+          "abnormal_fraction": 0.2124600638977636,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 71150,
+          "missing_history_edges_count": 0,
+          "max_alpha": 31.350410475066532,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 391,
+          "abnormal_traces": 235,
+          "abnormal_fraction": 0.3753993610223642,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 71150,
+          "missing_history_edges_count": 0,
+          "max_alpha": 2009.617085676447,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "16docker_007",
+        "is_primary_n25": true,
+        "trace_count": 2314,
+        "selected_edges_with_latency": 1,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2139,
+          "abnormal_traces": 175,
+          "abnormal_fraction": 0.0756266205704408,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 263810,
+          "missing_history_edges_count": 0,
+          "max_alpha": 3.3771091105568978,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1737,
+          "abnormal_traces": 577,
+          "abnormal_fraction": 0.24935177182368193,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 263810,
+          "missing_history_edges_count": 0,
+          "max_alpha": 10.321937417779482,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "18docker_001",
+        "is_primary_n25": true,
+        "trace_count": 2092,
+        "selected_edges_with_latency": 1,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1930,
+          "abnormal_traces": 162,
+          "abnormal_fraction": 0.07743785850860421,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 238492,
+          "missing_history_edges_count": 0,
+          "max_alpha": 3.998538736218116,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1567,
+          "abnormal_traces": 525,
+          "abnormal_fraction": 0.25095602294455066,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 238492,
+          "missing_history_edges_count": 0,
+          "max_alpha": 11.096096605905725,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "20docker_002",
+        "is_primary_n25": true,
+        "trace_count": 1980,
+        "selected_edges_with_latency": 4,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1779,
+          "abnormal_traces": 201,
+          "abnormal_fraction": 0.10151515151515152,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 225744,
+          "missing_history_edges_count": 0,
+          "max_alpha": 14.920984929413809,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1144,
+          "abnormal_traces": 836,
+          "abnormal_fraction": 0.4222222222222222,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 225744,
+          "missing_history_edges_count": 0,
+          "max_alpha": 189.16326630930274,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "22docker_008",
+        "is_primary_n25": true,
+        "trace_count": 547,
+        "selected_edges_with_latency": 5,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 389,
+          "abnormal_traces": 158,
+          "abnormal_fraction": 0.28884826325411334,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 62360,
+          "missing_history_edges_count": 0,
+          "max_alpha": 6.53900324328598,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 279,
+          "abnormal_traces": 268,
+          "abnormal_fraction": 0.489945155393053,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 62360,
+          "missing_history_edges_count": 0,
+          "max_alpha": 105.06568047359154,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "26docker_003",
+        "is_primary_n25": true,
+        "trace_count": 963,
+        "selected_edges_with_latency": 9,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 788,
+          "abnormal_traces": 175,
+          "abnormal_fraction": 0.181723779854621,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 54783,
+          "missing_history_edges_count": 0,
+          "max_alpha": 36.351609148338476,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 429,
+          "abnormal_traces": 534,
+          "abnormal_fraction": 0.5545171339563862,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 54783,
+          "missing_history_edges_count": 0,
+          "max_alpha": 331873.4644420624,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "27docker_006",
+        "is_primary_n25": true,
+        "trace_count": 1804,
+        "selected_edges_with_latency": 8,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1552,
+          "abnormal_traces": 252,
+          "abnormal_fraction": 0.13968957871396895,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 102797,
+          "missing_history_edges_count": 0,
+          "max_alpha": 91.96738552334736,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 440,
+          "abnormal_traces": 1364,
+          "abnormal_fraction": 0.7560975609756098,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 102797,
+          "missing_history_edges_count": 0,
+          "max_alpha": 2000.7622082737332,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "28docker_004",
+        "is_primary_n25": true,
+        "trace_count": 2184,
+        "selected_edges_with_latency": 8,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 1737,
+          "abnormal_traces": 447,
+          "abnormal_fraction": 0.20467032967032966,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 124508,
+          "missing_history_edges_count": 0,
+          "max_alpha": 49.88189462954674,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 582,
+          "abnormal_traces": 1602,
+          "abnormal_fraction": 0.7335164835164835,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 124508,
+          "missing_history_edges_count": 0,
+          "max_alpha": 225.899579404533,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "30docker_006",
+        "is_primary_n25": true,
+        "trace_count": 538,
+        "selected_edges_with_latency": 13,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 381,
+          "abnormal_traces": 157,
+          "abnormal_fraction": 0.29182156133828996,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 28752,
+          "missing_history_edges_count": 0,
+          "max_alpha": 30.63333313974985,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 204,
+          "abnormal_traces": 334,
+          "abnormal_fraction": 0.620817843866171,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 28752,
+          "missing_history_edges_count": 0,
+          "max_alpha": 115443.28148325837,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "32docker_002",
+        "is_primary_n25": true,
+        "trace_count": 2475,
+        "selected_edges_with_latency": 4,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2105,
+          "abnormal_traces": 370,
+          "abnormal_fraction": 0.1494949494949495,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 141091,
+          "missing_history_edges_count": 0,
+          "max_alpha": 40.95211708539617,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1353,
+          "abnormal_traces": 1122,
+          "abnormal_fraction": 0.4533333333333333,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 141091,
+          "missing_history_edges_count": 0,
+          "max_alpha": 24.204233682242286,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "17docker_006",
+        "is_primary_n25": false,
+        "trace_count": 2316,
+        "selected_edges_with_latency": 1,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2143,
+          "abnormal_traces": 173,
+          "abnormal_fraction": 0.07469775474956822,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 264040,
+          "missing_history_edges_count": 0,
+          "max_alpha": 3.3990218018458775,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1730,
+          "abnormal_traces": 586,
+          "abnormal_fraction": 0.25302245250431776,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 264040,
+          "missing_history_edges_count": 0,
+          "max_alpha": 14.617885468229781,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "19docker_001",
+        "is_primary_n25": false,
+        "trace_count": 778,
+        "selected_edges_with_latency": 11,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 548,
+          "abnormal_traces": 230,
+          "abnormal_fraction": 0.29562982005141386,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 88070,
+          "missing_history_edges_count": 0,
+          "max_alpha": 54.64428620310725,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 225,
+          "abnormal_traces": 553,
+          "abnormal_fraction": 0.7107969151670951,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 88070,
+          "missing_history_edges_count": 0,
+          "max_alpha": 2245.2773038768946,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "21docker_001",
+        "is_primary_n25": false,
+        "trace_count": 2134,
+        "selected_edges_with_latency": 2,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2121,
+          "abnormal_traces": 13,
+          "abnormal_fraction": 0.006091846298031865,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 243090,
+          "missing_history_edges_count": 0,
+          "max_alpha": 23.08679276123039,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 2005,
+          "abnormal_traces": 129,
+          "abnormal_fraction": 0.060449859418931585,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 243090,
+          "missing_history_edges_count": 0,
+          "max_alpha": 115443.28148325837,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "23docker_004",
+        "is_primary_n25": false,
+        "trace_count": 2227,
+        "selected_edges_with_latency": 2,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2191,
+          "abnormal_traces": 36,
+          "abnormal_fraction": 0.016165244723843737,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 253790,
+          "missing_history_edges_count": 0,
+          "max_alpha": 33.37663853655727,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 2011,
+          "abnormal_traces": 216,
+          "abnormal_fraction": 0.09699146834306241,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 253790,
+          "missing_history_edges_count": 0,
+          "max_alpha": 269.21218958011207,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "24docker_008",
+        "is_primary_n25": false,
+        "trace_count": 1484,
+        "selected_edges_with_latency": 7,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 809,
+          "abnormal_traces": 675,
+          "abnormal_fraction": 0.45485175202156336,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 169188,
+          "missing_history_edges_count": 0,
+          "max_alpha": 11.702769825549998,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 777,
+          "abnormal_traces": 707,
+          "abnormal_fraction": 0.47641509433962265,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 169188,
+          "missing_history_edges_count": 0,
+          "max_alpha": 515.6497596208814,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "25docker_002",
+        "is_primary_n25": false,
+        "trace_count": 2285,
+        "selected_edges_with_latency": 1,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 2115,
+          "abnormal_traces": 170,
+          "abnormal_fraction": 0.07439824945295405,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 260498,
+          "missing_history_edges_count": 0,
+          "max_alpha": 4.490240155248795,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 1689,
+          "abnormal_traces": 596,
+          "abnormal_fraction": 0.2608315098468271,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 260498,
+          "missing_history_edges_count": 0,
+          "max_alpha": 11.335524000474992,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "29docker_005",
+        "is_primary_n25": false,
+        "trace_count": 563,
+        "selected_edges_with_latency": 10,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 434,
+          "abnormal_traces": 129,
+          "abnormal_fraction": 0.2291296625222025,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 25882,
+          "missing_history_edges_count": 0,
+          "max_alpha": 28.43776501768613,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 312,
+          "abnormal_traces": 251,
+          "abnormal_fraction": 0.44582593250444047,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 25882,
+          "missing_history_edges_count": 0,
+          "max_alpha": 26.029830307943964,
+          "median_alpha": 1.0
+        }
+      },
+      {
+        "case_id": "31docker_001",
+        "is_primary_n25": false,
+        "trace_count": 910,
+        "selected_edges_with_latency": 7,
+        "total_edges": 34,
+        "authors": {
+          "normal_traces": 731,
+          "abnormal_traces": 179,
+          "abnormal_fraction": 0.1967032967032967,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 51831,
+          "missing_history_edges_count": 0,
+          "max_alpha": 31.306424291089108,
+          "median_alpha": 1.0
+        },
+        "paper": {
+          "normal_traces": 503,
+          "abnormal_traces": 407,
+          "abnormal_fraction": 0.4472527472527473,
+          "all_flagged": false,
+          "zero_flagged": false,
+          "fallback_invocations": 0,
+          "total_invocations": 51831,
+          "missing_history_edges_count": 0,
+          "max_alpha": 80.82585225978669,
+          "median_alpha": 1.0
+        }
+      }
+    ]
+  }
+}

@@ -1508,3 +1508,69 @@ Read-only inline checks over `split.tuning` verified `57` single-root + `3` doub
    Under `authors` ranking, `Severity only` reaches `0.5152` single-root `R@1` (`MAR = 3.053`) and `0.8750` double-root `Any R@1`; under `paper` ranking, `Severity only` reaches `0.4545` single-root `R@1` (`MAR = 4.298`) and `0.6250` double-root `Any R@1`. Neither profile is claimed to be the "right" one before the archived Stage 1 check.
 3. **Why must results wait for the archived Stage 1 comparison (`NewLabeld_alpha_final`)?**
    Because `paper` was implemented from the paper text (with fallback/floor choices where the paper is silent); comparing against the authors' archived Stage 1 outputs could reveal mismatches requiring a rerun of the `paper`-profile study.
+
+
+## Task 39: Dataset B Zip-Streaming Adapter & Pre-Localization Gates 1–3 (`data/raw/B.zip`)
+
+### 1. What was built and which files changed
+- Added `gate_failure_rule` to [configs/dataset_b_protocol.json](configs/dataset_b_protocol.json).
+- Added [scripts/dataset_b_loader.py](scripts/dataset_b_loader.py): zip-streaming CSV loader and two-pass (`Welford` + `MAD`) latency history cache builder (`data/processed/dataset_b_history_cache/history_stats_latency.json`) reading directly from `data/raw/B.zip` without extracting the `6.81 GB` `historical_data.csv` and without editing `src/care_rca/`.
+- Added [scripts/run_dataset_b_gates.py](scripts/run_dataset_b_gates.py): runs Gates 1–3 strictly without ranking, saving [results/dataset_b_gates.json](results/dataset_b_gates.json) and [results/dataset_b_gates.md](results/dataset_b_gates.md).
+- Added [tests/test_dataset_b_loader.py](tests/test_dataset_b_loader.py): `3` unit tests on tiny zipped CSV fixtures (`test_parse_root_cause_and_case_loading`, `test_history_overlap_check_and_streaming_stats`, `test_gates_2_and_3_flag_missing_root_and_report_splits`).
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: To keep `src/care_rca/` and Dataset A code untouched while verifying memory-safe (`< 4 GB` RAM) zip streaming, historical vs. fault-window timestamp overlap, root-cause presence, and Stage 1 splits before any ranking is computed. Scanning candidate `+08:00` minute prefixes inside `check_historical_window_overlap` avoided parsing all `81.18M` strings with `pd.to_datetime`.
+- **Alternative rejected**: Extracting `B.zip` (`12.66 GB` uncompressed) to disk or running `pd.to_datetime` on every one of `81,177,418` rows (timed out past `900s`).
+
+### 3. How the data flows, in simple English
+`run_dataset_b_gates.py` checks `data/raw/B.zip` MD5 (`3dc940749e433e8497d1dc972812b2a9`), collects the `33` fault windows (`min/max` timestamps), streams `B/PreparedData/historical_data.csv` (`81.18M` rows) in `2M`-row chunks to measure overlap (Gate 1), builds `history_stats_latency.json` (`34` edges) in two streaming passes, loads each of the `33` case CSVs one at a time to verify `docker_00x` presence (Gate 2), and runs Stage 1 (`latency` only) under `authors` and `paper` profiles without ranking (Gate 3).
+
+### 4. Command to test and expected output
+- Unit tests: `.\.venv\Scripts\python.exe -m pytest tests/test_dataset_b_loader.py -v` -> `3 passed in 2.91s`.
+- Gates 1–3: `.\.venv\Scripts\python.exe scripts/run_dataset_b_gates.py` -> completed in `711.05s`, peak `peak_wset = 1613.25 MB` (`1.58 GB` < `4 GB`); Gate 1 overlap = `27/33`, Gate 2 missing root causes = `0` (`33/33` present), Gate 3 `all_flagged = 0` and `zero_flagged = 0` under both profiles.
+
+### 5. What could break
+- **Gate 1 historical overlap (`27 / 33` fault windows):** `historical_data.csv` (`2020-04-21 00:00:00.017000+08:00` to `2020-04-26 05:59:37.759000+08:00`) overlaps `16` tight `5`-minute fault windows by `419`–`9,922` rows and spans `19.42M`–`19.44M` historical rows across the `11` Apr 23–25 cases (`15docker_001`..`25docker_002`), whose min–max windows span `12`–`30` hours. Only `6` cases (`7docker_003`, `11docker_001`, `14docker_007`, `27docker_006`, `29docker_005`, `32docker_002`) have `0` overlap.
+- Gate 2 passed (`33/33` present) and Gate 3 produced non-trivial normal/abnormal splits on all `33` cases (`authors` `0.6%–73.3%` abnormal; `paper` `6.0%–88.6%` abnormal).
+
+### 6. Three viva questions about this part, with answers
+1. **Why run Gate 1 timestamp-overlap checks before building the history cache?**
+   To detect baseline leakage before seeing any ranking results: `historical_data.csv` covers the full `6`-day period (`81.18M` rows) and overlaps `27/33` fault windows (`16` small boundary overlaps plus `11` multi-hour spans), meaning `paper`'s historical baseline is not strictly isolated from those windows.
+2. **How did `run_dataset_b_gates.py` stay at `1.58 GB` peak RAM while scanning `6.81 GB` (`81.18M` rows) inside `B.zip`?**
+   It streamed `B/PreparedData/historical_data.csv` directly from the zip in `2M`-row chunks (`category` service columns), checked only candidate `+08:00` minute prefixes with `pd.to_datetime`, and merged chunk `Welford` / `MAD` statistics in O(edges = `34`) memory.
+3. **Why did `15docker_001`..`25docker_002` each overlap ~`19.4M` historical rows?**
+   Each of those `11` files starts on `2020-04-23` (`12:47`–`22:47`) and ends on `2020-04-24`/`25` (`00:52`–`04:52`), so their `[min, max]` window brackets `12` to `30` hours of `historical_data.csv`.
+
+
+
+## Task 40: Dataset B Gate 1 Diagnosis, Two-Cluster Comparison (`15`–`25`), and Protocol Amendment
+
+### 1. What was built and which files changed
+- Added [scripts/diagnose_dataset_b_gate1.py](scripts/diagnose_dataset_b_gate1.py) (reproducing [results/dataset_b_gate1_diagnosis.md](results/dataset_b_gate1_diagnosis.md)) and [scripts/check_dataset_b_cluster_copies.py](scripts/check_dataset_b_cluster_copies.py) (verifying cluster 1 vs. cluster 2 across cases `15`–`25`).
+- Amended [configs/dataset_b_protocol.json](configs/dataset_b_protocol.json) (without modifying `src/` or any frozen thresholds/parameters):
+  - Recorded `gate_1_recorded_outcome` (`27` of `33` overlap by original first-to-last window, `6` do not; active-minute overlap concentrated at cluster edges plus `1,160` interior rows in `4docker_004`; `0` shared `trace_id`s and `0` full-row matches across all `33` cases; no case excluded and no pass threshold added).
+  - Recorded `primary_n25_gate1_breakdown` (`5` no overlap, `15` edge overlap, `5` two-cluster cases: `15`, `16`, `18`, `20`, `22`).
+  - Documented `cases_15_to_25_two_cluster_note`, `historical_data_note` (`hourly` counts repeat across days, used as released), and `loader_and_two_cluster_behavior` (`source=NaN` rows dropped; merged clusters share `trace_id` and pool edge statistics).
+  - Declared `evaluation_runs`: `primary_run` (released files, both clusters, no rows removed) plus two declared secondary runs (`cluster_1_only_15_to_25` and `cluster_2_only_15_to_25`), keeping `N=25` primary and `N=33` separate reporting sets unchanged.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Gate 1 diagnosis showed `0` copied traces/rows between `historical_data.csv` and any fault case (`419`–`9,922` edge overlap rows explained the initial alarm), while `check_dataset_b_cluster_copies.py` proved `15`–`25` have identical `trace_id`s shifted by `+12.0h`/`+30.0h` with genuine `latency` differences (`cluster 1 = 0.0` vs. positive in `cluster 2` across `10,434`–`44,500` rows per case). Keeping the released files as primary and declaring `cluster 1 only` and `cluster 2 only` as secondary runs avoids silently altering released data while bounding any dual-cluster sensitivity.
+- **Alternative rejected**: Filtering out cluster 2 as a "duplicate" or dropping overlapping cases from `primary`, which would discard non-identical latency data (`10k`–`44.5k` rows/case) and contradict the `gate_failure_rule`.
+
+### 3. How the data flows, in simple English
+`diagnose_dataset_b_gate1.py` inspects all `33` cases (percentiles, active minutes, >5-min clusters, Stage 1 selected edges) and streams `B/PreparedData/historical_data.csv` (`81.18M` rows) in `2M`-row chunks to tally hourly/minute counts, `>5`-minute gaps, active-minute vs. full-window overlap, and exact `trace_id`/row matches. `check_dataset_b_cluster_copies.py` splits cases `15`–`25` at `>5`-minute gaps, sorts matching rows by `(trace_id, ts, source, target, succ, latency)`, and counts mismatches per column.
+
+### 4. Command to test and expected output
+- Cluster check: `.\.venv\Scripts\python.exe scripts/check_dataset_b_cluster_copies.py` -> prints all `11` cases (`15`–`20` offset `12.0h`, `21`–`25` offset `30.0h`, `0` mismatches on `trace_id/source/target/succ`, `10,434`–`44,500` `latency` mismatches) and `ALL_11_EXACT_COPIES: False`.
+- Unit tests: `.\.venv\Scripts\python.exe -m pytest tests/test_dataset_b_loader.py -v` -> `3 passed in 2.58s`; `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q` -> `69 passed, 1 deselected in 26.84s`.
+
+### 5. What could break
+- Because `source=NaN` entry spans (`626` rows/cluster in `15docker_001`) are dropped by `load_dataset_b_case_from_zip` and history passes, entry-only nodes with no other calls would be omitted; and in `15`–`25`, pooling both clusters under one `trace_id` means either cluster can trigger `trace_detector_label = 1` across both clusters.
+
+### 6. Three viva questions about this part, with answers
+1. **Why did `15docker_001`–`25docker_002` show `~19.4M` overlapping historical rows in Gate 1 when active-minute overlap is only `0`–`69,146`?**
+   Each file has two `5`-minute clusters separated by `12` or `30` hours, so the continuous `[min, max]` window spanned an entire day of `historical_data.csv` (`~1.2M`–`1.8M` rows/hour) in between.
+2. **Are the two clusters in cases `15`–`25` exact time-shifted duplicates?**
+   No (`ALL_11_EXACT_COPIES: False`). While `100%` of `trace_id`s, `(source, target)` edges, `succ`, and constant time offsets (`+12h`/`+30h`) match, `10,434`–`44,500` rows per case have `latency = 0.0` in Cluster 1 and positive latency in Cluster 2.
+3. **Why declare `cluster 1 only` and `cluster 2 only` before running ranking?**
+   So sensitivity to the two-cluster merging in `15`–`25` is pre-registered rather than analyzed post-hoc, while leaving the unmodified released files as the single primary result.

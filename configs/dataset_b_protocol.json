@@ -1,0 +1,145 @@
+{
+  "experiment_id": "dataset_b_out_of_sample_protocol",
+  "status": "BLIND_OUT_OF_SAMPLE_PROTOCOL_UNRUN",
+  "archive_path": "data/raw/B.zip",
+  "archive_md5": "3dc940749e433e8497d1dc972812b2a9",
+  "archive_sha256": "45449496c4c0447022ac0137202cf30d0fff5826c3f527409516b80a322d5a10",
+  "case_zip_prefix": "B/PreparedData/",
+  "historical_zip_entry": "B/PreparedData/historical_data.csv",
+  "data_and_calibration_notes": {
+    "metrics_available": ["latency"],
+    "only_latency_exists": "Dataset B CSVs contain only the latency profiling metric (schema: trace_id, timestamp, latency, succ, source, target). No CPU, memory, disk, network, or http_status metrics exist.",
+    "no_noise_sweep": "No synthetic label-noise sweep will be run because Dataset B contains no per-trace ground-truth label column and 21 of 33 cases (16 of 25 primary cases) have zero succ='False' rows.",
+    "soft_care_calibration_note": "Soft-CARE's frozen midpoint (3.5) and steepness (2.0) were calibrated on Dataset A 9-metric severity and will not be retuned on Dataset B.",
+    "population_reporting_rule": "N=25 is the primary evaluation set matching the 25 stems listed in the authors' Dataset B scripts; N=33 (all PreparedData fault cases, adding the 8 remaining cases) is reported separately.",
+    "archived_stage1_note": "The paper profile is used as currently implemented on Dataset A prior to archived NewLabeld_alpha_final comparison; no comparison against the authors' Dataset B Excel sheets will be performed until after our Dataset B run finishes and is saved.",
+    "gate_failure_rule": "If a gate fails, the affected cases are reported as failures or exclusions with reasons. No thresholds, floors, blend, midpoint or steepness will be changed after seeing gate or ranking results. Fixing the loader so it reads the data correctly is allowed and will be documented.",
+    "loader_and_two_cluster_behavior": "Rows with no source are dropped from both case and history data. In cases 15-25, both clusters merge under one trace_id, so a flag in either cluster labels the whole trace, and edge statistics pool both clusters.",
+    "cases_15_to_25_two_cluster_note": "In cases 15docker_001 through 25docker_002, each CSV contains two 5-minute time clusters that share 100% of their trace_ids, shifted by +12.0 hours (15-20) or +30.0 hours (21-25). Rows match on trace_id, source, target, succ, and time offset; latency differs only where cluster 1 is 0.0 and cluster 2 is positive. Cause unknown.",
+    "historical_data_note": "Hourly row counts in B/PreparedData/historical_data.csv repeat across days (e.g., 2020-04-23 hours 12-23 vs. 2020-04-24 and 2020-04-25 hours 00-05; not verified row by row). Historical data is used as released."
+  },
+  "memory_and_streaming_constraints": {
+    "stream_from_zip_only": true,
+    "do_not_extract_historical_data_csv": true,
+    "max_peak_ram_gb": 4.0,
+    "history_cache_path": "data/processed/dataset_b_history_cache/history_stats_latency.json"
+  },
+  "pre_localization_gates": {
+    "gate_1_history_overlap_check": "Before building the history cache, stream B/PreparedData/historical_data.csv timestamps from B.zip and check whether they overlap any of the 33 fault-case time windows; report the exact min/max timestamps and overlap count/details.",
+    "gate_1_recorded_outcome": "27 of 33 cases overlap by the original first-to-last timestamp check (6 do not). Gate 1 recorded edge-minute overlap (plus 1,160 interior rows in 4docker_004), 0 shared trace_ids across all 33 cases, and 0 full-row matches against historical_data.csv. No case is excluded and no pass threshold is added.",
+    "primary_n25_gate1_breakdown": "N=25 primary cases break down as: 5 with no overlap (7docker_003, 11docker_001, 14docker_007, 27docker_006, 32docker_002), 15 single-cluster cases with edge overlap, and 5 two-cluster cases (15docker_001, 16docker_007, 18docker_001, 20docker_002, 22docker_008).",
+    "gate_2_root_cause_presence_check": "For all 33 cases, verify that the filename-encoded ground-truth docker name (re.match(r'\\d+(.*)', stem)) appears as a source or target in that case's traces; report any missing root cause rather than silently skipping or renaming.",
+    "gate_3_stage1_split_without_ranking": "For each of the 33 cases, run Stage 1 under both authors and paper profiles and report normal vs. abnormal trace split counts (and all-flagged / zero-flagged counts) before running any localization ranking."
+  },
+  "evaluation_runs": {
+    "primary_run": {
+      "description": "Files used as released: both clusters included for cases 15-25 and all other cases used as released, with no rows removed."
+    },
+    "secondary_runs_declared_before_ranking": [
+      {
+        "run_id": "cluster_1_only_15_to_25",
+        "description": "Use only cluster 1 for cases 15docker_001 through 25docker_002; all other 22 cases unchanged. Report in full whatever the outcome; neither secondary run replaces the primary."
+      },
+      {
+        "run_id": "cluster_2_only_15_to_25",
+        "description": "Use only cluster 2 for cases 15docker_001 through 25docker_002; all other 22 cases unchanged. Report in full whatever the outcome; neither secondary run replaces the primary."
+      }
+    ]
+  },
+  "primary_case_ids_n25": [
+    "0docker_007",
+    "1docker_001",
+    "2docker_008",
+    "3docker_008",
+    "4docker_004",
+    "5docker_006",
+    "6docker_006",
+    "7docker_003",
+    "8docker_004",
+    "9docker_004",
+    "10docker_006",
+    "11docker_001",
+    "12docker_006",
+    "13docker_005",
+    "14docker_007",
+    "15docker_001",
+    "16docker_007",
+    "18docker_001",
+    "20docker_002",
+    "22docker_008",
+    "26docker_003",
+    "27docker_006",
+    "28docker_004",
+    "30docker_006",
+    "32docker_002"
+  ],
+  "remaining_case_ids_n8": [
+    "17docker_006",
+    "19docker_001",
+    "21docker_001",
+    "23docker_004",
+    "24docker_008",
+    "25docker_002",
+    "29docker_005",
+    "31docker_001"
+  ],
+  "frozen_profiles": {
+    "authors": {
+      "description": "Frozen Soft-CARE v1 profile",
+      "baseline_mode": "empirical",
+      "std_floor_mode": "authors_code",
+      "community_heuristic_traversal": "outgoing_only",
+      "normal_edge_weight_mode": "sum_alpha",
+      "spectrum_counting_mode": "invocation_else",
+      "evidence_severity_source": "paper",
+      "severity_mode": "full_double_count",
+      "blend": 0.25,
+      "midpoint": 3.5,
+      "steepness": 2.0,
+      "th1": 0.1,
+      "th2": 1.0,
+      "risk_factor": "ochiai",
+      "tie_tolerance": 1e-12,
+      "headline_rank": "worst_case_rank"
+    },
+    "paper": {
+      "description": "CARE paper-settings profile (as currently implemented, prior to archived Stage 1 check)",
+      "baseline_mode": "historical",
+      "std_floor_mode": "project_unified",
+      "community_heuristic_traversal": "bidirectional",
+      "normal_edge_weight_mode": "frequency",
+      "spectrum_counting_mode": "trace_exclusion",
+      "evidence_severity_source": "paper",
+      "severity_mode": "full_double_count",
+      "blend": 0.25,
+      "midpoint": 3.5,
+      "steepness": 2.0,
+      "th1": 0.1,
+      "th2": 1.0,
+      "risk_factor": "ochiai",
+      "tie_tolerance": 1e-12,
+      "headline_rank": "worst_case_rank"
+    }
+  },
+  "methods_compared": [
+    "plain_sbfl",
+    "care_blend_0",
+    "soft_care_frozen",
+    "severity_only"
+  ],
+  "metrics_and_statistics": {
+    "metrics": [
+      "recall_at_1",
+      "recall_at_3",
+      "recall_at_5",
+      "mar"
+    ],
+    "tie_rules_reported": [
+      "worst_case_rank",
+      "dense_rank"
+    ],
+    "tie_tolerance": 1e-12,
+    "descriptive_statistics": "Report exact hit counts (out of N=25 primary and N=33 separately) and 95% bootstrap confidence intervals over cases (10000 resamples, seed 2026), with no hypothesis tests or statistical significance claims.",
+    "unconditional_reporting": "Report the primary run and both declared secondary runs across all four methods, both frozen profiles, and both reporting sets (N=25 primary and N=33 separate) in full regardless of outcome, without claiming which profile is correct."
+  }
+}
