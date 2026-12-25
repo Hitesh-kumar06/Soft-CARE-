@@ -2,6 +2,8 @@
 
 **Contents:** [Research Question & Comparison](#research-question-contributions-and-comparison) | [Method](#method) | [How Initialisation Works](#how-initialisation-works) | [Experimental Setup](#experimental-setup) | [Key Results (v1 Primary)](#key-results-held-out-single-root-132-cases) | [Blend Sensitivity (Tuning Only)](#blend-sensitivity-tuning-cases-only-descriptive) | [Authors vs. Paper Profile](#post-hoc-profile-comparison-authors-v1-vs-paper) | [Post-Hoc Latency + HTTP Findings](#exploratory-post-hoc-findings-latency--http_status-trace-labels-only) | [Dataset B (Descriptive)](#dataset-b-production-benchmark-descriptive-only) | [Dashboard](#dashboard) | [Limitations](#limitations) | [Install & Open Dashboard](#install-and-open-the-dashboard) | [References](#project-structure-future-work-ai-disclosure-and-references)
 
+**Live demo:** https://finalyearproject01.streamlit.app/ (read-only; if it is asleep, click the wake button and wait)
+
 **Soft-CARE** is a codebase and experimental testbed that replaces binary `0/1` trace labels in Context-Aware Root-Cause Identification (`CARE`) with continuous `[0, 1]` trace weights blending detector labels and clean-baseline telemetry severity, alongside a blinded Streamlit incident explorer and an experimental `gemini-3.5-flash-lite` explainer. Across `132` held-out single-root TrainTicket cases using dataset labels and the `authors` ranking profile, frozen Soft-CARE v1 exceeds `authors` CARE at `30%` synthetic label noise (`33.64%` vs. `24.24%` Top-1, `Holm p = 0.00030`) with no significant six-level average Top-1 difference (`66.64%` vs. `65.23%`, `p = 0.21706`). In a post-hoc held-out rerun on the same `132` cases under our reading of the `paper` profile (with `project_unified` std floor by our own choice, `historical` `th2` despite the paper's `th2` inconsistency, and before archived Stage 1 comparison), Soft-CARE v1 was not better than CARE (six-level average Top-1 `66.0%` vs. `71.3%`, `raw p = 0.00183` favoring CARE). Under the real Stage 1 detector, every label-based method scores about `11%` Top-1 or lower (`authors` profile) or `18.2%` Top-1 or lower (`paper`-reading profile); by contrast, `Severity only` ignores detector labels and scores `51.5%` Top-1 under `authors` ranking (`45.5%` under `paper` ranking), a comparison noted post-hoc. In a separate post-hoc check restricting only Stage 1 trace labels under `paper` to `latency` and `http_status` (keeping all-metric graph weights and severity clues), single-root Top-1 reaches `37.12%` (CARE) and `41.67%` (Soft-CARE) under `authors` ranking, and `37.88%` and `45.45%` under `paper` ranking. On a separate descriptive evaluation of Dataset B (`B.zip`, `latency`-only telemetry, no ground-truth trace labels, `N=25` primary and `N=33` total, with a `15`–`25` two-cluster structure), `Soft-CARE` vs. `CARE` `R@1` is `56.0%` vs. `52.0%` (`N=25`, `authors` Stage 1) and `28.0%` vs. `28.0%` (`paper` reading), while `Severity only` scores `28.0%` (`authors`) and `48.0%` (`paper` reading); these Dataset B results sit below those published for CARE and are not a reproduction.
 
 ---
@@ -223,6 +225,11 @@ Under the `paper` profile on `diagnostic_lat_http` trace labels, single-root `R@
 
 ### Install and Open the Dashboard
 
+**Live demo:** https://finalyearproject01.streamlit.app/ (read-only; if it is asleep, click the wake button and wait)
+
+<details>
+<summary>Run it locally or reproduce the results</summary>
+
 Verified from a fresh clone in a temporary directory (`%TEMP%\sc_dash_test\Soft-CARE-`):
 
 - **Requirements & disk space:**
@@ -303,6 +310,8 @@ To re-run Dataset B gates and ranking (`data/raw/B.zip`, MD5 `3dc940749e433e8497
 ```
 
 Running `.\.venv\Scripts\python.exe scripts/evaluate_part8_explainer.py --mode fake` evaluates offline without an API key; pass `--mode gemini --allow-live-api` only when `GEMINI_API_KEY` is configured in `.env`.
+
+</details>
 
 ---
 
