@@ -1713,3 +1713,32 @@ On Streamlit Community Cloud, Python `3.11` installs the four UI packages from `
    `GEMINI_API_KEY` is left unset in Streamlit Cloud Secrets so the live Gemini option never renders, and `Approve`/`Reject` only write to `st.session_state` unless `CARE_LOCAL_ACTION_LOG=1` is explicitly enabled.
 3. **Why show the `paper`-profile post-hoc result and Stage 1 non-reproduction directly on the Results tab?**
    So any visitor viewing the `authors` `30%`-noise chart immediately sees the full context: no overall average gain under `authors`, lower average accuracy under our `paper`-profile reading, and low real-detector `R@1` because Stage 1 does not reproduce the authors' unpublished precomputed inputs.
+
+
+## Task 45: Dashboard Stage 1 Wording Fix & Claim Search
+
+### 1. What was built and which files changed
+- [app/dashboard.py](app/dashboard.py): Replaced `"the authors' precomputed Stage 1 inputs are unpublished"` (and the fallback `"unpublished inputs"`) with `"we have not yet been able to access the authors' archived Stage 1 files, so they are not compared"`.
+- [tests/test_part7_dashboard.py](tests/test_part7_dashboard.py): Added assertion verifying the updated Stage 1 wording appears in rendered pre-Reveal UI output.
+- Left [README.md](README.md), [docs/discrepancies.md](docs/discrepancies.md), [docs/checklist.csv](docs/checklist.csv), and all historical entries in [docs/build_log.md](docs/build_log.md) untouched per instruction, while reporting exact line locations found.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: To reflect accurately that the authors' archived Stage 1 files (`NewLabeld_alpha_final`) exist on external links we have not yet accessed rather than calling them unpublished.
+- **Alternative rejected**: Editing historical `build_log.md` entries or changing `README.md` / `docs/discrepancies.md` without explicit approval.
+
+### 3. How the data flows, in simple English
+No calculation logic changed; `_render_results_screen` renders the updated phrasing inside the `What this shows (140 held-out cases)` card using the same saved JSON numbers.
+
+### 4. Command to test and expected output
+- `.\.venv\Scripts\python.exe -m pytest tests/test_part7_dashboard.py -q` -> `5 passed`.
+
+### 5. What could break
+- Until the archived `NewLabeld_alpha_final` pickles are safely inspected and compared, Stage 1 divergence remains open.
+
+### 6. Three viva questions about this part, with answers
+1. **Why change "unpublished" to "we have not yet been able to access the authors' archived Stage 1 files, so they are not compared"?**
+   Because the CARE authors later shared Google Drive archive links (`issue #2` in the CARE repo) that we have not yet finished downloading/inspecting under our pickle-safety rules, so calling them "unpublished" would overstate non-availability.
+2. **Where else does the "not published / unpublished" Stage 1 wording appear in the repo?**
+   In [README.md](README.md) (Limitation 4, line 212), [docs/discrepancies.md](docs/discrepancies.md) (line 202), [docs/checklist.csv](docs/checklist.csv) (Row 4, line 5), and historical `build_log.md` entries (lines 621, 635, 1715).
+3. **Why leave historical `build_log.md` entries unchanged?**
+   Build logs record what was known and verified at the time each task ran; later corrections belong in new entries or current user-facing docs rather than rewriting history.

@@ -765,12 +765,15 @@ def _render_results_screen(heldout_summary: dict[str, Any]) -> None:
         inv_a = stage4_inv["summaries"]["diagnostic_authors_dataset_label"]["single_root"]["worst_case"]["observable_only"]["recall_at_1"] * 100.0
         inv_p = stage4_inv["summaries"]["diagnostic_paper_dataset_label"]["single_root"]["worst_case"]["observable_only"]["recall_at_1"] * 100.0
         stage1_repro_text = (
-            f"Stage 1 <strong>does not reproduce the authors' results</strong> (the authors' precomputed Stage 1 "
-            f"inputs are unpublished): end-to-end on 188 observable cases, CARE reaches {s4_a:.1f}% (authors) and "
+            f"Stage 1 <strong>does not reproduce the authors' results</strong> (we have not yet been able to access "
+            f"the authors' archived Stage 1 files, so they are not compared): end-to-end on 188 observable cases, CARE reaches {s4_a:.1f}% (authors) and "
             f"{s4_p:.1f}% (paper reading) R@1 vs {inv_a:.1f}% and {inv_p:.1f}% when given dataset_label. "
         )
     else:
-        stage1_repro_text = "Stage 1 does not reproduce the authors' results (unpublished inputs). "
+        stage1_repro_text = (
+            "Stage 1 does not reproduce the authors' results "
+            "(we have not yet been able to access the authors' archived Stage 1 files, so they are not compared). "
+        )
 
     st.markdown(
         f"""

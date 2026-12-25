@@ -173,6 +173,7 @@ def test_no_case_names_leak_in_app_code_or_pre_reveal_ui() -> None:
     assert "What this shows" in before_text
     assert "no significant average gain" in before_text
     assert "does not reproduce the authors' results" in before_text
+    assert "we have not yet been able to access the authors' archived Stage 1 files, so they are not compared" in before_text
     assert "flagged by the selected labels" in before_text
     assert "measured separately from the selected labels" in before_text
     assert "True root cause(s):" not in before_text
