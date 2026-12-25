@@ -1742,3 +1742,33 @@ No calculation logic changed; `_render_results_screen` renders the updated phras
    In [README.md](README.md) (Limitation 4, line 212), [docs/discrepancies.md](docs/discrepancies.md) (line 202), [docs/checklist.csv](docs/checklist.csv) (Row 4, line 5), and historical `build_log.md` entries (lines 621, 635, 1715).
 3. **Why leave historical `build_log.md` entries unchanged?**
    Build logs record what was known and verified at the time each task ran; later corrections belong in new entries or current user-facing docs rather than rewriting history.
+
+
+## Task 46: Fix Outdated Stage 1 Wording in README, Discrepancies & Checklist
+
+### 1. What was built and which files changed
+- [README.md](README.md) (Limitation 4): Replaced `"not published"` wording on `D:\NewLabeld_alpha_final` with `"the authors' precomputed D:\NewLabeld_alpha_final pickles are not in reference_care/ or A.zip (the author later shared the archived files via Google Drive, but we have not yet been able to access them, so Stage 1 has not been compared)"`.
+- [docs/discrepancies.md](docs/discrepancies.md) (Section 13): Updated the Stage 1 bullet to keep `"not in reference_care/ or A.zip"` while noting the author's later Google Drive share that has not yet been accessed and compared.
+- [docs/checklist.csv](docs/checklist.csv) (Row 4): Updated `What to improve` with the same accurate wording (`Status` remains `In progress`).
+- Left all historical entries in [docs/build_log.md](docs/build_log.md) unchanged.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: To ensure public documentation reflects that the archived Stage 1 files were shared via Google Drive rather than calling them unpublished, while keeping the historical `build_log.md` record intact.
+- **Alternative rejected**: Rewriting past `build_log.md` entries retrospectively.
+
+### 3. How the data flows, in simple English
+No code, configs, or saved results changed; documentation across `README.md`, `docs/discrepancies.md`, and `docs/checklist.csv` now aligns with `app/dashboard.py`.
+
+### 4. Command to test and expected output
+- Verify zero remaining `"unpublished"` / `"not published"` matches outside historical `docs/build_log.md` lines and verify `docs/checklist.csv` parses with `21` rows.
+
+### 5. What could break
+- Stage 1 comparison remains pending until those archived Google Drive files are safely downloaded and verified.
+
+### 6. Three viva questions about this part, with answers
+1. **Why keep the statement that `NewLabeld_alpha_final` is not in `reference_care/` or `A.zip`?**
+   Because a fresh reader cloning the upstream repository or downloading Zenodo `A.zip` still will not find `NewLabeld_alpha_final` inside either bundle; those pickles sit in separate external Google Drive archives.
+2. **Why keep Checklist Row 4 (`Reproduce CARE and explain any gaps`) `In progress`?**
+   Because while Stages 2–4 match closely under `dataset_label`, Stage 1 end-to-end (`4.3%` vs. `88.8%`) has not yet been compared against the archived Stage 1 files, and Dataset B (`N=25`) did not reproduce Table V (`72%`).
+3. **Why append a new build log section rather than editing Task 17/Task 44?**
+   `docs/build_log.md` serves as an append-only audit trail of what was true at the time of each task.
