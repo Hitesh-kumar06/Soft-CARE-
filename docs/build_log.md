@@ -1607,3 +1607,42 @@ Read-only inline checks over `split.tuning` verified `57` single-root + `3` doub
    Matching Dataset A, `R@1/@3/@5` and their bootstrap CIs resample over all `N` cases (`25` or `33`) with misses/failures (`rank=None`) scored `0.0`, while `MAR` and its bootstrap CI resample only over observable cases (`rank is not None`), recording every miss/failure explicitly.
 3. **Why key checkpoints to both Git commit, protocol SHA-256, code digest, and cache SHA-256?**
    So editing `src/care_rca/`, `scripts/`, `configs/dataset_b_protocol.json`, or rebuilding the history cache immediately invalidates old checkpoints rather than silently mixing stale results with new code.
+
+
+
+## Task 42: Dataset B Out-of-Sample Ranking Execution (Primary + Secondary Runs)
+
+### 1. What was built and which files changed
+- Executed [scripts/run_dataset_b_ranking.py](scripts/run_dataset_b_ranking.py) once from clean commit `b04b26b5e8f21e210c2ade207901163dc5b670d5` (`git_dirty=False`), generating:
+  - [results/dataset_b_ranking_primary.json](results/dataset_b_ranking_primary.json)
+  - [results/dataset_b_ranking_secondary.json](results/dataset_b_ranking_secondary.json)
+  - [results/dataset_b_ranking_report.md](results/dataset_b_ranking_report.md)
+- Zero code edits (`src/`, `scripts/`, `tests/`, `configs/` untouched) and zero manual edits to generated result files.
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: To execute the frozen, pre-registered protocol (`N=25` primary and `N=33` separate, plus declared `cluster_1_only_15_to_25` and `cluster_2_only_15_to_25` secondary runs) once against verified cache [history_stats_latency.json](data/processed/dataset_b_history_cache/history_stats_latency.json) (`34` edges) without retuning parameters or excluding cases.
+- **Alternative rejected**: Retuning `midpoint`/`steepness` from `9`-metric Dataset A defaults to `1`-metric Dataset B latency or pruning cases `15`–`25` out of the primary run.
+
+### 3. How the data flows, in simple English
+`run_dataset_b_ranking.py` validated `B.zip` MD5 (`3dc940749e433e8497d1dc972812b2a9`) and `history_stats_latency.json` (`34` edges, `rebuilt=False`), ran all `33` `primary_full` cases plus `2 x 11` cluster-filtered secondary evaluations across `4` methods and `2` profiles via `src/care_rca/`, verified `run_care_case == blend=0` parity on every case, and wrote `R@1/@3/@5`, `MAR`, hit counts, and `10,000`-resample bootstrap CIs with `0` misses and `0` failures.
+
+### 4. Command to test and expected output
+- Command run: `.\.venv\Scripts\python.exe scripts/run_dataset_b_ranking.py`
+  - Runtime: `366.81s`, peak RAM (`peak_wset`): `252.09 MB`
+  - `primary_full` (`N=25` primary, `worst_case` `R@1` [95% CI]):
+    - `authors`: `plain_sbfl 6/25 (24.0%)`, `care_blend_0 13/25 (52.0%)`, `soft_care_frozen 14/25 (56.0%)`, `severity_only 7/25 (28.0%)`
+    - `paper`: `plain_sbfl 3/25 (12.0%)`, `care_blend_0 7/25 (28.0%)`, `soft_care_frozen 7/25 (28.0%)`, `severity_only 12/25 (48.0%)`
+  - `primary_full` (`N=33` total):
+    - `authors`: `plain_sbfl 6/33 (18.2%)`, `care_blend_0 13/33 (39.4%)`, `soft_care_frozen 14/33 (42.4%)`, `severity_only 7/33 (21.2%)`
+    - `paper`: `plain_sbfl 3/33 (9.1%)`, `care_blend_0 7/33 (21.2%)`, `soft_care_frozen 7/33 (21.2%)`, `severity_only 12/33 (36.4%)`
+
+### 5. What could break
+- Only `latency` exists in Dataset B (`soft_care` parameters `midpoint=3.5, steepness=2.0` were frozen from 9-metric Dataset A); `historical_data.csv` has `27/33` window edge/span overlap (`0` shared `trace_id`s); and `15`–`25` merge two non-identical clusters in `primary_full`.
+
+### 6. Three viva questions about this part, with answers
+1. **Did `cluster_1_only_15_to_25` or `cluster_2_only_15_to_25` change any case counts for misses?**
+   No — all `25/25` (`N=25`) and `33/33` (`N=33`) cases remained observable (`status="ok"`, `0` misses and `0` failures) across all three runs.
+2. **How did `run_dataset_b_ranking.py` verify `blend = 0` matches CARE on Dataset B?**
+   It ran both `run_care_case` and `run_soft_care_detailed_from_prepared(blend=0.0)` per `(case, profile)` and asserted identical ranked service ordering, scores within `1e-12`, `worst_case_rank`, `dense_rank`, and `tied_service_count`.
+3. **What was the peak memory during execution?**
+   `252.09 MB` (`0.246 GB`), well under the `4.0 GB` protocol ceiling and `8 GB` hardware limit.
