@@ -1677,3 +1677,39 @@ No code or data pipelines changed; `README.md` now points directly to saved Data
    No. Our Dataset B runs sit below CARE's published `72%` Table V `R@1` (`52.0%` under `authors` CARE and `28.0%` under `paper`-reading CARE at `N=25`) and remain strictly descriptive (`latency`-only telemetry, no per-trace ground-truth labels, `27/33` boundary-window overlap, and merged two-cluster files in `15`–`25`).
 3. **Which sensitive or large files stay out of Git?**
    `.env`, `data/` (`A.zip`, `B.zip`, extracted `.pkl`s, history caches), `reference_care/`, and `results/part8_action_decisions.jsonl` (`git ls-files` verified `0` tracked `.env` or raw files).
+
+
+## Task 44: Streamlit Community Cloud Deployment Prep (Session-Only Decisions, Results Disclosures & Citations)
+
+### 1. What was built and which files changed
+- [requirements.txt](requirements.txt): Added a minimal 4-package dependency list (`streamlit>=1.40,<2.0`, `altair>=5.0,<7.0`, `pandas>=2.1,<2.3`, `networkx>=3.2,<3.5`) for Streamlit Community Cloud so the cloud builder does not install heavy offline pipeline packages (`infomap`, `scikit-learn`, `python-louvain`).
+- [app/dashboard.py](app/dashboard.py):
+  - Added a `<repo_root>/src` `sys.path` guard at startup so `care_rca.dashboard_data` and `care_rca.explainer` import cleanly without `pip install -e .`.
+  - Changed `Approve` / `Reject` buttons to default to **session-only mode** (`st.session_state`), displaying `"Nothing is saved to disk or applied to any system."` unless `CARE_LOCAL_ACTION_LOG=1` is explicitly set in the local environment.
+  - Updated the `Results` tab `What this shows (140 held-out cases)` card to load saved figures directly from [results/part6_heldout_results.json](results/part6_heldout_results.json), [results/posthoc_paper_heldout_results.json](results/posthoc_paper_heldout_results.json), [results/care_stage4_summary.json](results/care_stage4_summary.json), and [results/care_stage4_investigation.json](results/care_stage4_investigation.json), explicitly stating: (1) Soft-CARE shows **no significant average gain** under the `authors` profile (`66.6%` vs. `65.2%`, `raw p=0.217`), (2) Soft-CARE did **worse** than CARE under our post-hoc reading of the `paper` profile (`66.0%` vs. `71.3%`, `-5.3` pp, `raw p=0.0018`), and (3) Stage 1 **does not reproduce the authors' results** (`4.3%` `authors` / `15.4%` `paper` reading end-to-end on `188` observable cases vs. `85.1%` / `89.4%` with `dataset_label`).
+  - Labeled the explorer as an **academic, non-commercial demo** in the top caption, sidebar, and page footer, citing Li et al. (IEEE/ACM IWQoS 2021), Panahandeh et al. (IEEE TSE 2026), and Zenodo dataset mirror `20416438`.
+- [tests/test_part7_dashboard.py](tests/test_part7_dashboard.py): Added assertions confirming the updated `Results` disclosures, academic/citation labels, and default session-only `Approve` (`"Nothing is saved"`) behavior.
+- [docs/checklist.csv](docs/checklist.csv): Updated Row `19` (`Use readable names and pass its tests`, `In progress`).
+
+### 2. Why it was done this way, and one alternative that was rejected
+- **Why**: Keeping `requirements.txt` scoped to UI runtime dependencies (`streamlit`, `altair`, `pandas`, `networkx`) with a `<repo_root>/src` `sys.path` guard ensures fast, C++-free Streamlit Cloud builds under Python `3.11` while keeping `pyproject.toml` intact for local experiments. Making `Approve`/`Reject` session-only unless `CARE_LOCAL_ACTION_LOG=1` avoids misleading public visitors or filling ephemeral cloud container disk.
+- **Alternative rejected**: Putting `-e .` inside `requirements.txt`, which would force Streamlit Community Cloud to resolve `pyproject.toml` (`infomap`, `python-louvain`, `scikit-learn`, `google-genai`) unnecessarily.
+
+### 3. How the data flows, in simple English
+On Streamlit Community Cloud, Python `3.11` installs the four UI packages from `requirements.txt`, adds `src/` to `sys.path`, loads the pre-exported JSON summaries and blinded incident files from `results/`, runs `run_fake_explainer` offline when `GEMINI_API_KEY` is absent, and keeps `Approve`/`Reject` clicks in browser session memory only unless `CARE_LOCAL_ACTION_LOG=1` is set.
+
+### 4. Commands to test and expected output
+- Clean Python `3.11` deployment check (`sc_cloud_test`, `git archive HEAD` + `requirements.txt` + `app/dashboard.py`, no `pip install -e .`, no `.env`, no `data/`, `CARE_RCA_INSTALLED: False`): `APPTEST_CLEAN_VENV: PASS`.
+- Full unit suite excluding slow 200-case check: `.\.venv\Scripts\python.exe -m pytest -k "not blend_zero_matches_care" -q` -> `72 passed, 1 deselected`.
+- Live headless HTTP probe on `app/dashboard.py`: `health=200 ok | root=200`.
+
+### 5. What could break
+- Streamlit Community Cloud requires manually selecting `Python 3.11` in **Advanced settings...** on initial deploy and leaving **Secrets** empty so `GEMINI_API_KEY` is never exposed to public visitors.
+
+### 6. Three viva questions about this part, with answers
+1. **Why add `requirements.txt` when the repository already has `pyproject.toml`?**
+   `pyproject.toml` declares full research dependencies (`infomap`, `scikit-learn`, `python-louvain`, `openpyxl`, `google-genai`) that `app/dashboard.py` never imports; using a minimal `requirements.txt` avoids unnecessary build risk on Streamlit Community Cloud while `src/` on `sys.path` lets the app import `care_rca.dashboard_data` and `care_rca.explainer` directly.
+2. **What prevents a public visitor from modifying repository files or calling Gemini?**
+   `GEMINI_API_KEY` is left unset in Streamlit Cloud Secrets so the live Gemini option never renders, and `Approve`/`Reject` only write to `st.session_state` unless `CARE_LOCAL_ACTION_LOG=1` is explicitly enabled.
+3. **Why show the `paper`-profile post-hoc result and Stage 1 non-reproduction directly on the Results tab?**
+   So any visitor viewing the `authors` `30%`-noise chart immediately sees the full context: no overall average gain under `authors`, lower average accuracy under our `paper`-profile reading, and low real-detector `R@1` because Stage 1 does not reproduce the authors' unpublished precomputed inputs.

@@ -171,6 +171,8 @@ def test_no_case_names_leak_in_app_code_or_pre_reveal_ui() -> None:
     before_text = " ".join(str(m.value) for m in at.markdown)
     assert "Check first:" in before_text
     assert "What this shows" in before_text
+    assert "no significant average gain" in before_text
+    assert "does not reproduce the authors' results" in before_text
     assert "flagged by the selected labels" in before_text
     assert "measured separately from the selected labels" in before_text
     assert "True root cause(s):" not in before_text
@@ -179,6 +181,10 @@ def test_no_case_names_leak_in_app_code_or_pre_reveal_ui() -> None:
     assert "marked as failing or slow" not in dashboard_code
     for cid in all_case_ids:
         assert cid not in before_text, f"Case ID {cid} leaked into rendered UI before Reveal"
+
+    caption_text = " ".join(str(c.value) for c in at.caption)
+    assert "Academic, non-commercial" in caption_text
+    assert "20416438" in caption_text
 
     # Clicking Reveal unlocks secret metadata only for the active incident.
     secret = load_reveal_secret(DASHBOARD_DIR, "INC-001")
@@ -189,6 +195,18 @@ def test_no_case_names_leak_in_app_code_or_pre_reveal_ui() -> None:
     assert secret["case_id"] in after_text
     for root in secret["true_root_causes"]:
         assert normalize_display_service_name(root) in after_text
+
+    # Generating an explanation + clicking Approve must remain session-only by default.
+    gen_btns = [b for b in at.button if b.key == "gen_exp_INC-001_clean_0"]
+    assert len(gen_btns) == 1
+    gen_btns[0].click().run()
+    assert not at.exception
+    app_btns = [b for b in at.button if b.key == "approve_INC-001_clean_0"]
+    assert len(app_btns) == 1
+    app_btns[0].click().run()
+    assert not at.exception
+    info_text = " ".join(str(i.value) for i in at.info)
+    assert "Nothing is saved" in info_text
 
 
 def test_uniform_service_naming_across_all_140_incidents_and_reveal_matching() -> None:

@@ -4,12 +4,18 @@ from __future__ import annotations
 
 from html import escape
 import importlib
+import os
 from pathlib import Path
+import sys
 from typing import Any
 
 import altair as alt
 import pandas as pd
 import streamlit as st
+
+_SRC_DIR = Path(__file__).resolve().parents[1] / "src"
+if _SRC_DIR.is_dir() and str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
 
 import care_rca.dashboard_data as _dashboard_data_module
 
@@ -44,8 +50,16 @@ from care_rca.explainer import (
 
 DASHBOARD_DIR = Path("results/dashboard")
 HELDOUT_RESULTS_PATH = Path("results/part6_heldout_results.json")
+POSTHOC_PAPER_RESULTS_PATH = Path("results/posthoc_paper_heldout_results.json")
+STAGE4_SUMMARY_PATH = Path("results/care_stage4_summary.json")
+STAGE4_INVESTIGATION_PATH = Path("results/care_stage4_investigation.json")
 SUSPECT_EVIDENCE_PATH = DASHBOARD_DIR / "suspect_evidence.json"
 ACTION_DECISIONS_LOG_PATH = Path("results/part8_action_decisions.jsonl")
+
+
+def _is_local_action_logging_enabled() -> bool:
+    """Persist Approve/Reject decisions locally only when CARE_LOCAL_ACTION_LOG=1 is set."""
+    return os.environ.get("CARE_LOCAL_ACTION_LOG", "").strip() == "1"
 
 CONDITION_SELECT_LABELS = {
     "clean_0": "0% noise (clean labels)",
@@ -182,6 +196,16 @@ def _cached_suspect_evidence() -> dict[str, Any]:
     import json
 
     return json.loads(SUSPECT_EVIDENCE_PATH.read_text(encoding="utf-8"))
+
+
+@st.cache_data(show_spinner=False)
+def _cached_optional_json(path_str: str) -> dict[str, Any]:
+    path = Path(path_str)
+    if not path.is_file():
+        return {}
+    import json
+
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _render_provenance_banner(cond_data: dict[str, Any]) -> None:
@@ -457,30 +481,54 @@ def _render_ai_explainer_section(incident_id: str, cond_data: dict[str, Any]) ->
         with st.expander("Inspect text sent to the model", expanded=False):
             st.code(res["prompt"], language="text")
 
-        st.markdown("**Operator decision on suggested checks (writes locally only; changes no system):**")
+        local_log_enabled = _is_local_action_logging_enabled()
+        decision_key = f"action_decision_{incident_id}_{cond_id}"
+        if local_log_enabled:
+            st.markdown("**Operator decision on suggested checks (writes locally only; changes no system):**")
+        else:
+            st.markdown(
+                "**Operator decision on suggested checks (session-only preview; nothing is saved and no system changes):**"
+            )
         b_app, b_rej = st.columns([1, 1])
         with b_app:
             if st.button("Approve", key=f"approve_{incident_id}_{cond_id}"):
-                log_action_decision(
-                    ACTION_DECISIONS_LOG_PATH,
-                    incident_id,
-                    cond_id,
-                    "Approve",
-                    res["model"],
-                    res["explanation"],
-                )
-                st.success(f"Logged Approve for {incident_id} to {ACTION_DECISIONS_LOG_PATH}.")
+                if local_log_enabled:
+                    log_action_decision(
+                        ACTION_DECISIONS_LOG_PATH,
+                        incident_id,
+                        cond_id,
+                        "Approve",
+                        res["model"],
+                        res["explanation"],
+                    )
+                    st.session_state[decision_key] = "local:Approve"
+                else:
+                    st.session_state[decision_key] = "session:Approve"
         with b_rej:
             if st.button("Reject", key=f"reject_{incident_id}_{cond_id}"):
-                log_action_decision(
-                    ACTION_DECISIONS_LOG_PATH,
-                    incident_id,
-                    cond_id,
-                    "Reject",
-                    res["model"],
-                    res["explanation"],
+                if local_log_enabled:
+                    log_action_decision(
+                        ACTION_DECISIONS_LOG_PATH,
+                        incident_id,
+                        cond_id,
+                        "Reject",
+                        res["model"],
+                        res["explanation"],
+                    )
+                    st.session_state[decision_key] = "local:Reject"
+                else:
+                    st.session_state[decision_key] = "session:Reject"
+
+        recorded_state = st.session_state.get(decision_key)
+        if recorded_state:
+            mode_tag, choice = recorded_state.split(":", 1)
+            if mode_tag == "local":
+                st.success(f"Logged {choice} for {incident_id} to {ACTION_DECISIONS_LOG_PATH}.")
+            else:
+                st.info(
+                    f"Previewed {choice} for {incident_id} in this browser session only. "
+                    "Nothing is saved to disk or applied to any system."
                 )
-                st.info(f"Logged Reject for {incident_id} to {ACTION_DECISIONS_LOG_PATH}.")
 
 
 def _render_service_map_screen(
@@ -677,14 +725,62 @@ def _render_results_screen(heldout_summary: dict[str, Any]) -> None:
     p20 = r1_tests[("0.20", "care_blend_0")]["holm_p_value"]
     p30 = r1_tests[("0.30", "care_blend_0")]["holm_p_value"]
 
+    posthoc_paper = _cached_optional_json(str(POSTHOC_PAPER_RESULTS_PATH))
+    stage4_summary = _cached_optional_json(str(STAGE4_SUMMARY_PATH))
+    stage4_inv = _cached_optional_json(str(STAGE4_INVESTIGATION_PATH))
+
+    paper_bullet = ""
+    if posthoc_paper:
+        p_sr = posthoc_paper["single_root_main"]
+        p_soft = p_sr["overall_avg"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+        p_care = p_sr["overall_avg"]["care_blend_0"]["r1"]["mean"] * 100.0
+        p_diff = p_sr["overall_paired_by_metric"]["r1"]["care_blend_0"]
+        p_0_soft = p_sr["by_noise"]["0.00"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+        p_0_care = p_sr["by_noise"]["0.00"]["care_blend_0"]["r1"]["mean"] * 100.0
+        p_30_soft = p_sr["by_noise"]["0.30"]["soft_care_frozen"]["r1"]["mean"] * 100.0
+        p_30_care = p_sr["by_noise"]["0.30"]["care_blend_0"]["r1"]["mean"] * 100.0
+        paper_real_methods = posthoc_paper["real_detector"]["paper"]["methods"]
+        paper_real_vals = [
+            paper_real_methods[m]["single_root"]["r1"] * 100.0
+            for m in ("plain_sbfl", "care_blend_0", "soft_care_frozen")
+        ]
+        paper_sev_r1 = p_sr["overall_avg"]["severity_only"]["r1"]["mean"] * 100.0
+        paper_bullet = (
+            f"<li><strong>Post-hoc rerun under our reading of the paper profile:</strong> Soft-CARE did "
+            f"<strong>worse</strong> than CARE on average ({p_soft:.1f}% vs {p_care:.1f}% six-level R@1, "
+            f"{p_diff['mean_difference']*100:+.1f} percentage points, raw p={p_diff['p_value']:.4f}; "
+            f"{p_0_soft:.1f}% vs {p_0_care:.1f}% at 0% noise, {p_30_soft:.1f}% vs {p_30_care:.1f}% at 30% noise).</li>"
+        )
+        paper_real_text = (
+            f"; under our reading of the paper profile, label-based methods score {min(paper_real_vals):.1f}% to "
+            f"{max(paper_real_vals):.1f}% while Severity only (ignoring labels) scores {paper_sev_r1:.1f}%"
+        )
+    else:
+        paper_real_text = ""
+
+    auth_sev_r1 = main["overall_average"]["severity_only"]["r1"]["mean"] * 100.0
+    if stage4_summary and stage4_inv:
+        s4_a = stage4_summary["summaries"]["care_authors_ochiai"]["single_root"]["worst_case"]["observable_only"]["recall_at_1"] * 100.0
+        s4_p = stage4_summary["summaries"]["care_paper_ochiai"]["single_root"]["worst_case"]["observable_only"]["recall_at_1"] * 100.0
+        inv_a = stage4_inv["summaries"]["diagnostic_authors_dataset_label"]["single_root"]["worst_case"]["observable_only"]["recall_at_1"] * 100.0
+        inv_p = stage4_inv["summaries"]["diagnostic_paper_dataset_label"]["single_root"]["worst_case"]["observable_only"]["recall_at_1"] * 100.0
+        stage1_repro_text = (
+            f"Stage 1 <strong>does not reproduce the authors' results</strong> (the authors' precomputed Stage 1 "
+            f"inputs are unpublished): end-to-end on 188 observable cases, CARE reaches {s4_a:.1f}% (authors) and "
+            f"{s4_p:.1f}% (paper reading) R@1 vs {inv_a:.1f}% and {inv_p:.1f}% when given dataset_label. "
+        )
+    else:
+        stage1_repro_text = "Stage 1 does not reproduce the authors' results (unpublished inputs). "
+
     st.markdown(
         f"""
         <div class="calm-card">
-          <h4 style="margin-top:0;margin-bottom:8px;color:#0F172A;">What this shows (140 unseen cases)</h4>
+          <h4 style="margin-top:0;margin-bottom:8px;color:#0F172A;">What this shows (140 held-out cases)</h4>
           <ul style="margin-bottom:0;padding-left:20px;">
-            <li><strong>Primary single-root R@1 (Soft-CARE vs CARE):</strong> Equal at 0% noise ({r1_0_soft:.1f}% vs {r1_0_care:.1f}%), slightly lower for Soft-CARE at 5–10% ({r1_5_soft:.1f}% vs {r1_5_care:.1f}% at 5%; {r1_10_soft:.1f}% vs {r1_10_care:.1f}% at 10%, Holm p={p10:.3f}), and higher at 20–30% ({r1_20_soft:.1f}% vs {r1_20_care:.1f}% at 20%, Holm p={p20:.3f}; {r1_30_soft:.1f}% vs {r1_30_care:.1f}% at 30%, <strong>statistically significant</strong>, Holm p={p30:.4f}).</li>
-            <li><strong>Overall average across 6 noise levels:</strong> {ov_soft:.1f}% vs {ov_care:.1f}% ({ov_diff['mean_difference']*100:+.1f} percentage points, raw p={ov_diff['p_value']:.3f}) — the average gain is <strong>not statistically significant</strong>.</li>
-            <li><strong>Real-detector runs:</strong> Results using this project's uncalibrated Stage 1 detectors are poor for every method ({real_min:.1f}% to {real_max:.1f}% single-root R@1).</li>
+            <li><strong>Primary single-root R@1 (authors profile, Soft-CARE vs CARE):</strong> Equal at 0% noise ({r1_0_soft:.1f}% vs {r1_0_care:.1f}%), slightly lower for Soft-CARE at 5–10% ({r1_5_soft:.1f}% vs {r1_5_care:.1f}% at 5%; {r1_10_soft:.1f}% vs {r1_10_care:.1f}% at 10%, Holm p={p10:.3f}), and higher at 20–30% ({r1_20_soft:.1f}% vs {r1_20_care:.1f}% at 20%, Holm p={p20:.3f}; {r1_30_soft:.1f}% vs {r1_30_care:.1f}% at 30%, <strong>statistically significant</strong>, Holm p={p30:.4f}).</li>
+            <li><strong>Overall six-level average (authors profile):</strong> {ov_soft:.1f}% vs {ov_care:.1f}% ({ov_diff['mean_difference']*100:+.1f} percentage points, raw p={ov_diff['p_value']:.3f}) — Soft-CARE shows <strong>no significant average gain</strong>.</li>
+            {paper_bullet}
+            <li><strong>Stage 1 reproduction and real-detector runs:</strong> {stage1_repro_text}On the 132 held-out single-root cases, label-based methods with real Stage 1 labels score {real_min:.1f}% to {real_max:.1f}% R@1 (authors; Severity only ignoring labels scores {auth_sev_r1:.1f}%){paper_real_text}.</li>
           </ul>
         </div>
         """,
@@ -863,8 +959,8 @@ def main() -> None:
 
     st.title("Soft-CARE Root-Cause Explorer")
     st.caption(
-        "Read-only view of pre-exported held-out incidents and evaluation tables. "
-        "Root causes stay blinded until Reveal."
+        "Academic, non-commercial research demo — read-only view of pre-exported held-out TrainTicket incidents and "
+        "evaluation summaries. Root causes stay blinded until Reveal."
     )
 
     if not (DASHBOARD_DIR / "incident_index.json").is_file() or not HELDOUT_RESULTS_PATH.is_file():
@@ -894,6 +990,12 @@ def main() -> None:
             "Defaults to 0% added errors. Per-incident views use 1 test run; "
             "the Results tab averages 5 runs."
         )
+        st.divider()
+        st.caption(
+            "Academic, non-commercial demo using derived summaries from the TraceRCA benchmark "
+            "(Li et al., IEEE/ACM IWQoS 2021), CARE (Panahandeh et al., IEEE TSE 2026), and "
+            "Zenodo dataset mirror 20416438."
+        )
 
     incident_payload = _cached_incident(selected_incident_id)
     cond_data = normalize_incident_condition_for_display(
@@ -916,6 +1018,19 @@ def main() -> None:
 
     with tab_results:
         _render_results_screen(heldout_summary)
+
+    st.divider()
+    st.caption(
+        "Academic, non-commercial demo only. Built on derived outputs from: "
+        "(1) Z. Li et al., 'Practical Root Cause Localization for Microservice Systems via Trace Analysis,' "
+        "IEEE/ACM IWQoS 2021 (doi: 10.1109/IWQOS52092.2021.9521340); "
+        "(2) M. Panahandeh, N. Ezzati-Jivan, A. Hamou-Lhadj, and J. Miller, "
+        "'CARE: Context Aware Root Cause Identification Using Distributed Traces and Profiling Metrics,' "
+        "IEEE Transactions on Software Engineering, vol. 52, no. 2, pp. 691–715, Feb. 2026 "
+        "(doi: 10.1109/TSE.2025.3645143); and "
+        "(3) Panahandeh (2026), 'CARE Experimental Dataset Mirror,' Zenodo record 20416438 "
+        "(https://zenodo.org/records/20416438)."
+    )
 
 
 if __name__ == "__main__":
